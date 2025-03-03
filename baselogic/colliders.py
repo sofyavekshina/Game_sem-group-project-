@@ -23,8 +23,9 @@ class Collider(abc.ABC):
         :rtype: tuple
         """
 
+
 class RectCollider(Collider):
-    def __init__(self, position = (0, 0), z_index = 0, size: type[pyray.Vector2] | list[int | float] | tuple[int | float] = (0, 0)):
+    def __init__(self, position: type[pyray.Vector2] | list[int | float] | tuple[int | float] = (0, 0), size: type[pyray.Vector2] | list[int | float] | tuple[int | float] = (0, 0), z_index: int = 0):
         super().__init__(position, z_index)
 
         self.size: pyray.Vector2 = pyray.Vector2()
@@ -38,8 +39,9 @@ class RectCollider(Collider):
     def get_arguments(self):
         return [(self.position.x, self.position.y, self.size.x, self.size.y)]
 
+
 class CircleCollider(Collider):
-    def __init__(self, position = (0, 0), z_index = 0, radius: int | float = 0):
+    def __init__(self, position: type[pyray.Vector2] | list[int | float] | tuple[int | float] = (0, 0), radius: int | float = 0, z_index: int = 0):
         super().__init__(position, z_index)
 
         self.radius: float = float(radius)
@@ -47,8 +49,9 @@ class CircleCollider(Collider):
     def get_arguments(self):
         return (self.position.x, self.position.y), self.radius
 
+
 class LineCollider(Collider):
-    def __init__(self, position = (0, 0), z_index = 0, end_position: type[pyray.Vector2] | list[int | float] | tuple[int | float] = (0, 0)):
+    def __init__(self, position: type[pyray.Vector2] | list[int | float] | tuple[int | float] = (0, 0), end_position: type[pyray.Vector2] | list[int | float] | tuple[int | float] = (0, 0), z_index: int = 0):
         super().__init__(position, z_index)
 
         self.end_position: pyray.Vector2 = pyray.Vector2()
@@ -61,6 +64,7 @@ class LineCollider(Collider):
     
     def get_arguments(self):
         return (self.position.x, self.position.y), (self.end_position.x, self.end_position.y)
+
 
 collision_functions = {
     RectCollider: {
@@ -75,6 +79,7 @@ collision_functions = {
         LineCollider: pyray.check_collision_lines,
     }
 }
+
 
 def check_collision_force(collider_1: Collider | None, collider_2: Collider | None) -> bool:
     """Проверяет коллизию двух коллайдеров не учитывая значение z_index
@@ -100,6 +105,7 @@ def check_collision_force(collider_1: Collider | None, collider_2: Collider | No
         
         return collision_function(*collider_2.get_arguments(), *collider_1.get_arguments())
     return collision_function(*collider_1.get_arguments(), *collider_2.get_arguments())
+
 
 def check_collision(collider_1: Collider | None, collider_2: Collider | None) -> bool:
     """Проверяет коллизию двух коллайдеров
