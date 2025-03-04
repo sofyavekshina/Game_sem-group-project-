@@ -1,0 +1,94 @@
+"""Модуль с базовыми объектами: GameObject, Image, Camera"""
+
+import abc
+import copy
+from typing import Self
+import typing
+import pyray
+import raylib
+import raylib.colors
+from baselogic import colliders, math
+
+class GameObject:
+    def __init__(self, position: math.Vector2 = math.Vector2(0, 0), z_index: int = 0, collider: colliders.Collider | None = None, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255)) -> None:
+        self.position: math.Vector2 = copy.copy(position)
+        self.z_index: int = z_index
+        self.collider: colliders.Collider | None = copy.deepcopy(collider) # Тут должен храниться коллайдер с относительными координатами (То есть, если коллайдер находится в той же точке, что и объект, у него должны быть координаты (0, 0))
+        self.is_active: bool = is_active
+        self.color: tuple[int] = copy.copy(color)
+    
+    def start(self) -> None:
+        """Функция, которая выполняется при первой загрузке объекта на сцену
+        """
+    
+    def update(self) -> None:
+        """Функция, которая выполняется каждый кадр сцены. Описывает поведение объекта
+        """
+    
+    def draw(self) -> None:
+        """Функция отрисовки объекта\n
+        (Использовать методы pyray.begin_drawing и pyray.end_drawing не нужно)
+        """
+    
+    def on_collision(self, object: Self) -> None:
+        """Функция, которая выполняется при коллизии с другим объектом
+
+        :param object: Объект, с которым произошла коллизия
+        :type object: Self
+        """
+
+
+class RectObject(GameObject):
+    def __init__(self, position: math.Vector2 = math.Vector2(0, 0), size: math.Vector2 = math.Vector2(0, 0), z_index: int = 0, collider: colliders.Collider | None = int(), is_active: bool = True, color: tuple[int] = (255, 255, 255, 255)) -> None:
+        super().__init__(position, z_index, collider, is_active, color)
+
+        self.size: math.Vector2 = copy.copy(size)
+        
+        if type(self.collider) is int:
+            self.collider = colliders.RectCollider(math.Vector2(0, 0), self.size, self.z_index)
+    
+    def draw(self):
+        pyray.draw_rectangle(self.position.x, self.position.y, self.size.x, self.size.y, self.color)
+
+
+def check_collision_objects_force(object_1: GameObject, object_2: GameObject) -> bool:
+    """Проверяет коллизию двух объектов не учитывая значение z_index
+
+    :param object_1: Первый объект
+    :type object_1: GameObject
+    :param object_2: Второй объект
+    :type object_2: GameObject
+    :return: Возвращает True, если два объекта пересекаются, иначе возвращает False
+    :rtype: bool
+    """
+
+    if object_1.collider is None or object_2.collider is None:
+        return False
+
+    collider_1 = copy.deepcopy(object_1.collider)
+    collider_1.position += object_1.position
+
+    collider_2 = copy.deepcopy(object_2.collider)
+    collider_2.position += object_2.position
+
+    return colliders.check_collision_force(collider_1, collider_2)
+
+
+def check_collision_objects(object_1: GameObject, object_2: GameObject) -> bool:
+    """Проверяет коллизию двух объектов
+
+    :param object_1: Первый объект
+    :type object_1: GameObject
+    :param object_2: Второй объект
+    :type object_2: GameObject
+    :return: Возвращает True, если два объекта пересекаются, иначе возвращает False
+    :rtype: bool
+    """
+
+    if object_1.collider is None or object_2.collider is None:
+        return False
+    
+    if object_1.collider.z_index != object_2.collider.z_index:
+        return False
+    
+    return check_collision_objects_force(object_1, object_2)
