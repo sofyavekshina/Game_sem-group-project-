@@ -45,10 +45,23 @@ class RectObject(GameObject):
         self.size: math.Vector2 = copy.copy(size)
         
         if type(self.collider) is int:
-            self.collider = colliders.RectCollider(math.Vector2(0, 0), self.size, self.z_index)
+            self.collider = colliders.RectCollider(size=self.size, z_index=self.z_index)
     
     def draw(self):
-        pyray.draw_rectangle(self.position.x, self.position.y, self.size.x, self.size.y, self.color)
+        pyray.draw_rectangle(int(self.position.x), int(self.position.y), int(self.size.x), int(self.size.y), self.color)
+
+
+class CircleObject(GameObject):
+    def __init__(self, position: math.Vector2 = math.Vector2(0, 0), radius: int = 0, z_index: int = 0, collider: colliders.Collider | None = int(), is_active: bool = True, color: tuple[int] = (255, 255, 255, 255)) -> None:
+        super().__init__(position, z_index, collider, is_active, color)
+
+        self.radius: int = radius
+        
+        if type(self.collider) is int:
+            self.collider = colliders.CircleCollider(radius=self.radius, z_index=self.z_index)
+    
+    def draw(self):
+        pyray.draw_circle(int(self.position.x), int(self.position.y), int(self.radius), self.color)
 
 
 def check_collision_objects_force(object_1: GameObject, object_2: GameObject) -> bool:
