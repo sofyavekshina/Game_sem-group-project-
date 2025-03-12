@@ -12,7 +12,8 @@ from baselogic.math import Vector2
 from baselogic.render import PyrayRenderCircle, PyrayRenderImage, PyrayRenderRect, Render, RenderCircle, RenderImage, RenderRect
 
 class GameObject:
-    def __init__(self, position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), z_index: int = 0, collider: Collider | None = None, display: type[Render] | None = None, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255)) -> None:
+    def __init__(self, name: str = "object", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), z_index: int = 0, collider: Collider | None = None, display: type[Render] | None = None, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
+        self.name: str = name
         self.position: Vector2 = copy.copy(position)
         self.size: Vector2 = copy.copy(size)
         self.z_index: int = z_index
@@ -20,6 +21,38 @@ class GameObject:
         self.display: type[Render] | None = display
         self.is_active: bool = is_active
         self.color: tuple[int] = copy.copy(color)
+        self.tags: set[str] = copy.copy(tags)
+    
+    def add_tag(self, tag: str) -> None:
+        """Добавляет тег в список тегов
+
+        :param tag: Тег, который надо добавить
+        :type tag: str
+        """
+
+        self.tags.add(tag)
+    
+    def remove_tag(self, tag: str) -> None:
+        """Удаляет тег из списка тегов
+
+        :param tag: Тег, который нужно удалить
+        :type tag: str
+        """
+
+        try:
+            self.tags.remove(tag)
+        except KeyError: pass
+    
+    def check_tag(self, tag: str) -> bool:
+        """Проверяет, есть ли тег в списке тегов
+
+        :param tag: Тег, который нужно проверить
+        :type tag: str
+        :return: True, если тег есть в списке, иначе False
+        :rtype: bool
+        """
+
+        return tag in self.tags
     
     def start(self) -> None:
         """Функция, которая выполняется при загрузке объекта на сцену
@@ -42,16 +75,16 @@ class GameObject:
 
 
 class RectObject(GameObject):
-    def __init__(self, position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), z_index: int = 0, collider: Collider | None = int(), display: type[RenderRect] | None = PyrayRenderRect, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255)) -> None:
-        super().__init__(position, size, z_index, collider, is_active, color)
+    def __init__(self, name: str = "rectangle", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), z_index: int = 0, collider: Collider | None = int(), display: type[RenderRect] | None = PyrayRenderRect, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
+        super().__init__(name, position, size, z_index, collider, is_active, color, tags)
         
         if type(self.collider) is int:
             self.collider = RectCollider(size=self.size, z_index=self.z_index)
 
 
 class CircleObject(GameObject):
-    def __init__(self, position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), radius: int = 0, z_index: int = 0, collider: Collider | None = int(), display: type[RenderCircle] | None = PyrayRenderCircle, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255)) -> None:
-        super().__init__(position, size, z_index, collider, is_active, color)
+    def __init__(self, name: str = "circle", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), radius: int = 0, z_index: int = 0, collider: Collider | None = int(), display: type[RenderCircle] | None = PyrayRenderCircle, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
+        super().__init__(name, position, size, z_index, collider, is_active, color, tags)
 
         self.radius: int = radius
         
@@ -60,8 +93,8 @@ class CircleObject(GameObject):
 
 
 class ImageObject(GameObject):
-    def __init__(self, path: str, position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), scale: float | int = 1.0, z_index: int = 0, collider: Collider | None = int(), display: type[RenderImage] | None = PyrayRenderImage, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255)) -> None:
-        super().__init__(position, size, z_index, collider, is_active, color)
+    def __init__(self, path: str, name: str = "image", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), scale: float | int = 1.0, z_index: int = 0, collider: Collider | None = int(), display: type[RenderImage] | None = PyrayRenderImage, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
+        super().__init__(name, position, size, z_index, collider, is_active, color, tags)
 
         self.path: str = path
         self.scale: float = float(scale)
