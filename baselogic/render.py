@@ -1,3 +1,5 @@
+"""Модуль с классами отображения объектов"""
+
 import abc
 from typing import Any
 import pyray
