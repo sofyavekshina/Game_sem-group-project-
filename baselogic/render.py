@@ -1,0 +1,77 @@
+import abc
+from typing import Any
+import pyray
+
+class Render(abc.ABC):
+    @staticmethod
+    @abc.abstractmethod
+    def render() -> None:
+        """Функция отображения обекта на экране"""
+
+class RenderRect(Render):
+    @staticmethod
+    @abc.abstractmethod
+    def render(x: int, y: int, width: int, height: int, color: tuple) -> None:
+        """Функция отображения прямоугольника на экране
+
+        :param x: Координата x левого верхнего угла прямоугольника
+        :type x: int
+        :param y: Координата y левого верхнего угла прямоугольника
+        :type y: int
+        :param width: Ширина прямоугольника
+        :type width: int
+        :param height: Высота прямоугольника
+        :type height: int
+        :param color: Цвет прямоугольника
+        :type color: tuple
+        """
+
+class RenderCircle(Render):
+    @staticmethod
+    @abc.abstractmethod
+    def render(x: int, y: int, radius: int, color: tuple) -> None:
+        """Функция отображения круга на экране
+
+        :param x: Координата x центра круга
+        :type x: int
+        :param y: Координата y центра круга
+        :type y: int
+        :param radius: Радиус круга
+        :type radius: int
+        :param color: Цвет круга
+        :type color: tuple
+        """
+
+class RenderImage(Render):
+    @staticmethod
+    @abc.abstractmethod
+    def render(x: int, y: int, scale: int, image: Any, color: tuple) -> None:
+        """Функция отображения изображения на экране
+
+        :param x: Координата x левого верхнего угла изображения
+        :type x: int
+        :param y: Координата y левого верхнего угла изображения
+        :type y: int
+        :param scale: Масштаб изображения
+        :type scale: int
+        :param image: Изображение
+        :type image: Any
+        :param color: Цвет изображения
+        :type color: tuple
+        """
+
+class PyrayRenderRect(RenderRect):
+    @staticmethod
+    def render(x, y, width, height, color):
+        pyray.draw_rectangle(x, y, width, height, color)
+
+
+class PyrayRenderCircle(RenderCircle):
+    @staticmethod
+    def render(x, y, radius, color):
+        pyray.draw_circle(x, y, radius, color)
+
+class PyrayRenderImage(RenderImage):
+    @staticmethod
+    def render(x, y, scale, image, color):
+        pyray.draw_texture_ex(image, (x, y), 0, scale, color)
