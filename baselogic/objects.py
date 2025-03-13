@@ -72,11 +72,21 @@ class GameObject:
         :param object: Объект, с которым произошла коллизия
         :type object: Self
         """
+    
+    def on_click(self, button: pyray.KeyboardKey) -> None:
+        """Функция, которая выполняется при нажатии на объект кнопкой мыши
+        """
+    
+    def on_mouse_move(self, button: pyray.KeyboardKey) -> None:
+        """Функция, которая выполняется при наведении курсора на объект
+        """
 
 
 class RectObject(GameObject):
     def __init__(self, name: str = "rectangle", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), z_index: int = 0, collider: Collider | None = int(), display: type[RenderRect] | None = PyrayRenderRect, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
-        super().__init__(name, position, size, z_index, collider, is_active, color, tags)
+        super().__init__(name, position, size, z_index, collider, display, is_active, color, tags)
+
+        self.display: type[RenderRect] | None = display
         
         if type(self.collider) is int:
             self.collider = RectCollider(size=self.size, z_index=self.z_index)
@@ -84,9 +94,10 @@ class RectObject(GameObject):
 
 class CircleObject(GameObject):
     def __init__(self, name: str = "circle", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), radius: int = 0, z_index: int = 0, collider: Collider | None = int(), display: type[RenderCircle] | None = PyrayRenderCircle, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
-        super().__init__(name, position, size, z_index, collider, is_active, color, tags)
+        super().__init__(name, position, size, z_index, collider, display, is_active, color, tags)
 
         self.radius: int = radius
+        self.display: type[RenderCircle] | None = display
         
         if type(self.collider) is int:
             self.collider = CircleCollider(radius=self.radius, z_index=self.z_index)
@@ -94,10 +105,12 @@ class CircleObject(GameObject):
 
 class ImageObject(GameObject):
     def __init__(self, path: str, name: str = "image", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), scale: float | int = 1.0, z_index: int = 0, collider: Collider | None = int(), display: type[RenderImage] | None = PyrayRenderImage, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
-        super().__init__(name, position, size, z_index, collider, is_active, color, tags)
+        super().__init__(name, position, size, z_index, collider, display, is_active, color, tags)
 
         self.path: str = path
         self.scale: float = float(scale)
+        self.display: type[RenderImage] | None = display
+        self.texture: pyray.Texture
     
     def start(self):
         image = pyray.load_image(self.path)
@@ -112,11 +125,10 @@ class ImageObject(GameObject):
 
 
 class Camera:
-    def __init__(self, position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), screen_position: Vector2 = Vector2(0, 0), screen_size: Vector2 = Vector2(0, 0), is_active: bool = True) -> None:
+    def __init__(self, position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), scale: float | int = 1, is_active: bool = True) -> None:
         self.position: Vector2 = position
         self.size: Vector2 = size
-        self.screen_position: Vector2 = screen_position
-        self.screen_size: Vector2 = screen_size
+        self.scale: float = float(scale)
         self.is_active: bool = is_active
     
     def check_object(self, object: GameObject) -> bool:
@@ -141,6 +153,127 @@ class Camera:
         if obj_x2 > camera_x1 and obj_x1 < camera_x2 and obj_y2 > camera_y1 and obj_y1 < camera_y2:
             return True
         return False
+    
+    def world_to_screen_point(self, point: Vector2) -> Vector2:
+        """Перобразует позицию объекта в позицию на экране
+
+        :param point: Позиция объекта
+        :type point: Vector2
+        :return: Позиция на экране
+        :rtype: Vector2
+        """
+
+        point = copy.copy(point)
+
+        point.x -= self.position.x
+        point.y -= self.position.y
+
+        point.x *= self.scale
+        point.y *= self.scale
+
+        return point
+    
+    def screen_to_world_point(self, point: Vector2) -> Vector2:
+        """Перобразует позицию на экране в позицию объекта
+
+        :param point: Позиция на экране
+        :type point: Vector2
+        :return: Позиция объекта
+        :rtype: Vector2
+        """
+
+        point = copy.copy(point)
+
+        point.x /= self.scale
+        point.y /= self.scale
+
+        point.x += self.position.x
+        point.y += self.position.y
+
+        return point
+    
+    def world_to_screen_size(self, size: Vector2) -> Vector2:
+        """Перобразует размер объекта в размер на экране
+
+        :param size: Размер объекта
+        :type size: Vector2
+        :return: Размер на экране
+        :rtype: Vector2
+        """
+
+        size = copy.copy(size)
+
+        size.x *= self.scale
+        size.y *= self.scale
+
+        return size
+    
+    def screen_to_world_size(self, size: Vector2) -> Vector2:
+        """Перобразует размер на экране в размер объекта
+
+        :param size: Размер на экране
+        :type size: Vector2
+        :return: Размер объекта
+        :rtype: Vector2
+        """
+
+        size = copy.copy(size)
+
+        size.x /= self.scale
+        size.y /= self.scale
+
+        return size
+    
+    def draw_gameobject_rect(self, object: RectObject) -> None:
+        """Отображает прямоугольник на экране
+
+        :param object: Объект, который надо отобразить
+        :type object: RectObject
+        """
+
+        position = self.world_to_screen_point(object.position)
+        size = self.world_to_screen_size(object.size)
+
+        object.display.render(position.x, position.y, size.x, size.y, object.color)
+    
+    def draw_gameobject_circle(self, object: CircleObject) -> None:
+        """Отображает круг на экране
+
+        :param object: Объект, который надо отобразить
+        :type object: CircleObject
+        """
+
+        position = self.world_to_screen_point(object.position)
+        radius = object.radius * self.scale
+
+        object.display.render(position.x, position.y, radius, object.color)
+    
+    def draw_gameobject_image(self, object: ImageObject) -> None:
+        """Отображает изображение на экране
+
+        :param object: Объект, который надо отобразить
+        :type object: GameObject
+        """
+
+        position = self.world_to_screen_point(object.position)
+        scale = object.scale * self.scale
+
+        object.display.render(position.x, position.y, scale, object.texture, object.color)
+    
+    def draw_gameobject(self, object: GameObject) -> None:
+        """Отображает объект на экране
+
+        :param object: Объект
+        :type object: GameObject
+        """
+
+        draw = {
+            RenderRect: self.draw_gameobject_rect,
+            RenderCircle: self.draw_gameobject_circle,
+            RenderImage: self.draw_gameobject_image,
+        }
+
+        draw[object.display.__base__](object)
 
 
 def check_collision_objects_force(object_1: GameObject, object_2: GameObject) -> bool:

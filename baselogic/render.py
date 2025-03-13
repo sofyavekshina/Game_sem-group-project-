@@ -13,7 +13,7 @@ class Render(abc.ABC):
 class RenderRect(Render):
     @staticmethod
     @abc.abstractmethod
-    def render(x: int, y: int, width: int, height: int, color: tuple) -> None:
+    def render(x: int | float, y: int | float, width: int | float, height: int | float, color: tuple) -> None:
         """Функция отображения прямоугольника на экране
 
         :param x: Координата x левого верхнего угла прямоугольника
@@ -31,7 +31,7 @@ class RenderRect(Render):
 class RenderCircle(Render):
     @staticmethod
     @abc.abstractmethod
-    def render(x: int, y: int, radius: int, color: tuple) -> None:
+    def render(x: int | float, y: int | float, radius: int | float, color: tuple) -> None:
         """Функция отображения круга на экране
 
         :param x: Координата x центра круга
@@ -47,7 +47,7 @@ class RenderCircle(Render):
 class RenderImage(Render):
     @staticmethod
     @abc.abstractmethod
-    def render(x: int, y: int, scale: int, image: Any, color: tuple) -> None:
+    def render(x: int | float, y: int | float, scale: int | float, image: Any, color: tuple) -> None:
         """Функция отображения изображения на экране
 
         :param x: Координата x левого верхнего угла изображения
@@ -65,15 +65,15 @@ class RenderImage(Render):
 class PyrayRenderRect(RenderRect):
     @staticmethod
     def render(x, y, width, height, color):
-        pyray.draw_rectangle(x, y, width, height, color)
+        pyray.draw_rectangle(int(x), int(y), int(width), int(height), color)
 
 
 class PyrayRenderCircle(RenderCircle):
     @staticmethod
     def render(x, y, radius, color):
-        pyray.draw_circle(x, y, radius, color)
+        pyray.draw_circle(int(x), int(y), int(radius), color)
 
 class PyrayRenderImage(RenderImage):
     @staticmethod
     def render(x, y, scale, image, color):
-        pyray.draw_texture_ex(image, (x, y), 0, scale, color)
+        pyray.draw_texture_ex(image, (x, y), 0, float(scale), color)
