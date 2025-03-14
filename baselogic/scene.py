@@ -206,15 +206,16 @@ class Scene:
         self.object_list.apply_z_index_changes()
         self.uiobject_list.apply_z_index_changes()
 
-        cursor_position = self.camera.screen_to_world_point(Vector2(pyray.get_mouse_position().x, pyray.get_mouse_position().y))
+        cursor_screen_position = Vector2(pyray.get_mouse_position().x, pyray.get_mouse_position().y)
+        cursor_world_position = self.camera.screen_to_world_point(cursor_screen_position)
         
         for i in range(len(self.uiobject_list.objects) - 1, -1, -1):
-            if self.uiobject_list.objects[i].is_active and self.uiobject_list.objects[i].in_bound(cursor_position):
+            if self.uiobject_list.objects[i].is_active and self.uiobject_list.objects[i].in_bound(cursor_screen_position):
                 self.uiobject_list.objects[i].on_hover()
                 return
         
         for i in range(len(self.object_list.objects) - 1, -1, -1):
-            if self.object_list.objects[i].is_active and self.object_list.objects[i].in_bound(cursor_position):
+            if self.object_list.objects[i].is_active and self.object_list.objects[i].in_bound(cursor_world_position):
                 self.object_list.objects[i].on_hover()
                 return
     
