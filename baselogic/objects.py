@@ -160,9 +160,9 @@ class Camera:
         obj_y2 = object.position.y + object.size.y
 
         camera_x1 = self.position.x
-        camera_x2 = self.position.x + self.size.x
+        camera_x2 = self.position.x + self.size.x / self.scale
         camera_y1 = self.position.y
-        camera_y2 = self.position.y + self.size.y
+        camera_y2 = self.position.y + self.size.y / self.scale
 
         if obj_x2 > camera_x1 and obj_x1 < camera_x2 and obj_y2 > camera_y1 and obj_y1 < camera_y2:
             return True
