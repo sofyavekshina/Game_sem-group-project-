@@ -73,13 +73,17 @@ class GameObject:
         :type object: Self
         """
     
-    def on_click(self, button: pyray.KeyboardKey) -> None:
-        """Функция, которая выполняется при нажатии на объект кнопкой мыши
-        """
-    
-    def on_mouse_move(self, button: pyray.KeyboardKey) -> None:
+    def on_hover(self) -> None:
         """Функция, которая выполняется при наведении курсора на объект
         """
+    
+    def in_bound(self, point: Vector2) -> bool:
+        x1 = self.position.x
+        x2 = self.position.x + self.size.x
+        y1 = self.position.y
+        y2 = self.position.y + self.size.y
+
+        return point.x > x1 and point.x < x2 and point.y > y1 and point.y < y2
     
     def __lt__(self, object: Self) -> bool:
         return self.z_index < object.z_index
@@ -106,6 +110,8 @@ class CircleObject(GameObject):
             self.collider = CircleCollider(radius=self.radius, z_index=self.z_index)
 
 
+imageobject_textures: dict[str, pyray.Texture] = {}
+
 class ImageObject(GameObject):
     def __init__(self, path: str, name: str = "image", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), scale: float | int = 1.0, z_index: int = 0, collider: Collider | None = int(), display: type[RenderImage] | None = PyrayRenderImage, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
         super().__init__(name, position, size, z_index, collider, display, is_active, color, tags)
@@ -113,24 +119,29 @@ class ImageObject(GameObject):
         self.path: str = path
         self.scale: float = float(scale)
         self.display: type[RenderImage] | None = display
-        self.texture: pyray.Texture
     
     def start(self):
         image = pyray.load_image(self.path)
-        self.texture: pyray.Texture = pyray.load_texture_from_image(image)
+        texture = pyray.load_texture_from_image(image)
         pyray.unload_image(image)
+        imageobject_textures[self.path] = texture
 
         if type(self.collider) is int:
-            self.collider = RectCollider(size=Vector2(self.texture.width * self.scale, self.texture.height * self.scale), z_index=self.z_index)
+            self.collider = RectCollider(size=Vector2(imageobject_textures[self.path].width * self.scale, imageobject_textures[self.path].height * self.scale), z_index=self.z_index)
+    
+    def update(self):
+        self.size.x = imageobject_textures[self.path].width * self.scale
+        self.size.y = imageobject_textures[self.path].height * self.scale
     
     def end(self):
-        pyray.unload_texture(self.texture)
+        pyray.unload_texture(imageobject_textures[self.path])
+        imageobject_textures.pop(self.path)
 
 
 class Camera:
     def __init__(self, position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), scale: float | int = 1, is_active: bool = True) -> None:
-        self.position: Vector2 = position
-        self.size: Vector2 = size
+        self.position: Vector2 = copy.copy(position)
+        self.size: Vector2 = copy.copy(size)
         self.scale: float = float(scale)
         self.is_active: bool = is_active
     
@@ -261,7 +272,7 @@ class Camera:
         position = self.world_to_screen_point(object.position)
         scale = object.scale * self.scale
 
-        object.display.render(position.x, position.y, scale, object.texture, object.color)
+        object.display.render(position.x, position.y, scale, imageobject_textures[object.path], object.color)
     
     def draw_gameobject(self, object: GameObject) -> None:
         """Отображает объект на экране

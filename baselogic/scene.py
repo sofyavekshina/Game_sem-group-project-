@@ -4,11 +4,14 @@ from bisect import bisect_right
 import copy
 from typing import Self
 import pyray
+from baselogic.math import Vector2
 from baselogic.objects import Camera, GameObject, check_collision_objects
 
 class GameObjectList:
     def __init__(self, objects: list[GameObject] = []):
         self.objects: list[GameObject] = copy.deepcopy(objects)
+        self.z_index_changes: set[tuple[int]] = set()
+        self.z_index_changes_indexes: set[int] = set()
         self.objects.sort()
     
     def add(self, object: GameObject) -> None:
@@ -118,6 +121,41 @@ class GameObjectList:
             if tag in self.objects[i].tags:
                 self.objects.pop(i)
                 i -= 1
+    
+    def change_z_index(self, name: str, z_index: int) -> None:
+        """Изменяет значение z_index у указанного объекта
+
+        :param name: Имя объекта
+        :type name: str
+        :param z_index: Новое значение z_index
+        :type z_index: int
+        """
+
+        for i in range(len(self.objects)):
+            if self.objects[i].name == name:
+                if not i in self.z_index_changes_indexes:
+                    self.z_index_changes.add((i, z_index))
+                    self.z_index_changes_indexes.add(i)
+                return
+    
+    def apply_z_index_changes(self) -> None:
+        """Изменяет список объектов под изменившиеся значения z_index
+        """
+
+        objs = []
+        counter = 0
+
+        for i, val in self.z_index_changes:
+            object = self.objects.pop(i - counter)
+            object.z_index = val
+            objs.append(object)
+            counter += 1
+        
+        for object in objs:
+            self.add(object)
+        
+        self.z_index_changes = set()
+        self.z_index_changes_indexes = set()
 
 
 class Scene:
@@ -164,13 +202,28 @@ class Scene:
         for uiobject in self.uiobject_list.objects:
             if uiobject.is_active:
                 uiobject.update()
+        
+        self.object_list.apply_z_index_changes()
+        self.uiobject_list.apply_z_index_changes()
+
+        cursor_position = self.camera.screen_to_world_point(Vector2(pyray.get_mouse_position().x, pyray.get_mouse_position().y))
+        
+        for i in range(len(self.uiobject_list.objects) - 1, -1, -1):
+            if self.uiobject_list.objects[i].is_active and self.uiobject_list.objects[i].in_bound(cursor_position):
+                self.uiobject_list.objects[i].on_hover()
+                return
+        
+        for i in range(len(self.object_list.objects) - 1, -1, -1):
+            if self.object_list.objects[i].is_active and self.object_list.objects[i].in_bound(cursor_position):
+                self.object_list.objects[i].on_hover()
+                return
     
     def draw(self) -> None:
         """Функция, которая вызывается каждый кадр сцены. Отрисовывает сцену
         """
 
         for object in self.object_list.objects:
-            if object.is_active:
+            if object.is_active and self.camera.check_object(object):
                 self.camera.draw_gameobject(object)
         
         for uiobject in self.uiobject_list.objects:
