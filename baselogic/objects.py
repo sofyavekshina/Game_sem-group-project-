@@ -80,6 +80,9 @@ class GameObject:
     def on_mouse_move(self, button: pyray.KeyboardKey) -> None:
         """Функция, которая выполняется при наведении курсора на объект
         """
+    
+    def __lt__(self, object: Self) -> bool:
+        return self.z_index < object.z_index
 
 
 class RectObject(GameObject):
@@ -267,6 +270,9 @@ class Camera:
         :type object: GameObject
         """
 
+        if object.display is None:
+            return
+
         draw = {
             RenderRect: self.draw_gameobject_rect,
             RenderCircle: self.draw_gameobject_circle,
@@ -274,6 +280,51 @@ class Camera:
         }
 
         draw[object.display.__base__](object)
+    
+    def draw_uiobject_rect(self, uiobject: RectObject) -> None:
+        """Отображает прямоугольник на экране
+
+        :param uiobject: Объект, который надо отобразить
+        :type uiobject: RectObject
+        """
+
+        uiobject.display.render(uiobject.position.x, uiobject.position.y, uiobject.size.x, uiobject.size.y, uiobject.color)
+    
+    def draw_uiobject_circle(self, uiobject: CircleObject) -> None:
+        """Отображает круг на экране
+
+        :param uiobject: Объект, который надо отобразить
+        :type uiobject: CircleObject
+        """
+
+        uiobject.display.render(uiobject.position.x, uiobject.position.y, uiobject.radius, uiobject.color)
+    
+    def draw_uiobject_image(self, uiobject: ImageObject) -> None:
+        """Отображает изображение на экране
+
+        :param uiobject: Объект, который надо отобразить
+        :type uiobject: GameObject
+        """
+
+        uiobject.display.render(uiobject.position.x, uiobject.position.y, uiobject.scale, uiobject.texture, uiobject.color)
+    
+    def draw_uiobject(self, uiobject: GameObject) -> None:
+        """Отображает объект на экране
+
+        :param uiobject: Объект
+        :type uiobject: GameObject
+        """
+
+        if uiobject.display is None:
+            return
+
+        draw = {
+            RenderRect: self.draw_uiobject_rect,
+            RenderCircle: self.draw_uiobject_circle,
+            RenderImage: self.draw_uiobject_image,
+        }
+
+        draw[uiobject.display.__base__](uiobject)
 
 
 def check_collision_objects_force(object_1: GameObject, object_2: GameObject) -> bool:
