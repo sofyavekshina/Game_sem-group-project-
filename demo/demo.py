@@ -1,0 +1,185 @@
+import time
+import pyray
+import sys
+import os
+
+# Добавляем папку с проектом в список директорий для поиска импортов (Иначе ничего не работает)
+sys.path.append(os.path.dirname(os.path.dirname(__file__)))
+
+from baselogic.colliders import *
+from baselogic.objects import *
+from baselogic.math import *
+from baselogic.scene import *
+
+class moveableImage(ImageObject):
+    def start(self):
+        # При наследовании от ImageObject при переопределении методов start, end и update необходимо вызывать их через super()
+        # При наследовании от TextObject нужно вызывать методы start и end
+        super().start()
+
+        # Инициализируем нужные переменные
+        self.move_dict = {
+            pyray.KeyboardKey.KEY_W: Vector2(0, -300),
+            pyray.KeyboardKey.KEY_S: Vector2(0, 300),
+            pyray.KeyboardKey.KEY_D: Vector2(300, 0),
+            pyray.KeyboardKey.KEY_A: Vector2(-300, 0),
+        }
+        self.zindex_dict = {
+            pyray.KeyboardKey.KEY_R: 1,
+            pyray.KeyboardKey.KEY_F: -1,
+        }
+        self.scale_dict = {
+            pyray.KeyboardKey.KEY_T: 0.3,
+            pyray.KeyboardKey.KEY_G: -0.3,
+        }
+        self.colors = [
+            (255, 255, 255, 255),
+            (255, 0, 0, 255),
+            (0, 255, 0, 255),
+            (0, 0, 255, 255),
+        ]
+        self.current_color = 0
+    
+    def move(self):
+        """Метод, который отвечает за изменение объекта при нажатии клавиш"""
+
+        for key, val in self.move_dict.items():
+            if pyray.is_key_down(key):
+                # Умножаем значение на math.deltatime, чтобы за одну секунду значение переменой изменилось ровно на val
+                self.position += val * math.deltatime
+        
+        for key, val in self.zindex_dict.items():
+            if pyray.is_key_pressed(key):
+                # Изменять z_index объекта напрямую нельзя, только так
+                SceneManager().current_scene.object_list.change_z_index(self.name, self.z_index + val)
+                # А вот z_index коллайдера можно
+                self.collider.z_index += val
+        
+        for key, val in self.scale_dict.items():
+            if pyray.is_key_down(key):
+                self.scale += val * math.deltatime
+                
+    
+    def update(self):
+        super().update()
+        self.text_object: TextObject = SceneManager().current_scene.uiobject_list.get_first_by_name("txt")
+
+        # Каждый тик вызываем метод move
+        self.move()
+    
+    def on_hover(self):
+        # При наведении на объект проверяем нажатия кнопок мыши (Нарушение принципов SOLID)
+        if pyray.is_mouse_button_pressed(pyray.MouseButton.MOUSE_BUTTON_LEFT):
+            # Если нажали левую кнопку мыши, меняем цвет изображения
+            self.current_color = (self.current_color + 1) % len(self.colors)
+            self.color = self.colors[self.current_color]
+
+        elif pyray.is_mouse_button_pressed(pyray.MouseButton.MOUSE_BUTTON_RIGHT):
+            # Если нажали правую кнопку мыши, переключаем сцену (Нарушение принципов SOLID)
+            if SceneManager().current_scene.name == "scene1":
+                SceneManager().change_scene("scene2")
+            else:
+                SceneManager().change_scene("scene1")
+    
+    def on_collision(self, object):
+        # При колизии с другим объектом, меняем текст TextObjectа
+        text_object = SceneManager().current_scene.uiobject_list.get_first_by_name("txt")
+        if not text_object is None:
+            text_object.text = f"collision with {object.name}"
+
+class cameraMover(GameObject):
+    def start(self):
+        self.move_dict = {
+            pyray.KeyboardKey.KEY_UP: Vector2(0, -1000),
+            pyray.KeyboardKey.KEY_DOWN: Vector2(0, 1000),
+            pyray.KeyboardKey.KEY_RIGHT: Vector2(1000, 0),
+            pyray.KeyboardKey.KEY_LEFT: Vector2(-1000, 0),
+        }
+        self.zoom_dict = {
+            pyray.KeyboardKey.KEY_E: 1,
+            pyray.KeyboardKey.KEY_Q: -1,
+        }
+        self.camera = SceneManager().current_scene.camera
+    
+    def move(self):
+        """Метод, который отвечает за изменение камеры при нажатии клавиш"""
+
+        for key, val in self.move_dict.items():
+            if pyray.is_key_down(key):
+                self.camera.position += val / self.camera.scale * math.deltatime
+
+        for key, val in self.zoom_dict.items():
+            if pyray.is_key_down(key):
+                self.camera.scale *= 1 + (val * math.deltatime)
+    
+    def update(self):
+        self.move()
+
+
+class MoveToCenterButton(RectObject):
+    def start(self):
+        self.camera = SceneManager().current_scene.camera
+    
+    def on_hover(self):
+        # При наведении на объект проверяем нажатие
+        if pyray.is_mouse_button_pressed(pyray.MouseButton.MOUSE_BUTTON_LEFT):
+            # Если нажали левую кнопку мыши, меняем положение камеры на (0, 0)
+            self.camera.position = Vector2(0, 0)
+
+
+def main() -> None:
+    window_size = Vector2Int(800, 600)
+
+    # SceneManager - это singleton. При вызове со скобками возвращает единственный экземпляр класса
+    manager = SceneManager()
+
+    # Создаём первую сцену и добавляем туда объекты
+    scene1 = Scene(name="scene1", camera=Camera(size=window_size))
+    scene1.object_list.add(RectObject(name="rect", position=Vector2(300, 300), size=Vector2(50, 50), color=(233, 67, 105, 255)))
+    scene1.object_list.add(CircleObject(name="circ", position=Vector2(600, 400), size=Vector2(50, 50), radius=25, color=(99, 200, 70, 255)))
+    scene1.object_list.add(moveableImage(path="demo/image.jpg", name="img", position=Vector2(470, 290), size=Vector2(100, 100), scale=0.1))
+    scene1.object_list.add(cameraMover())
+    # Добавляем объекты в пользовательский интерфейс
+    scene1.uiobject_list.add(MoveToCenterButton("mtcb", Vector2(10, 560), Vector2(100, 30)))
+    scene1.uiobject_list.add(TextObject("demo/Roboto-Regular.ttf", "txt", "Hello", 20, 3, Vector2(10, 570), Vector2(100, 30), color=(100, 100, 100, 255)))
+    # Добавляем тексту тег "no-hover", чтобы он не перекрывал кнопку при нажатии
+    scene1.uiobject_list.get_first_by_name("txt").add_tag("no-hover")
+    # Добавляем сцену в список сцен
+    manager.add_scene(scene1)
+
+    # Создаём вторую сцену и добавляем туда объекты
+    scene2 = Scene(name="scene2", camera=Camera(size=window_size))
+    scene2.object_list.add(RectObject(name="rect2", position=Vector2(500, 400), size=Vector2(75, 50), color=(101, 67, 200, 255), z_index=1))
+    scene2.object_list.add(CircleObject(name="circ2", position=Vector2(100, 200), size=Vector2(50, 50), radius=10, color=(99, 11, 200, 255)))
+    scene2.object_list.add(moveableImage(path="demo/image.jpg", name="img2", position=Vector2(500, 300), size=Vector2(80, 80), scale=0.3))
+    scene2.object_list.add(cameraMover())
+    # Добавляем сцену в список сцен
+    manager.add_scene(scene2)
+
+    pyray.init_window(window_size.x, window_size.y, "game")
+
+    # Включаем первую сцену
+    manager.change_scene("scene1")
+
+    while not pyray.window_should_close():
+        # Записываем текущее время
+        tm = time.time()
+
+        # Обновляем все объекты в текущей сцене
+        manager.current_scene.update()
+
+        pyray.begin_drawing()
+
+        pyray.clear_background((0, 0, 0, 255))
+
+        # Отображаем все объекты в текущей сцене
+        manager.current_scene.draw()
+
+        pyray.end_drawing()
+
+        # Считаем сколько продлился один кадр и записываем значение в переменную math.deltatime
+        math.deltatime = time.time() - tm
+
+
+if __name__ == "__main__":
+    main()
