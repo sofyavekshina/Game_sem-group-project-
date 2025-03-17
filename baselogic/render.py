@@ -62,6 +62,28 @@ class RenderImage(Render):
         :type color: tuple
         """
 
+class RenderText(Render):
+    @staticmethod
+    @abc.abstractmethod
+    def render(x: int | float, y: int | float, text: str, font: Any, font_size: int | float, spacing: int | float, color: tuple) -> None:
+        """Функция отображения текста на экране
+
+        :param x: Координата x левого верхнего угла текста
+        :type x: int | float
+        :param y: Координата y левого верхнего угла текста
+        :type y: int | float
+        :param text: Текст
+        :type text: str
+        :param font: Шрифт
+        :type font: Any
+        :param font_size: Размер шрифта
+        :type font_size: int | float
+        :param spacing: Расстояние между символами
+        :type spacing: int | float
+        :param color: Цвет
+        :type color: tuple
+        """
+
 class PyrayRenderRect(RenderRect):
     @staticmethod
     def render(x, y, width, height, color):
@@ -77,3 +99,8 @@ class PyrayRenderImage(RenderImage):
     @staticmethod
     def render(x, y, scale, image, color):
         pyray.draw_texture_ex(image, (x, y), 0, float(scale), color)
+
+class PyrayRenderText(RenderText):
+    @staticmethod
+    def render(x, y, text, font, font_size, spacing, color):
+        pyray.draw_text_ex(font, text, (x, y), font_size, spacing, color)

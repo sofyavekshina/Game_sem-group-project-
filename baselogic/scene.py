@@ -210,12 +210,12 @@ class Scene:
         cursor_world_position = self.camera.screen_to_world_point(cursor_screen_position)
         
         for i in range(len(self.uiobject_list.objects) - 1, -1, -1):
-            if self.uiobject_list.objects[i].is_active and self.uiobject_list.objects[i].in_bound(cursor_screen_position):
+            if self.uiobject_list.objects[i].is_active and not self.uiobject_list.objects[i].check_tag("no-hover") and self.uiobject_list.objects[i].in_bound(cursor_screen_position):
                 self.uiobject_list.objects[i].on_hover()
                 return
         
         for i in range(len(self.object_list.objects) - 1, -1, -1):
-            if self.object_list.objects[i].is_active and self.object_list.objects[i].in_bound(cursor_world_position):
+            if self.object_list.objects[i].is_active and not self.object_list.objects[i].check_tag("no-hover") and self.object_list.objects[i].in_bound(cursor_world_position):
                 self.object_list.objects[i].on_hover()
                 return
     

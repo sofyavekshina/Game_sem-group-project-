@@ -9,7 +9,7 @@ import raylib
 import raylib.colors
 from baselogic.colliders import CircleCollider, Collider, RectCollider, check_collision_force
 from baselogic.math import Vector2
-from baselogic.render import PyrayRenderCircle, PyrayRenderImage, PyrayRenderRect, Render, RenderCircle, RenderImage, RenderRect
+from baselogic.render import PyrayRenderCircle, PyrayRenderImage, PyrayRenderRect, PyrayRenderText, Render, RenderCircle, RenderImage, RenderRect, RenderText
 
 class GameObject:
     def __init__(self, name: str = "object", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), z_index: int = 0, collider: Collider | None = None, display: type[Render] | None = None, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
@@ -110,7 +110,7 @@ class CircleObject(GameObject):
             self.collider = CircleCollider(radius=self.radius, z_index=self.z_index)
 
 
-imageobject_textures: dict[str, pyray.Texture] = {}
+imageobject_textures: dict[str, dict[int, pyray.Texture]] = {}
 
 class ImageObject(GameObject):
     def __init__(self, path: str, name: str = "image", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), scale: float | int = 1.0, z_index: int = 0, collider: Collider | None = int(), display: type[RenderImage] | None = PyrayRenderImage, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
@@ -137,6 +137,37 @@ class ImageObject(GameObject):
         pyray.unload_texture(imageobject_textures[self.path])
         imageobject_textures.pop(self.path)
 
+textobject_fonts: dict[str, pyray.Font] = {}
+
+class TextObject(GameObject):
+    def __init__(self, font_path: str, name: str = "text", text: str = "Text", font_size: int = 11, spacing: int = 0, position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), z_index: int = 0, collider: Collider | None = None, display: type[RenderText] | None = PyrayRenderText, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
+        super().__init__(name, position, size, z_index, collider, display, is_active, color, tags)
+
+        self.path: str = font_path
+        self.text: str = text
+        self.font_size: int = int(font_size)
+        self.spacing: int = int(spacing)
+        self.display: type[RenderText] | None = display
+    
+    def load_font(self, font_size: int) -> None:
+        font_size = int(font_size)
+        if textobject_fonts.get(self.path, None) is None:
+            textobject_fonts[self.path] = {}
+        if textobject_fonts[self.path].get(font_size, None) is None:
+            font = pyray.load_font_ex(self.path, int(font_size), None, 0)
+            textobject_fonts[self.path][font_size] = font
+    
+    def change_font_size(self, font_size: int) -> None:
+        self.font_size = int(font_size)
+        self.load_font(self.font_size)
+    
+    def start(self):
+        self.load_font(self.font_size)
+    
+    def end(self):
+        for size, font in textobject_fonts[self.path].items():
+            pyray.unload_font(font)
+        textobject_fonts.pop(self.path)
 
 class Camera:
     def __init__(self, position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), scale: float | int = 1, is_active: bool = True) -> None:
@@ -274,6 +305,21 @@ class Camera:
 
         object.display.render(position.x, position.y, scale, imageobject_textures[object.path], object.color)
     
+    def draw_gameobject_text(self, object: TextObject) -> None:
+        """Отображает текст на экране
+
+        :param object: Объект, который надо отобразить
+        :type object: GameObject
+        """
+
+        position = self.world_to_screen_point(object.position)
+        font_size = object.font_size * self.scale
+        spacing = object.spacing * self.scale
+        
+        object.load_font(font_size)
+
+        object.display.render(position.x, position.y, object.text, textobject_fonts[object.path][int(font_size)], font_size, spacing, object.color)
+    
     def draw_gameobject(self, object: GameObject) -> None:
         """Отображает объект на экране
 
@@ -288,6 +334,7 @@ class Camera:
             RenderRect: self.draw_gameobject_rect,
             RenderCircle: self.draw_gameobject_circle,
             RenderImage: self.draw_gameobject_image,
+            RenderText: self.draw_gameobject_text,
         }
 
         draw[object.display.__base__](object)
@@ -319,6 +366,15 @@ class Camera:
 
         uiobject.display.render(uiobject.position.x, uiobject.position.y, uiobject.scale, uiobject.texture, uiobject.color)
     
+    def draw_uiobject_text(self, uiobject: TextObject) -> None:
+        """Отображает текст на экране
+
+        :param uiobject: Объект, который надо отобразить
+        :type uiobject: GameObject
+        """
+
+        uiobject.display.render(uiobject.position.x, uiobject.position.y, uiobject.text, textobject_fonts[uiobject.path][uiobject.font_size], uiobject.font_size, uiobject.spacing, uiobject.color)
+    
     def draw_uiobject(self, uiobject: GameObject) -> None:
         """Отображает объект на экране
 
@@ -333,6 +389,7 @@ class Camera:
             RenderRect: self.draw_uiobject_rect,
             RenderCircle: self.draw_uiobject_circle,
             RenderImage: self.draw_uiobject_image,
+            RenderText: self.draw_uiobject_text,
         }
 
         draw[uiobject.display.__base__](uiobject)
