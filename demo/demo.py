@@ -39,6 +39,8 @@ class moveableImage(ImageObject):
             (0, 0, 255, 255),
         ]
         self.current_color = 0
+
+        self.text_object: TextObject = SceneManager().current_scene.uiobject_list.get_first_by_name("txt")
     
     def move(self):
         """Метод, который отвечает за изменение объекта при нажатии клавиш"""
@@ -62,7 +64,6 @@ class moveableImage(ImageObject):
     
     def update(self):
         super().update()
-        self.text_object: TextObject = SceneManager().current_scene.uiobject_list.get_first_by_name("txt")
 
         # Каждый тик вызываем метод move
         self.move()
@@ -83,9 +84,8 @@ class moveableImage(ImageObject):
     
     def on_collision(self, object):
         # При колизии с другим объектом, меняем текст TextObjectа
-        text_object = SceneManager().current_scene.uiobject_list.get_first_by_name("txt")
-        if not text_object is None:
-            text_object.text = f"collision with {object.name}"
+        if not self.text_object is None:
+            self.text_object.text = f"collision with {object.name}"
 
 class cameraMover(GameObject):
     def start(self):
