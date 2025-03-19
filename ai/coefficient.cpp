@@ -36,9 +36,9 @@ public:
     double get(double x);
 };
 double ReproductionFunction::action() {
-    /*  первый аргумент - коэффициент k (0;1]
-        второй аргумент - коэффициент m любые значения
-        третий аргумент - x [0; 1]*/
+    /*  первый аргумент - коэффициент k
+        второй аргумент - коэффициент m
+        третий аргумент - x*/
     double k = this->arg[0], m = this->arg[1], x = this->arg[2];
     return k * (1 - pow(x, 2)) / (1 + m * pow(x, 3));
 }
@@ -47,6 +47,35 @@ ReproductionFunction::ReproductionFunction() {
     this->arg.push_back(50);
 }
 double ReproductionFunction::get(double x) {
+    if (!(0 <= x && x <= 1))
+        throw invalid_argument("x must be [0;1]");
+    this->arg.push_back(x);
+    double ans = this->action();
+    this->arg.pop_back();
+    return ans;
+}
+
+class AggressionFunction : AbstractFunction {
+    /*функция агрессии населения*/
+protected:
+    vector<double> arg;
+    double action();
+public:
+    AggressionFunction();
+    double get(double x);
+};
+double AggressionFunction::action() {
+    /*  первый аргумент - коэффициент a
+        второй аргумент - коэффициент b - частота волн
+        третий аргумент - x*/
+    double a = this->arg[0], b = this->arg[1], x = this->arg[2];
+    return x + a * sin(b * x);
+}
+AggressionFunction::AggressionFunction() {
+    this->arg.push_back(0.2);
+    this->arg.push_back(5);
+}
+double AggressionFunction::get(double x) {
     if (!(0 <= x && x <= 1))
         throw invalid_argument("x must be [0;1]");
     this->arg.push_back(x);
