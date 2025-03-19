@@ -12,6 +12,7 @@ AbstractFunction - абстракция функции; имеет:
 ReproductionFunction - функция самовоспроизведения населения
 
 Функция: f(x) = k(1−𝑥²)/(1+m𝑥³)
+![ReproductionFunctionGraph](graph/ReproductionFunction.png)
 
 Входные данные:
 
@@ -26,6 +27,7 @@ ReproductionFunction - функция самовоспроизведения н�
 AggressionFunction - функция агрессии населения
 
 Функция: x + a sin(bx)
+![AggressionFunctionGraph](graph/AggressionFunction.png)
 
 Входные данные:
 
