@@ -1,7 +1,7 @@
 # Пояснения к коду
 
 ## coefficient.cpp
-AbstractFunction - абстракция функции; имеет:
+#### AbstractFunction - абстракция функции; имеет:
 
 - vector<double> arg - массив аргументов, передаваемых функции
 - double action - приватный (защищенный) метод выполнения функции непосредственно
@@ -9,7 +9,7 @@ AbstractFunction - абстракция функции; имеет:
 - ~AbstractFunction - деструктор (о, сюрприз, о сюрприз)
 - double get - публичный метод выполнения функции. В отличие от double action этот метод вызывается пользователем (в данном случае другой программой) и проверяет формат входных данных
 ***
-ReproductionFunction - функция самовоспроизведения населения
+#### ReproductionFunction - функция самовоспроизведения населения
 
 Функция: f(x) = k(1−𝑥²)/(1+m𝑥³)
 ![ReproductionFunctionGraph](graph/ReproductionFunction.png)
@@ -24,14 +24,18 @@ ReproductionFunction - функция самовоспроизведения н�
 
 - y - коэффициент вероятности появления новой особи за 5 сек; ∊ [0; 1]; максимальное значение = f(0) = k; минимальное значение = f(1) = 0
 ***
-AggressionFunction - функция агрессии населения
+#### AggressionFunction - функция агрессии населения
 
 Функция: f(x) = x + a sin(bx)
 
 a = 0.2
+
 ![AggressionFunctionGraph0.2](graph/AggressionFunction0.2.png)
 
+_____________________
+
 a = 0.5
+
 ![AggressionFunctionGraph0.5](graph/AggressionFunction0.5.png)
 Входные данные:
 
