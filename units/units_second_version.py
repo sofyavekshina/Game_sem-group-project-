@@ -1,6 +1,6 @@
 import abc
-from objects import ImageObject
-from mathematic import Vector2
+from baselogic.objects import ImageObject
+from mathematic import Vector2 # откуда модуль?
 from math import sqrt
 from random import random
 
@@ -26,7 +26,6 @@ class AbstractProjectile(abc.ABC):
     @abc.abstractmethod
     def hit(self):
         pass
-
 
 
 class AbstractUnit(abc.ABC):
@@ -56,13 +55,11 @@ class AbstractUnit(abc.ABC):
         pass
 
 
-
-class AbstractAttackingBehaviour(abc.ABC):
+class AbstractAttackingBehaviour(abc.ABC):  # вдруг понадобится, но вроде не нужен
 
     @abc.abstractmethod
     def attack(self, enemy: AbstractUnit):
         pass
-
 
 
 class AbstractShootingBehaviour(abc.ABC):
@@ -72,13 +69,11 @@ class AbstractShootingBehaviour(abc.ABC):
         pass
     
 
-
 class AbstractMovingBehaviour(abc.ABC):
     
     @abc.abstractmethod
     def move(self, aim: Vector2):
         pass
-
 
 
 class AbstractProducingBehaviour(abc.ABC):
@@ -100,16 +95,20 @@ class AbstractProducingBehaviour(abc.ABC):
         pass
 
 
+def try_get_key(d: dict, n: str):
+    if n in d.keys():
+        return d[n]
+    return None
 
 class Projectile(AbstractProjectile, ImageObject):
     
     def __init__(self, **kwargs):
         ImageObject.__init__(self, kwargs["path"], kwargs["pos"], kwargs["scale"], kwargs["z_index"], kwargs["collider"], kwargs["is_active"], kwargs["color"])
-        self.__aim = kwargs["aim"]
-        self.__distance = kwargs["distance"]
-        self.__damage = kwargs["damage"]
-        self.__hit_probability = kwargs["hit_probability"]
-        self.__speed = kwargs["speed"]
+        self.__aim = try_get_key(kwargs,"aim")
+        self.__distance = try_get_key(kwargs,"distance") or 0 # и остальные желательно так сделать
+        self.__damage = try_get_key(kwargs,"damage") or 0
+        self.__hit_probability = try_get_key(kwargs,"hit_probability") or 1
+        self.__speed = try_get_key(kwargs,"speed") or 0
 
     def start(self):
         ImageObject.start(self)
@@ -136,6 +135,7 @@ class Projectile(AbstractProjectile, ImageObject):
             enemy.change_hp(-self.__damage)
         self.end()
 
+    def __delete__(self): self.end()
 
 
 class BaseUnit(AbstractUnit, ImageObject):
@@ -160,13 +160,12 @@ class BaseUnit(AbstractUnit, ImageObject):
         return self._hp
     
 
-
 class MovingUnit(BaseUnit, AbstractMovingBehaviour):
     def __init__(self, **kwargs):
         BaseUnit.__init__(**kwargs)
         self._speed = kwargs["speed"]
 
-    def move(self, aim: tuple[float, float]):
+    def move(self, aim: tuple[float, float]): # TODO: сюда pathfinding
         x_distance = aim.x - self.position.x
         y_distance = aim.y - self.position.y
         distance = sqrt(x_distance ** 2 + y_distance ** 2)
@@ -176,8 +175,7 @@ class MovingUnit(BaseUnit, AbstractMovingBehaviour):
         self.position.y += delta_y
 
 
-
-class AttackingUnit(BaseUnit, AbstractAttackingBehaviour):
+class AttackingUnit(BaseUnit, AbstractAttackingBehaviour): # вдруг понадобится, но вроде не нужен
     def __init__(self, **kwargs):
         BaseUnit.__init__(**kwargs)
         self._damage = kwargs["damage"]
@@ -185,7 +183,6 @@ class AttackingUnit(BaseUnit, AbstractAttackingBehaviour):
     def attack(self, enemy: AbstractUnit):
         enemy.change_hp(-self._damage)
 
-    
 
 class ShootingUnit(BaseUnit, AbstractShootingBehaviour):
     def __init__(self, **kwargs):
@@ -198,7 +195,6 @@ class ShootingUnit(BaseUnit, AbstractShootingBehaviour):
             "aim": aim,
         }
 
-  
         
 class ProducingUnit(BaseUnit, AbstractProducingBehaviour):
     def __init__(self, **kwargs):
