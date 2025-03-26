@@ -2,6 +2,8 @@
 
 from typing import Self
 
+deltatime: int = 0
+
 class Vector2:
     def __init__(self, x: float | int = 0, y: float | int = 0):
         self.x: float = float(x)
