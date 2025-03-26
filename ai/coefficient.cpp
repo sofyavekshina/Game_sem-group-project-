@@ -1,7 +1,9 @@
 #include <cmath>
 #include <vector>
 #include <iostream>
+#include <fstream>
 #include <string>
+#include <thread>
 using namespace std;
 class AbstractFunction {
     /*класс функции*/
@@ -65,8 +67,8 @@ public:
     double get(double x, double a);
 };
 double AggressionFunction::action() {
-    /*  первый аргумент - коэффициент a
-        второй аргумент - коэффициент b - частота волн
+    /*  первый аргумент - коэффициент b
+        второй аргумент - коэффициент a
         третий аргумент - x*/
     double b = this->arg[0], a = this->arg[1], x = this->arg[2];
     return x + a * sin(b * x);
@@ -87,16 +89,34 @@ double AggressionFunction::get(double x, double a) {
     return ans;
 }
 
-/*int main() {
-    ReproductionFunction r;
-    AbstractFunction a;
-    //cout << r.get(-5) << endl;
-    //cout << r.get(1.0001) << endl;
-    //cout << r.get(4) << endl;
-    cout << r.get(1) << endl;
-    cout << r.get(0) << endl;
-    cout << r.get(0.2) << endl;
-    cout << r.get(0.5) << endl;
-    cout << r.get(0.7) << endl;
+int main() {
+    ifstream ifile("./test_command.txt");
+    ofstream ofile("./test_value.txt");
+    while (1){
+        string move;
+        ifile >> move;
+        if (move != "" && move != "\n"){
+            //cout << move << endl;
+            if (move == "stop") break;
+            else if (move == "add"){
+                ReproductionFunction r;
+                double x;
+                ifile >> x;
+                ofile << r.get(x) << endl;
+            }
+            else if (move == "agg"){
+                AggressionFunction r;
+                double a ,x;
+                ifile >> a >> x;
+                ofile << r.get(x, a) << endl;
+            }
+        }
+        if (ifile.eof()) {
+            ifile.clear();  // Сбрасываем EOF-флаг
+        }
+    }
+    ifile.close();
+    ofile.close();
+    cout << 0;
     return 0;
-}*/
+}
