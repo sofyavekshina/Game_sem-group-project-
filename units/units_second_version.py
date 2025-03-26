@@ -5,6 +5,7 @@ from dataclasses import dataclass
 import pyray
 from baselogic.objects import ImageObject
 from baselogic.math import Vector2
+from baselogic.scene import *
 from math import sqrt
 from random import random
 from units.action import AbstractAction
@@ -12,7 +13,7 @@ from items.items import AbstractItem
 
 class Position(dataclass):
     vector: Vector2
-    scene: "AbstractScene"
+    scene: Scene
     def dist(self,vect:Vector2): return ((self.vector.x-vect.x)**2+(self.vector.y-vect.y)**2)**0.5
 
 class AbstractProjectile(abc.ABC):
@@ -116,11 +117,13 @@ class ProducingBehaviour(AbstractAction):
         if self.producing:
             self.progress+=pyray.get_frame_time()
             if self.progress>=self.time:
-                unit.position.scene.objects.append(deepcopy(self.result_item)) # исправить, если что не то
+                self.result_item.position = unit.position-2
+                unit.position.scene.object_list.add(self.result_item,do_copy=True)
         else:
-            for i in filter(lambda x: unit.position.dist(x.position.vec) and isinstance(x,AbstractItem) and x.name in self.item_requirements.keys, unit.position.scene.objects):
+            for i in filter(lambda x: unit.position.dist(x.position.vec) and isinstance(x,AbstractItem) and x.name in self.item_requirements.keys, unit.position.scene.object_list.objects):
                 self.item_requirements[i.name][0]+=1
-                unit.position.scene.objects.remove(i)
+                i.add_tag("to_delete")
+                unit.position.scene.object_list.remove_all_by_tag("to_delete")
 
 
 def try_get_key(d: dict, n: str):
