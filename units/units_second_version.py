@@ -1,9 +1,19 @@
 import abc
+from copy import deepcopy
+from dataclasses import dataclass
+
+import pyray
 from baselogic.objects import ImageObject
-from mathematic import Vector2 # откуда модуль?
+from baselogic.math import Vector2
 from math import sqrt
 from random import random
+from units.action import AbstractAction
+from items.items import AbstractItem
 
+class Position(dataclass):
+    vector: Vector2
+    scene: "AbstractScene"
+    def dist(self,vect:Vector2): return ((self.vector.x-vect.x)**2+(self.vector.y-vect.y)**2)**0.5
 
 class AbstractProjectile(abc.ABC):
 
@@ -29,6 +39,13 @@ class AbstractProjectile(abc.ABC):
 
 
 class AbstractUnit(abc.ABC):
+    actions: list[AbstractAction]
+    def __init__(self,pos: Position):
+        self.position: Position = pos
+    def tick_actions(self,**kwargs):
+        for i in self.actions: i.tick(self,kwargs)
+    def run_actions(self,**kwargs):
+        for i in self.actions: i.action(self,kwargs)
 
     @abc.abstractmethod
     def __init__(self, **kwargs):
@@ -55,44 +72,55 @@ class AbstractUnit(abc.ABC):
         pass
 
 
-class AbstractAttackingBehaviour(abc.ABC):  # вдруг понадобится, но вроде не нужен
+# class AbstractAttackingBehaviour(AbstractAction):  # вдруг понадобится, но вроде не нужен
 
-    @abc.abstractmethod
-    def attack(self, enemy: AbstractUnit):
-        pass
+#     @abc.abstractmethod
+#     def attack(self, enemy: AbstractUnit):
+#         pass
 
 
-class AbstractShootingBehaviour(abc.ABC):
-
-    @abc.abstractmethod
-    def shoot(self, aim: Vector2):
-        pass
+class ShootingBehaviour(AbstractAction):
+    def __init__(self):
+        self.weapons = list["AbstractWeapon"]
+    def tick(self,unit: AbstractUnit):
+        pass # ждать до AbstractWeapon
     
 
-class AbstractMovingBehaviour(abc.ABC):
-    
-    @abc.abstractmethod
-    def move(self, aim: Vector2):
-        pass
+class MovingBehaviour(AbstractAction):
+    def __init__(self):
+        self.moveto = Position()
+    def action(self, unit: AbstractUnit, to: Vector2):
+        self.moveto = to
+    def tick(self, unit: AbstractUnit):
+        """сюда паффайндинг"""
 
 
-class AbstractProducingBehaviour(abc.ABC):
-
-    @abc.abstractmethod
-    def replenish_recources(self, recources: dict[str, int]):
-        pass
-
-    @abc.abstractmethod
-    def produce(self):
-        pass
-
-    @abc.abstractmethod
-    def get_products(self):
-        pass
-
-    @abc.abstractmethod
-    def take_products(self, products):
-        pass
+class ProducingBehaviour(AbstractAction):
+    def __init__(self,input_item_name:dict[str,int],result_item:AbstractItem,time=30):
+        """time - время на рецепт в секундах
+        result_item - прототип результатного предмета
+        input_item_name - соотношение названия предмета к нужному количеству"""
+        self.progress = 0
+        self.time = time
+        self.producing = False
+        self.item_requirements: dict[str,tuple[int,int]] = {input_item_name[k]:(0,v) for k,v in input_item_name}
+        self.result_item = deepcopy(result_item)
+    def tick(self,unit: AbstractUnit, **kwargs):
+        if not self.producing:
+            for i in self.item_requirements:
+                if self.item_requirements[i][0]<self.item_requirements[i][1]:
+                    break
+            else:
+                self.producing = True
+        
+        if self.producing:
+            self.progress+=pyray.get_frame_time()
+            if self.progress>=self.time:
+                unit.position.scene.objects.append(deepcopy(self.result_item)) # исправить, если что не то
+        else:
+            for i in filter(lambda x: unit.position.dist(x.position.vec) and isinstance(x,AbstractItem) and x.name in self.item_requirements.keys, unit.position.scene.objects):
+                self.item_requirements[i.name][0]+=1
+                unit.position.scene.objects.remove(i)
 
 
 def try_get_key(d: dict, n: str):
@@ -138,65 +166,65 @@ class Projectile(AbstractProjectile, ImageObject):
     def __delete__(self): self.end()
 
 
-class BaseUnit(AbstractUnit, ImageObject):
-    def __init__(self, **kwargs):
-        ImageObject.__init__(self, kwargs["path"], kwargs["pos"], kwargs["scale"], kwargs["z_index"], kwargs["collider"], kwargs["is_active"], kwargs["color"])
-        self._hp = kwargs["hp"]
-        self._name = kwargs["name"]
+# class BaseUnit(AbstractUnit, ImageObject):
+#     def __init__(self, **kwargs):
+#         ImageObject.__init__(self, kwargs["path"], kwargs["pos"], kwargs["scale"], kwargs["z_index"], kwargs["collider"], kwargs["is_active"], kwargs["color"])
+#         self._hp = kwargs["hp"]
+#         self._name = kwargs["name"]
 
-    def start(self):
-        ImageObject.start(self)
+#     def start(self):
+#         ImageObject.start(self)
 
-    def update(self):
-        pass
+#     def update(self):
+#         pass
 
-    def end(self):
-        ImageObject.end()
+#     def end(self):
+#         ImageObject.end()
         
-    def change_hp(self, delta_hp):
-        self._hp += delta_hp
+#     def change_hp(self, delta_hp):
+#         self._hp += delta_hp
 
-    def get_hp(self):
-        return self._hp
+#     def get_hp(self):
+#         return self._hp
     
 
-class MovingUnit(BaseUnit, AbstractMovingBehaviour):
-    def __init__(self, **kwargs):
-        BaseUnit.__init__(**kwargs)
-        self._speed = kwargs["speed"]
+# class MovingUnit(BaseUnit, AbstractMovingBehaviour):
+#     def __init__(self, **kwargs):
+#         BaseUnit.__init__(**kwargs)
+#         self._speed = kwargs["speed"]
 
-    def move(self, aim: tuple[float, float]): # TODO: сюда pathfinding
-        x_distance = aim.x - self.position.x
-        y_distance = aim.y - self.position.y
-        distance = sqrt(x_distance ** 2 + y_distance ** 2)
-        delta_x = x_distance / distance * self._speed
-        delta_y = y_distance / distance * self._speed
-        self.position.x += delta_x
-        self.position.y += delta_y
-
-
-class AttackingUnit(BaseUnit, AbstractAttackingBehaviour): # вдруг понадобится, но вроде не нужен
-    def __init__(self, **kwargs):
-        BaseUnit.__init__(**kwargs)
-        self._damage = kwargs["damage"]
-
-    def attack(self, enemy: AbstractUnit):
-        enemy.change_hp(-self._damage)
+#     def move(self, aim: tuple[float, float]): # TODO: сюда pathfinding
+#         x_distance = aim.x - self.position.x
+#         y_distance = aim.y - self.position.y
+#         distance = sqrt(x_distance ** 2 + y_distance ** 2)
+#         delta_x = x_distance / distance * self._speed
+#         delta_y = y_distance / distance * self._speed
+#         self.position.x += delta_x
+#         self.position.y += delta_y
 
 
-class ShootingUnit(BaseUnit, AbstractShootingBehaviour):
-    def __init__(self, **kwargs):
-        BaseUnit.__init__(**kwargs)
+# class AttackingUnit(BaseUnit, AbstractAttackingBehaviour): # вдруг понадобится, но вроде не нужен
+#     def __init__(self, **kwargs):
+#         BaseUnit.__init__(**kwargs)
+#         self._damage = kwargs["damage"]
+
+#     def attack(self, enemy: AbstractUnit):
+#         enemy.change_hp(-self._damage)
+
+
+# class ShootingUnit(BaseUnit, AbstractShootingBehaviour):
+#     def __init__(self, **kwargs):
+#         BaseUnit.__init__(**kwargs)
         
-    def shoot(self, aim: Vector2):
-        return {
-            "name": self._name,
-            "position": self.position,
-            "aim": aim,
-        }
+#     def shoot(self, aim: Vector2):
+#         return {
+#             "name": self._name,
+#             "position": self.position,
+#             "aim": aim,
+#         }
 
-        
-class ProducingUnit(BaseUnit, AbstractProducingBehaviour):
+
+# class ProducingUnit(BaseUnit, AbstractProducingBehaviour):
     def __init__(self, **kwargs):
         BaseUnit.__init__(**kwargs)
         self._recources = kwargs["resources"]
