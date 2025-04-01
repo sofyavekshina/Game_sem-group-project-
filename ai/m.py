@@ -6,14 +6,14 @@ import time
 import subprocess
 class File:
     def __init__(self):
+        with open("test_command.txt", 'w') as file: pass
+        with open("test_value.txt", 'w') as file: pass
         self.print_file = open("test_command.txt", "a+", encoding='utf-8')
         self.input_file = open("test_value.txt", "r+", encoding='utf-8')
     
     def __del__(self):
         self.print_file.close()
         self.input_file.close()
-        with open("test_command.txt", 'w') as file: pass
-        with open("test_value.txt", 'w') as file: pass
 
     def read(self):
         string = self.input_file.readline()
