@@ -8,13 +8,13 @@ from baselogic.math import Vector2
 from baselogic.objects import Camera, GameObject, check_collision_objects
 
 class GameObjectList:
-    def __init__(self, objects: list[GameObject] = []):
-        self.objects: list[GameObject] = copy.deepcopy(objects)
+    def __init__(self, objects: list[GameObject] = [], do_copy: bool = True):
+        self.objects: list[GameObject] = objects if do_copy == False else copy.deepcopy(objects)
         self.z_index_changes: set[tuple[int]] = set()
         self.z_index_changes_indexes: set[int] = set()
         self.objects.sort()
     
-    def add(self, object: GameObject) -> None:
+    def add(self, object: GameObject, do_copy: bool = True) -> None:
         """Добавляет объект к списку объектов
 
         :param object: Объект
@@ -22,7 +22,7 @@ class GameObjectList:
         """
 
         pos = bisect_right(self.objects, object)
-        self.objects.insert(pos, copy.deepcopy(object))
+        self.objects.insert(pos, object if do_copy == False else copy.deepcopy(object))
     
     def get_first_by_name(self, name: str) -> GameObject | None:
         """Находит первый объект с указанным именем
@@ -37,7 +37,7 @@ class GameObjectList:
             if object.name == name:
                 return object
     
-    def get_all_by_name(self, name: str) -> list[GameObject]:
+    def get_all_by_name(self, name: str) -> Self:
         """Находит все объекты с указанным именем
 
         :param name: Имя объекта
@@ -46,7 +46,7 @@ class GameObjectList:
         :rtype: list[GameObject]
         """
 
-        return [object for object in self.objects if object.name == name]
+        return GameObjectList([object for object in self.objects if object.name == name], False)
     
     def get_first_by_tag(self, tag: str) -> GameObject | None:
         """Находит первый объект с указанным тегом
@@ -61,7 +61,7 @@ class GameObjectList:
             if tag in object.tags:
                 return object
     
-    def get_all_by_tag(self, tag: str) -> list[GameObject]:
+    def get_all_by_tag(self, tag: str) -> Self:
         """Находит все объекты с указанным тегом
 
         :param tag: Тег объекта
@@ -70,7 +70,7 @@ class GameObjectList:
         :rtype: list[GameObject]
         """
 
-        return [object for object in self.objects if tag in object.tags]
+        return GameObjectList([object for object in self.objects if tag in object.tags], False)
     
     def remove_first_by_name(self, name: str) -> None:
         """Удаляет из списка объектов первый объект с указанным именем
@@ -152,7 +152,7 @@ class GameObjectList:
             counter += 1
         
         for object in objs:
-            self.add(object)
+            self.add(object, False)
         
         self.z_index_changes = set()
         self.z_index_changes_indexes = set()
