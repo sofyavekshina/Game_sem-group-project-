@@ -116,9 +116,10 @@ class ProducingBehaviour(AbstractAction):
         
         if self.producing:
             self.progress+=pyray.get_frame_time()
-            if self.progress>=self.time:
+            while self.progress>=self.time:
                 self.result_item.position = unit.position-2
                 unit.position.scene.object_list.add(self.result_item,do_copy=True)
+                self.progress-=self.time
         else:
             for i in filter(lambda x: unit.position.dist(x.position.vec) and isinstance(x,AbstractItem) and x.name in self.item_requirements.keys, unit.position.scene.object_list.objects):
                 self.item_requirements[i.name][0]+=1
