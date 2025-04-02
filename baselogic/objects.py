@@ -5,8 +5,10 @@ import copy
 from typing import Self
 import typing
 import pyray
-import raylib
-import raylib.colors
+from managers.fonts import FontManager
+from managers.textures import TextureManager
+# import raylib
+# import raylib.colors
 from baselogic.colliders import CircleCollider, Collider, RectCollider, check_collision_force
 from baselogic.math import Vector2
 from baselogic.render import PyrayRenderCircle, PyrayRenderImage, PyrayRenderRect, PyrayRenderText, Render, RenderCircle, RenderImage, RenderRect, RenderText
@@ -113,7 +115,7 @@ class CircleObject(GameObject):
             self.collider = CircleCollider(radius=self.radius, z_index=self.z_index)
 
 
-imageobject_textures: dict[str, dict[int, pyray.Texture]] = {}
+imageobject_textures = TextureManager()
 
 class ImageObject(GameObject):
     def __init__(self, path: str, name: str = "image", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), scale: float | int = 1.0, z_index: int = 0, collider: Collider | None = int(), display: type[RenderImage] | None = PyrayRenderImage, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
@@ -124,10 +126,7 @@ class ImageObject(GameObject):
         self.display: type[RenderImage] | None = display
     
     def start(self):
-        image = pyray.load_image(self.path)
-        texture = pyray.load_texture_from_image(image)
-        pyray.unload_image(image)
-        imageobject_textures[self.path] = texture
+        imageobject_textures.load(self.path)
 
         if type(self.collider) is int:
             self.collider = RectCollider(size=Vector2(imageobject_textures[self.path].width * self.scale, imageobject_textures[self.path].height * self.scale), z_index=self.z_index)
@@ -135,12 +134,8 @@ class ImageObject(GameObject):
     def update(self):
         self.size.x = imageobject_textures[self.path].width * self.scale
         self.size.y = imageobject_textures[self.path].height * self.scale
-    
-    def end(self):
-        pyray.unload_texture(imageobject_textures[self.path])
-        imageobject_textures.pop(self.path)
 
-textobject_fonts: dict[str, pyray.Font] = {}
+textobject_fonts = FontManager() # dict[str,dict[int,pyray.Font]]
 
 class TextObject(GameObject):
     def __init__(self, font_path: str, name: str = "text", text: str = "Text", font_size: int = 11, spacing: int = 0, position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), z_index: int = 0, collider: Collider | None = None, display: type[RenderText] | None = PyrayRenderText, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
@@ -153,12 +148,7 @@ class TextObject(GameObject):
         self.display: type[RenderText] | None = display
     
     def load_font(self, font_size: int) -> None:
-        font_size = int(font_size)
-        if textobject_fonts.get(self.path, None) is None:
-            textobject_fonts[self.path] = {}
-        if textobject_fonts[self.path].get(font_size, None) is None:
-            font = pyray.load_font_ex(self.path, int(font_size), None, 0)
-            textobject_fonts[self.path][font_size] = font
+        textobject_fonts.load(self.path,font_size)
     
     def change_font_size(self, font_size: int) -> None:
         self.font_size = int(font_size)
@@ -166,11 +156,6 @@ class TextObject(GameObject):
     
     def start(self):
         self.load_font(self.font_size)
-    
-    def end(self):
-        for size, font in textobject_fonts[self.path].items():
-            pyray.unload_font(font)
-        textobject_fonts.pop(self.path)
 
 class Camera:
     def __init__(self, position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), scale: float | int = 1, is_active: bool = True) -> None:
