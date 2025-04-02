@@ -60,7 +60,6 @@ class moveableImage(ImageObject):
         for key, val in self.scale_dict.items():
             if pyray.is_key_down(key):
                 self.scale += val * math.deltatime
-                
     
     def update(self):
         super().update()
@@ -68,7 +67,7 @@ class moveableImage(ImageObject):
         # Каждый тик вызываем метод move
         self.move()
     
-    def on_hover(self):
+    def on_hover(self, cursor_position):
         # При наведении на объект проверяем нажатия кнопок мыши (Нарушение принципов SOLID)
         if pyray.is_mouse_button_pressed(pyray.MouseButton.MOUSE_BUTTON_LEFT):
             # Если нажали левую кнопку мыши, меняем цвет изображения
@@ -120,7 +119,7 @@ class MoveToCenterButton(RectObject):
     def start(self):
         self.camera = SceneManager().current_scene.camera
     
-    def on_hover(self):
+    def on_hover(self, cursor_position):
         # При наведении на объект проверяем нажатие
         if pyray.is_mouse_button_pressed(pyray.MouseButton.MOUSE_BUTTON_LEFT):
             # Если нажали левую кнопку мыши, меняем положение камеры на (0, 0)
