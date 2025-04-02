@@ -73,8 +73,11 @@ class GameObject:
         :type object: Self
         """
     
-    def on_hover(self) -> None:
+    def on_hover(self, cursor_position: Vector2) -> None:
         """Функция, которая выполняется при наведении курсора на объект
+
+        :param cursor_position: Текущая позиция курсора
+        :type cursor_position: Vector2
         """
     
     def in_bound(self, point: Vector2) -> bool:
