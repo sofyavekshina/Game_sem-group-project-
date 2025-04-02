@@ -26,3 +26,4 @@ class TextureManager:
         image = pyray.load_image(path)
         self[path]=pyray.load_texture_from_image(image)
         pyray.unload_image(image)
+        return self[path]
