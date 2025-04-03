@@ -8,6 +8,7 @@ from baselogic.math import Vector2, Vector2Int
 from baselogic.objects import GameObject, RectObject
 from baselogic.render import PyrayRenderRect
 from baselogic.scene import GameObjectList, SceneManager
+from units.units_second_version import MovingBehaviour
 
 
 class SelectFrame(RectObject):
@@ -28,6 +29,9 @@ class SelectFrame(RectObject):
 
     def end_selection(self):
         self.is_active = False
+        for unit in self.field.selected_units.objects:
+            unit.collizions.remove(self.id)
+        self.collizions = set()
 
     def update(self):
         screen_cursor_position = pyray.get_mouse_position()
@@ -38,10 +42,15 @@ class SelectFrame(RectObject):
         self.collider.size = Vector2(abs(delta_position.x), abs(delta_position.y))
         self.position = Vector2(self.start_position.x + min(0, delta_position.x), self.start_position.y + min(0, delta_position.y))
     
-    def on_collision(self, object: GameObject):
+    def on_collision_enter(self, object: GameObject):
         if object.check_tag("unit") and object.check_tag("moveable") and not object.check_tag("selected"):
             object.add_tag("selected")
             self.field.selected_units.add(object, False)
+    
+    def on_collision_exit(self, object: GameObject):
+        if object.check_tag("unit") and object.check_tag("moveable") and object.check_tag("selected"):
+            object.remove_tag("selected")
+            self.field.selected_units.remove_by_id(object.id)
             
 
 class Field(GameObject):
@@ -61,6 +70,7 @@ class Field(GameObject):
         self.selected_units = GameObjectList()
 
         self.selection_button = pyray.MouseButton.MOUSE_BUTTON_LEFT
+        self.move_button = pyray.MouseButton.MOUSE_BUTTON_RIGHT
 
     def on_hover(self, cursor_position):
 
@@ -69,3 +79,9 @@ class Field(GameObject):
 
         elif pyray.is_mouse_button_up(self.selection_button) and self.selection_frame.is_active == True:
             self.selection_frame.end_selection()
+        
+        elif pyray.is_mouse_button_pressed(self.move_button):
+            for unit in self.selected_units.objects:
+                for action in unit.actions:
+                    if type(action) is MovingBehaviour:
+                        action.action(unit, copy.copy(cursor_position))
