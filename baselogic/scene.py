@@ -24,6 +24,19 @@ class GameObjectList:
         pos = bisect_right(self.objects, object)
         self.objects.insert(pos, object if do_copy == False else copy.deepcopy(object))
     
+    def get_by_id(self, id: int) -> GameObject | None:
+        """Находит объект с указанным id
+
+        :param id: id объекта
+        :type id: int
+        :return: Возвращает объект, если он найден, иначе возвращает None
+        :rtype: GameObject | None
+        """
+
+        for object in self.objects:
+            if object.id == id:
+                return object
+    
     def get_first_by_name(self, name: str) -> GameObject | None:
         """Находит первый объект с указанным именем
 
@@ -71,6 +84,18 @@ class GameObjectList:
         """
 
         return GameObjectList([object for object in self.objects if tag in object.tags], False)
+    
+    def remove_by_id(self, id: int) -> None:
+        """Удаляет из списка объектов объект с указанным id
+
+        :param id: id объекта
+        :type id: int
+        """
+
+        for i in range(len(self.objects)):
+            if self.objects[i].id == id:
+                self.objects.pop(i)
+                return
     
     def remove_first_by_name(self, name: str) -> None:
         """Удаляет из списка объектов первый объект с указанным именем
@@ -196,8 +221,19 @@ class Scene:
                 self.object_list.objects[i].update()
 
                 for j in range(len(self.object_list.objects)):
-                    if i != j and check_collision_objects(self.object_list.objects[i], self.object_list.objects[j]):
-                        self.object_list.objects[i].on_collision(self.object_list.objects[j])
+                    if i != j:
+                        is_collision = check_collision_objects(self.object_list.objects[i], self.object_list.objects[j])
+
+                        if is_collision and not self.object_list.objects[j].id in self.object_list.objects[i].collizions:
+                            self.object_list.objects[i].collizions.add(self.object_list.objects[j].id)
+                            self.object_list.objects[i].on_collision_enter(self.object_list.objects[j])
+
+                        elif is_collision and self.object_list.objects[j].id in self.object_list.objects[i].collizions:
+                            self.object_list.objects[i].on_collision_stay(self.object_list.objects[j])
+
+                        elif not is_collision and self.object_list.objects[j].id in self.object_list.objects[i].collizions:
+                            self.object_list.objects[i].collizions.remove(self.object_list.objects[j].id)
+                            self.object_list.objects[i].on_collision_exit(self.object_list.objects[j])
         
         for uiobject in self.uiobject_list.objects:
             if uiobject.is_active:
@@ -206,18 +242,34 @@ class Scene:
         self.object_list.apply_z_index_changes()
         self.uiobject_list.apply_z_index_changes()
 
+        i = 0
+        while i < len(self.object_list.objects):
+            if self.object_list.objects[i].check_tag("delete"):
+                self.object_list.objects.pop(i)
+            else:
+                i += 1
+
+        i = 0
+        while i < len(self.uiobject_list.objects):
+            if self.uiobject_list.objects[i].check_tag("delete"):
+                self.uiobject_list.objects.pop(i)
+            else:
+                i += 1
+
         cursor_screen_position = Vector2(pyray.get_mouse_position().x, pyray.get_mouse_position().y)
         cursor_world_position = self.camera.screen_to_world_point(cursor_screen_position)
         
         for i in range(len(self.uiobject_list.objects) - 1, -1, -1):
-            if self.uiobject_list.objects[i].is_active and not self.uiobject_list.objects[i].check_tag("no-hover") and self.uiobject_list.objects[i].in_bound(cursor_screen_position):
+            if self.uiobject_list.objects[i].is_active and self.uiobject_list.objects[i].in_bound(cursor_screen_position):
                 self.uiobject_list.objects[i].on_hover(copy.copy(cursor_screen_position))
-                return
+                if not self.uiobject_list.objects[i].check_tag("no-hover"):
+                    return
         
         for i in range(len(self.object_list.objects) - 1, -1, -1):
-            if self.object_list.objects[i].is_active and not self.object_list.objects[i].check_tag("no-hover") and self.object_list.objects[i].in_bound(cursor_world_position):
+            if self.object_list.objects[i].is_active and self.object_list.objects[i].in_bound(cursor_world_position):
                 self.object_list.objects[i].on_hover(copy.copy(cursor_world_position))
-                return
+                if not self.object_list.objects[i].check_tag("no-hover"):
+                    return
     
     def draw(self) -> None:
         """Функция, которая вызывается каждый кадр сцены. Отрисовывает сцену

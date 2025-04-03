@@ -81,10 +81,21 @@ class moveableImage(ImageObject):
             else:
                 SceneManager().change_scene("scene1")
     
-    def on_collision(self, object):
+    def on_collision_enter(self, object):
         # При колизии с другим объектом, меняем текст TextObjectа
         if not self.text_object is None:
-            self.text_object.text = f"collision with {object.name}"
+            self.text_object.text = f"collision enter with {object.name}"
+            print(f"collision enter with {object.name}")
+    
+    def on_collision_stay(self, object):
+        # При колизии с другим объектом, меняем текст TextObjectа
+        if not self.text_object is None:
+            self.text_object.text = f"collision stay with {object.name}"
+    
+    def on_collision_exit(self, object):
+        # При колизии с другим объектом, меняем текст TextObjectа
+        if not self.text_object is None:
+            self.text_object.text = f"collision exit with {object.name}"
 
 class cameraMover(GameObject):
     def start(self):
