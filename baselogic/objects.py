@@ -14,6 +14,8 @@ from baselogic.math import Vector2
 from baselogic.render import PyrayRenderCircle, PyrayRenderImage, PyrayRenderRect, PyrayRenderText, Render, RenderCircle, RenderImage, RenderRect, RenderText
 
 class GameObject:
+    id_counter: int = 0
+
     def __init__(self, name: str = "object", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), z_index: int = 0, collider: Collider | None = None, display: type[Render] | None = None, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
         self.name: str = name
         self.position: Vector2 = copy.copy(position)
@@ -24,6 +26,9 @@ class GameObject:
         self.is_active: bool = is_active
         self.color: tuple[int] = copy.copy(color)
         self.tags: set[str] = copy.copy(tags)
+        self.collizions = set()
+        self.id: int = GameObject.id_counter
+        GameObject.id_counter += 1
     
     def add_tag(self, tag: str) -> None:
         """Добавляет тег в список тегов
@@ -68,10 +73,24 @@ class GameObject:
         """Функция, которая выполняется при отгрузке объекта со сцены
         """
     
-    def on_collision(self, object: Self) -> None:
-        """Функция, которая выполняется при коллизии с другим объектом
+    def on_collision_enter(self, object: Self) -> None:
+        """Функция, которая выполняется один раз при коллизии с другим объектом
 
         :param object: Объект, с которым произошла коллизия
+        :type object: Self
+        """
+
+    def on_collision_stay(self, object: Self) -> None:
+        """Функция, которая выполняется при постоянной коллизии с другим объектом
+
+        :param object: Объект, с которым произошла коллизия
+        :type object: Self
+        """
+
+    def on_collision_exit(self, object: Self) -> None:
+        """Функция, которая выполняется один раз при выходе из коллизии с другим объектом
+
+        :param object: Объект, который вышел из коллизии
         :type object: Self
         """
     
