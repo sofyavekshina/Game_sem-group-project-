@@ -8,6 +8,7 @@ from baselogic.math import Vector2, Vector2Int
 from baselogic.objects import GameObject, RectObject
 from baselogic.render import PyrayRenderRect
 from baselogic.scene import GameObjectList, SceneManager
+from tiles.tiles import Tile
 from units.units_second_version import MovingBehaviour
 
 
@@ -54,15 +55,23 @@ class SelectFrame(RectObject):
             
 
 class Field(GameObject):
-    def __init__(self, name: str = "field", position: Vector2 = Vector2(0, 0), tile_size: Vector2 = Vector2(16, 16), field_size: Vector2Int = Vector2Int(400, 400), z_index: int = 0, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
+    def __init__(self, name: str = "field", position: Vector2 = Vector2(0, 0), tile_size: Vector2 = Vector2(16, 16), field_size: Vector2Int = Vector2Int(50, 50), tile_passability_map: list[list[float | int]] = [], z_index: int = 10, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
+        super().__init__(name, position, Vector2(tile_size.x * field_size.x, tile_size.y * field_size.y), z_index, None, None, is_active, color, tags)
 
         self.tile_size: Vector2 = copy.copy(tile_size)
         self.field_size: Vector2Int = copy.copy(field_size)
-        self.grid_map = [[float(1)] * field_size.y] * field_size.x
-
-        super().__init__(name, position, Vector2(tile_size.x * field_size.x, tile_size.y * field_size.y), z_index, None, None, is_active, color, tags)
+        self.passability_map: list[list[float]] = [[None] * int(field_size.y)] * int(field_size.x)
+        for i in range(int(field_size.x)):
+            for j in range(int(field_size.y)):
+                self.passability_map[i][j] = float(tile_passability_map[i][j])
 
     def start(self):
+
+        self.tile_map: list[list[Tile]] = [[None] * int(self.field_size.y)] * int(self.field_size.x)
+        for i in range(int(self.field_size.x)):
+            for j in range(int(self.field_size.y)):
+                self.tile_map[i][j] = Tile(float(self.passability_map[i][j]), f"images/tile_{float(self.passability_map[i][j])}.png", f"tile_{float(self.passability_map[i][j])}", Vector2(self.tile_size.x * i, self.tile_size.y * j), Vector2(self.tile_size.x, self.tile_size.y), Vector2(0, 0), Vector2(self.tile_size.x, self.tile_size.y))
+                SceneManager().current_scene.object_list.add(self.tile_map[i][j], False)
 
         self.selection_frame = SelectFrame(is_active=False)
         SceneManager().current_scene.object_list.add(self.selection_frame, False)

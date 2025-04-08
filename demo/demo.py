@@ -52,9 +52,8 @@ class moveableImage(ImageObject):
         
         for key, val in self.zindex_dict.items():
             if pyray.is_key_pressed(key):
-                # Изменять z_index объекта напрямую нельзя, только так
-                SceneManager().current_scene.object_list.change_z_index(self.name, self.z_index + val)
-                # А вот z_index коллайдера можно
+                # Теперь можно изменять z_index объекта напрямую (используйте z_index без нижнего подчёркивания, несмотря на то, что vscode подсказывает _z_index)
+                self.z_index += val
                 self.collider.z_index += val
         
         for key, val in self.scale_dict.items():

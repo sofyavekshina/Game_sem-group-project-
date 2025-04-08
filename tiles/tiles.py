@@ -1,23 +1,23 @@
 import abc
 from baselogic.math import Vector2
 from baselogic.colliders import Collider
-from baselogic.render import RenderImage, PyrayRenderImage
-from baselogic.objects import ImageObject
+from baselogic.render import PyrayRenderImagePro, RenderImagePro
+from baselogic.objects import ProImageObject
 
 
 
 class AbstractTile(abc.ABC):
 
     @abc.abstractmethod
-    def __init__(self, passibility: float, textures: list, path: str, name: str = "image", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), scale: float | int = 1.0, z_index: int = 0, collider: Collider | None = int(), display: type[RenderImage] | None = PyrayRenderImage, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()):
+    def __init__(self, passability: float, textures: list, path: str, name: str = "image", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), scale: float | int = 1.0, z_index: int = 0, collider: Collider | None = int(), display: type[RenderImagePro] | None = PyrayRenderImagePro, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()):
         pass
 
     @abc.abstractmethod
-    def set_passibility(self, new_value):
+    def set_passability(self, new_value):
         pass
 
     @abc.abstractmethod
-    def get_passibility(self):
+    def get_passability(self):
         pass
 
     @abc.abstractmethod
@@ -30,16 +30,16 @@ class AbstractTile(abc.ABC):
 
 
 
-class Tile(AbstractTile, ImageObject):
-    def __init__(self, passibility: float, path: str, name: str = "image", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), scale: float | int = 1.0, z_index: int = 0, collider: Collider | None = int(), display: type[RenderImage] | None = PyrayRenderImage, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()):
-        ImageObject.__init__(self, path, name, position, size, scale, z_index, collider, display, is_active, color, tags)
-        self.__passibility = passibility
+class Tile(ProImageObject, AbstractTile):
+    def __init__(self, passability: float, path: str, name: str = "image", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), origin_position: Vector2 = Vector2(0, 0), origin_size: Vector2 = Vector2(0, 0), rotation: float = 0, z_index: int = 0, collider: Collider | None = int(), display: type[RenderImagePro] | None = PyrayRenderImagePro, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
+        super().__init__(path, name, position, size, origin_position, origin_size, rotation, z_index, collider, display, is_active, color, tags)
+        self.__passability = passability
 
-    def set_passibility(self, new_value):
-        self.__passibility = new_value
+    def set_passability(self, new_value):
+        self.__passability = new_value
 
-    def get_passibility(self):
-        return self.__passibility
+    def get_passability(self):
+        return self.__passability
     
     def set_textures(self, new_path):
         self.path = new_path
