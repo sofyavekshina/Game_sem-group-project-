@@ -121,6 +121,7 @@ class GameObjectList:
             if self.objects[i].name == name:
                 self.objects.pop(i)
                 i -= 1
+            i += 1
     
     def remove_first_by_tag(self, tag: str) -> None:
         """Удаляет из списка объектов первый объект с указанным тегом
@@ -146,6 +147,7 @@ class GameObjectList:
             if tag in self.objects[i].tags:
                 self.objects.pop(i)
                 i -= 1
+            i += 1
     
     def change_z_index(self, name: str, z_index: int) -> None:
         """Изменяет значение z_index у указанного объекта
