@@ -1,18 +1,13 @@
 """Модуль с базовыми объектами: GameObject, Image, Camera"""
 
-import abc
 import copy
-from typing import Self
-import typing
+from typing import Any, Self
 import pyray
 from managers.fonts import FontManager
 from managers.textures import TextureManager
-# import raylib
-# import raylib.colors
 from baselogic.colliders import CircleCollider, Collider, RectCollider, check_collision_force
 from baselogic.math import Vector2
-from baselogic.render import PyrayRenderCircle, PyrayRenderImage, PyrayRenderRect, PyrayRenderText, Render, RenderCircle, RenderImage, RenderRect, RenderText
-
+from baselogic.render import PyrayRenderCircle, PyrayRenderImage, PyrayRenderImagePro, PyrayRenderRect, PyrayRenderText, Render, RenderCircle, RenderImage, RenderImagePro, RenderRect, RenderText
 class GameObject:
     id_counter: int = 0
 
@@ -20,15 +15,21 @@ class GameObject:
         self.name: str = name
         self.position: Vector2 = copy.copy(position)
         self.size: Vector2 = copy.copy(size)
-        self.z_index: int = z_index
+        self._z_index: int = z_index
         self.collider: Collider | None = copy.deepcopy(collider) # Тут должен храниться коллайдер с относительными координатами (То есть, если коллайдер находится в той же точке, что и объект, у него должны быть координаты (0, 0))
         self.display: type[Render] | None = display
         self.is_active: bool = is_active
         self.color: tuple[int] = copy.copy(color)
         self.tags: set[str] = copy.copy(tags)
-        self.collizions = set()
+        self.collizions: set[int] = set()
+        self.awakened: bool = False
+        self.object_list: Any | None = None
+        self.object_list_index: int | None = None
         self.id: int = GameObject.id_counter
         GameObject.id_counter += 1
+
+        if self.collider.__class__.__base__ is Collider:
+            self.collider.object = self
     
     def add_tag(self, tag: str) -> None:
         """Добавляет тег в список тегов
@@ -60,6 +61,10 @@ class GameObject:
         """
 
         return tag in self.tags
+    
+    def awake(self) -> None:
+        """Функция, которая выполняется при первой загрузке объекта на сцену
+        """
     
     def start(self) -> None:
         """Функция, которая выполняется при загрузке объекта на сцену
@@ -109,35 +114,40 @@ class GameObject:
 
         return point.x > x1 and point.x < x2 and point.y > y1 and point.y < y2
     
-    def __lt__(self, object: Self) -> bool:
-        return self.z_index < object.z_index
+    def __getattr__(self, name):
+        if name == "z_index":
+            return self.__dict__["_z_index"]
+        self.__getattribute__(name)
+    
+    def __setattr__(self, name, value):
+        if name == "z_index":
+            if not self.object_list is None:
+                self.object_list.change_z_index(self.object_list_index, value)
+            else:
+                self._z_index = value
+        else:
+            self.__dict__[name] = value
 
 
 class RectObject(GameObject):
-    def __init__(self, name: str = "rectangle", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), z_index: int = 0, collider: Collider | None = int(), display: type[RenderRect] | None = PyrayRenderRect, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
+    def __init__(self, name: str = "rectangle", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), z_index: int = 0, collider: RectCollider | None = RectCollider(Vector2(0, 0), Vector2(1, 1)), display: type[RenderRect] | None = PyrayRenderRect, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
         super().__init__(name, position, size, z_index, collider, display, is_active, color, tags)
 
         self.display: type[RenderRect] | None = display
-        
-        if type(self.collider) is int:
-            self.collider = RectCollider(size=self.size, z_index=self.z_index)
 
 
 class CircleObject(GameObject):
-    def __init__(self, name: str = "circle", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), radius: int = 0, z_index: int = 0, collider: Collider | None = int(), display: type[RenderCircle] | None = PyrayRenderCircle, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
+    def __init__(self, name: str = "circle", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), radius: int = 0, z_index: int = 0, collider: CircleCollider | None = CircleCollider(Vector2(0, 0), 1), display: type[RenderCircle] | None = PyrayRenderCircle, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
         super().__init__(name, position, size, z_index, collider, display, is_active, color, tags)
 
         self.radius: int = radius
         self.display: type[RenderCircle] | None = display
-        
-        if type(self.collider) is int:
-            self.collider = CircleCollider(radius=self.radius, z_index=self.z_index)
 
 
 imageobject_textures = TextureManager()
 
 class ImageObject(GameObject):
-    def __init__(self, path: str, name: str = "image", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), scale: float | int = 1.0, z_index: int = 0, collider: Collider | None = int(), display: type[RenderImage] | None = PyrayRenderImage, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
+    def __init__(self, path: str, name: str = "image", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), scale: float | int = 1.0, z_index: int = 0, collider: RectCollider | None = RectCollider(Vector2(0, 0), Vector2(1, 1)), display: type[RenderImage] | None = PyrayRenderImage, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
         super().__init__(name, position, size, z_index, collider, display, is_active, color, tags)
 
         self.path: str = path
@@ -147,14 +157,29 @@ class ImageObject(GameObject):
     def start(self):
         imageobject_textures.load(self.path)
 
-        if type(self.collider) is int:
-            self.collider = RectCollider(size=Vector2(imageobject_textures[self.path].width * self.scale, imageobject_textures[self.path].height * self.scale), z_index=self.z_index)
-    
     def update(self):
         self.size.x = imageobject_textures[self.path].width * self.scale
         self.size.y = imageobject_textures[self.path].height * self.scale
 
-textobject_fonts = FontManager() # dict[str,dict[int,pyray.Font]]
+class ProImageObject(GameObject):
+    def __init__(self, path: str, name: str = "pro image", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), origin_position: Vector2 = Vector2(0, 0), origin_size: Vector2 = Vector2(0, 0), rotation: float = 0, z_index: int = 0, collider: RectCollider | None = RectCollider(Vector2(0, 0), Vector2(1, 1)), display: type[RenderImagePro] | None = PyrayRenderImagePro, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
+        super().__init__(name, position, size, z_index, collider, display, is_active, color, tags)
+
+        self.path: str = path
+        self.origin_position = copy.copy(origin_position)
+        self.origin_size = copy.copy(origin_size)
+        self.rotation = float(rotation)
+        self.display: type[RenderImagePro] | None = display
+    
+    def start(self):
+        imageobject_textures.load(self.path)
+    
+    def end(self):
+        pyray.unload_texture(imageobject_textures[self.path])
+        imageobject_textures.pop(self.path)
+
+
+textobject_fonts = FontManager()
 
 class TextObject(GameObject):
     def __init__(self, font_path: str, name: str = "text", text: str = "Text", font_size: int = 11, spacing: int = 0, position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), z_index: int = 0, collider: Collider | None = None, display: type[RenderText] | None = PyrayRenderText, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
@@ -304,7 +329,7 @@ class Camera:
         """Отображает изображение на экране
 
         :param object: Объект, который надо отобразить
-        :type object: GameObject
+        :type object: ImageObject
         """
 
         position = self.world_to_screen_point(object.position)
@@ -312,11 +337,23 @@ class Camera:
 
         object.display.render(position.x, position.y, scale, imageobject_textures[object.path], object.color)
     
+    def draw_gameobject_image_pro(self, object: ProImageObject) -> None:
+        """Отображает изображение с расширенными параметрами на экране
+
+        :param object: Объект, который надо отобразить
+        :type object: ProImageObject
+        """
+
+        position = self.world_to_screen_point(object.position)
+        size = self.world_to_screen_size(object.size)
+
+        object.display.render(position, size, object.origin_position, object.origin_size, object.rotation, imageobject_textures[object.path], object.color)
+    
     def draw_gameobject_text(self, object: TextObject) -> None:
         """Отображает текст на экране
 
         :param object: Объект, который надо отобразить
-        :type object: GameObject
+        :type object: TextObject
         """
 
         position = self.world_to_screen_point(object.position)
@@ -341,6 +378,7 @@ class Camera:
             RenderRect: self.draw_gameobject_rect,
             RenderCircle: self.draw_gameobject_circle,
             RenderImage: self.draw_gameobject_image,
+            RenderImagePro: self.draw_gameobject_image_pro,
             RenderText: self.draw_gameobject_text,
         }
 
@@ -368,16 +406,25 @@ class Camera:
         """Отображает изображение на экране
 
         :param uiobject: Объект, который надо отобразить
-        :type uiobject: GameObject
+        :type uiobject: ImageObject
         """
 
-        uiobject.display.render(uiobject.position.x, uiobject.position.y, uiobject.scale, uiobject.texture, uiobject.color)
+        uiobject.display.render(uiobject.position.x, uiobject.position.y, uiobject.scale, imageobject_textures[uiobject.path], uiobject.color)
+    
+    def draw_uiobject_image_pro(self, uiobject: ProImageObject) -> None:
+        """Отображает изображение с расширенными параметрами на экране
+
+        :param uiobject: Объект, который надо отобразить
+        :type uiobject: ProImageObject
+        """
+
+        uiobject.display.render(uiobject.position, uiobject.size, uiobject.origin_position, uiobject.origin_size, uiobject.rotation, imageobject_textures[uiobject.path], uiobject.color)
     
     def draw_uiobject_text(self, uiobject: TextObject) -> None:
         """Отображает текст на экране
 
         :param uiobject: Объект, который надо отобразить
-        :type uiobject: GameObject
+        :type uiobject: TextObject
         """
 
         uiobject.display.render(uiobject.position.x, uiobject.position.y, uiobject.text, textobject_fonts[uiobject.path][uiobject.font_size], uiobject.font_size, uiobject.spacing, uiobject.color)
@@ -396,6 +443,7 @@ class Camera:
             RenderRect: self.draw_uiobject_rect,
             RenderCircle: self.draw_uiobject_circle,
             RenderImage: self.draw_uiobject_image,
+            RenderImagePro: self.draw_uiobject_image_pro,
             RenderText: self.draw_uiobject_text,
         }
 
@@ -419,8 +467,20 @@ def check_collision_objects_force(object_1: GameObject, object_2: GameObject) ->
     collider_1 = copy.deepcopy(object_1.collider)
     collider_1.position += object_1.position
 
+    if type(collider_1) is RectCollider:
+        collider_1.size.x *= object_1.size.x
+        collider_1.size.y *= object_1.size.y
+    elif type(collider_1) is CircleCollider:
+        collider_1.radius *= object_1.radius
+
     collider_2 = copy.deepcopy(object_2.collider)
     collider_2.position += object_2.position
+
+    if type(collider_2) is RectCollider:
+        collider_2.size.x *= object_2.size.x
+        collider_2.size.y *= object_2.size.y
+    elif type(collider_2) is CircleCollider:
+        collider_2.radius *= object_2.radius
 
     return check_collision_force(collider_1, collider_2)
 

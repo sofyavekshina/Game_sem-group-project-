@@ -3,6 +3,7 @@
 import abc
 from typing import Any
 import pyray
+from baselogic.math import Vector2
 
 class Render(abc.ABC):
     @staticmethod
@@ -62,6 +63,28 @@ class RenderImage(Render):
         :type color: tuple
         """
 
+class RenderImagePro(Render):
+    @staticmethod
+    @abc.abstractmethod
+    def render(dest_pos: Vector2, dest_size: Vector2, origin_pos: Vector2, origin_size: Vector2, rotation: float, image: Any, color: tuple) -> None:
+        """Функция отображения изображения с расширенными параметрами на экране
+
+        :param dest_pos: Позиция на экране
+        :type dest_pos: Vector2
+        :param dest_size: Размер на экране
+        :type dest_size: Vector2
+        :param origin_pos: Позиция взятой части изображения
+        :type origin_pos: Vector2
+        :param origin_size: Размер взятой части изображения
+        :type origin_size: Vector2
+        :param rotation: Поворот изображения
+        :type rotation: float
+        :param image: Изображение
+        :type image: Any
+        :param color: Цвет изображения
+        :type color: tuple
+        """
+
 class RenderText(Render):
     @staticmethod
     @abc.abstractmethod
@@ -99,6 +122,11 @@ class PyrayRenderImage(RenderImage):
     @staticmethod
     def render(x, y, scale, image, color):
         pyray.draw_texture_ex(image, (x, y), 0, float(scale), color)
+
+class PyrayRenderImagePro(RenderImagePro):
+    @staticmethod
+    def render(dest_pos, dest_size, origin_pos, origin_size, rotation, image, color):
+        pyray.draw_texture_pro(image, (origin_pos.x, origin_pos.y, origin_size.x, origin_size.y), (dest_pos.x, dest_pos.y, dest_size.x, dest_size.y), (0, 0), rotation, color)
 
 class PyrayRenderText(RenderText):
     @staticmethod

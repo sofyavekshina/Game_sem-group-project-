@@ -2,13 +2,15 @@
 
 import abc
 import copy
+from typing import Any
 import pyray
 from baselogic import math
 
 class Collider(abc.ABC):
-    def __init__(self, position: math.Vector2 = math.Vector2(0, 0), z_index: int = 0) -> None:
+    def __init__(self, position: math.Vector2 = math.Vector2(0, 0), z_index: int = 0, object: Any | None = None) -> None:
         self.position: math.Vector2 = copy.copy(position)
-        self.z_index: int = z_index
+        self._z_index: int = z_index
+        self.object: Any | None = object
     
     @abc.abstractmethod
     def get_arguments(self) -> list | tuple:
@@ -18,10 +20,24 @@ class Collider(abc.ABC):
         :rtype: tuple
         """
 
+    def __getattr__(self, name):
+        if name == "z_index":
+            return self.__dict__["_z_index"]
+        self.__getattribute__(name)
+
+    def __setattr__(self, name, value):
+        if name == "z_index":
+            if not self.object is None and not self.object.object_list is None:
+                self.object.object_list.change_collider_z_index(self.object.object_list_index, value)
+            else:
+                self._z_index = value
+        else:
+            self.__dict__[name] = value
+
 
 class RectCollider(Collider):
-    def __init__(self, position: math.Vector2 = math.Vector2(0, 0), size: math.Vector2 = math.Vector2(0, 0), z_index: int = 0):
-        super().__init__(position, z_index)
+    def __init__(self, position: math.Vector2 = math.Vector2(0, 0), size: math.Vector2 = math.Vector2(0, 0), z_index: int = 0, object: Any | None = None):
+        super().__init__(position, z_index, object)
 
         self.size: math.Vector2 = copy.copy(size)
     
@@ -30,8 +46,8 @@ class RectCollider(Collider):
 
 
 class CircleCollider(Collider):
-    def __init__(self, position: math.Vector2 = math.Vector2(0, 0), radius: int | float = 0, z_index: int = 0):
-        super().__init__(position, z_index)
+    def __init__(self, position: math.Vector2 = math.Vector2(0, 0), radius: int | float = 0, z_index: int = 0, object: Any | None = None):
+        super().__init__(position, z_index, object)
 
         self.radius: float = float(radius)
     
@@ -40,8 +56,8 @@ class CircleCollider(Collider):
 
 
 class LineCollider(Collider):
-    def __init__(self, position: math.Vector2 = math.Vector2(0, 0), end_position: math.Vector2 = math.Vector2(0, 0), z_index: int = 0):
-        super().__init__(position, z_index)
+    def __init__(self, position: math.Vector2 = math.Vector2(0, 0), end_position: math.Vector2 = math.Vector2(0, 0), z_index: int = 0, object: Any | None = None):
+        super().__init__(position, z_index, object)
 
         self.end_position: math.Vector2 = copy.copy(end_position)
     
