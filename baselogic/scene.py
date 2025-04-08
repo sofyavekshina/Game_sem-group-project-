@@ -376,22 +376,6 @@ class Scene:
         
         for i in range(len(self.object_list.collider_sorted)):
 
-<<<<<<< HEAD
-                for j in range(len(self.object_list.objects)):
-                    if i != j:
-                        is_collision = check_collision_objects(self.object_list.objects[i], self.object_list.objects[j])
-
-                        if is_collision and not self.object_list.objects[j].id in self.object_list.objects[i].collizions:
-                            self.object_list.objects[i].collizions.add(self.object_list.objects[j].id)
-                            self.object_list.objects[i].on_collision_enter(self.object_list.objects[j])
-
-                        elif is_collision and self.object_list.objects[j].id in self.object_list.objects[i].collizions:
-                            self.object_list.objects[i].on_collision_stay(self.object_list.objects[j])
-
-                        elif not is_collision and self.object_list.objects[j].id in self.object_list.objects[i].collizions:
-                            self.object_list.objects[i].collizions.remove(self.object_list.objects[j].id)
-                            self.object_list.objects[i].on_collision_exit(self.object_list.objects[j])
-=======
             if not self.object_list.objects[self.object_list.collider_sorted[i]].collider is None:
                 j = i + 1
                 while j < len(self.object_list.collider_sorted) and self.object_list.objects[self.object_list.collider_sorted[j]].collider.z_index == self.object_list.objects[self.object_list.collider_sorted[i]].collider.z_index:
@@ -400,7 +384,6 @@ class Scene:
                     self.collizion(self.object_list.objects[self.object_list.collider_sorted[j]], self.object_list.objects[self.object_list.collider_sorted[i]])
 
                     j += 1
->>>>>>> feature/field
         
         for uiobject in self.uiobject_list.objects:
             if uiobject.is_active:
