@@ -10,12 +10,12 @@ from math import sqrt
 from random import random
 from units.action import AbstractAction
 from items.items import AbstractItem
-
+'''
 class Position(dataclass):
     vector: Vector2
     scene: Scene
     def dist(self,vect:Vector2): return ((self.vector.x-vect.x)**2+(self.vector.y-vect.y)**2)**0.5
-
+'''
 class AbstractProjectile(abc.ABC):
 
     @abc.abstractmethod
@@ -41,8 +41,8 @@ class AbstractProjectile(abc.ABC):
 
 class AbstractUnit(abc.ABC):
     actions: list[AbstractAction]
-    def __init__(self,pos: Position):
-        self.position: Position = pos
+    def __init__(self):
+        pass
     def tick_actions(self,**kwargs):
         for i in self.actions: i.tick(self,kwargs)
     def run_actions(self,**kwargs):
@@ -79,7 +79,7 @@ class AbstractUnit(abc.ABC):
 #     def attack(self, enemy: AbstractUnit):
 #         pass
 
-
+"""
 class ShootingBehaviour(AbstractAction):
     def __init__(self):
         self.weapons = list["AbstractWeapon"]
@@ -93,14 +93,14 @@ class MovingBehaviour(AbstractAction):
     def action(self, unit: AbstractUnit, to: Vector2):
         self.moveto = to
     def tick(self, unit: AbstractUnit):
-        """сюда паффайндинг"""
+        ""сюда паффайндинг""
 
 
 class ProducingBehaviour(AbstractAction):
     def __init__(self,input_item_name:dict[str,int],result_item:AbstractItem,time=30):
-        """time - время на рецепт в секундах
+        ""time - время на рецепт в секундах
         result_item - прототип результатного предмета
-        input_item_name - соотношение названия предмета к нужному количеству"""
+        input_item_name - соотношение названия предмета к нужному количеству""
         self.progress = 0
         self.time = time
         self.producing = False
@@ -227,8 +227,8 @@ class Projectile(AbstractProjectile, ImageObject):
 #             "aim": aim,
 #         }
 
-
-# class ProducingUnit(BaseUnit, AbstractProducingBehaviour):
+'''
+class ProducingUnit(BaseUnit, AbstractProducingBehaviour):
     def __init__(self, **kwargs):
         BaseUnit.__init__(**kwargs)
         self._recources = kwargs["resources"]
@@ -265,4 +265,6 @@ class Projectile(AbstractProjectile, ImageObject):
             if (self._products[i] < 0):
                 products[i] += self._products[i]
                 self._products[i] = 0
-        return products
+        return products'
+'''
+"""

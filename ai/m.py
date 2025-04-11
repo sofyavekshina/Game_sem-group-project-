@@ -89,7 +89,7 @@ def main():
         pyray.end_drawing()
     pyray.close_window()
 if __name__ == '__main__':
-    process = subprocess.Popen(["./coefficient"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    process = subprocess.Popen(["ai/coefficient"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     main()
     file.write(f"stop\n")
     file.__del__()
