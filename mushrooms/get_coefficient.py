@@ -12,10 +12,10 @@ def probability_per_frame(probability, seconds):
 
 class File:
     def __init__(self):
-        with open("test_command.txt", 'w') as file: pass
-        with open("test_value.txt", 'w') as file: pass
-        self.print_file = open("test_command.txt", "a+", encoding='utf-8')
-        self.input_file = open("test_value.txt", "r+", encoding='utf-8')
+        with open("command.txt", 'w') as file: pass
+        with open("value.txt", 'w') as file: pass
+        self.print_file = open("command.txt", "a+", encoding='utf-8')
+        self.input_file = open("value.txt", "r+", encoding='utf-8')
     
     def __del__(self):
         self.print_file.close()

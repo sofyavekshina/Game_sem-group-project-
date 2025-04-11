@@ -90,8 +90,8 @@ double AggressionFunction::get(double x, double a) {
 }
 
 int main() {
-    ifstream ifile("./test_command.txt");
-    ofstream ofile("./test_value.txt");
+    ifstream ifile("./command.txt");
+    ofstream ofile("./value.txt");
     while (1){
         string move;
         ifile >> move;
