@@ -1,6 +1,6 @@
 import abc
 from baselogic.math import Vector2
-from baselogic.colliders import Collider
+from baselogic.colliders import Collider, RectCollider
 from baselogic.render import PyrayRenderImagePro, RenderImagePro
 from baselogic.objects import ProImageObject
 
@@ -9,7 +9,7 @@ from baselogic.objects import ProImageObject
 class AbstractTile(abc.ABC):
 
     @abc.abstractmethod
-    def __init__(self, passability: float, textures: list, path: str, name: str = "image", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), scale: float | int = 1.0, z_index: int = 0, collider: Collider | None = int(), display: type[RenderImagePro] | None = PyrayRenderImagePro, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()):
+    def __init__(self, passability: float, textures: list, path: str, name: str = "image", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), scale: float | int = 1.0, z_index: int = 0, collider: Collider | None = RectCollider(Vector2(0, 0), Vector2(1, 1)), display: type[RenderImagePro] | None = PyrayRenderImagePro, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()):
         pass
 
     @abc.abstractmethod
@@ -31,7 +31,7 @@ class AbstractTile(abc.ABC):
 
 
 class Tile(ProImageObject, AbstractTile):
-    def __init__(self, passability: float, path: str, name: str = "image", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), origin_position: Vector2 = Vector2(0, 0), origin_size: Vector2 = Vector2(0, 0), rotation: float = 0, z_index: int = 0, collider: Collider | None = int(), display: type[RenderImagePro] | None = PyrayRenderImagePro, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
+    def __init__(self, passability: float, path: str, name: str = "image", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), origin_position: Vector2 = Vector2(0, 0), origin_size: Vector2 = Vector2(0, 0), rotation: float = 0, z_index: int = 0, collider: Collider | None = RectCollider(Vector2(0, 0), Vector2(1, 1)), display: type[RenderImagePro] | None = PyrayRenderImagePro, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
         super().__init__(path, name, position, size, origin_position, origin_size, rotation, z_index, collider, display, is_active, color, tags)
         self.__passability = passability
 

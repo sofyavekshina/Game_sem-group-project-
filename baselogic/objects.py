@@ -15,6 +15,7 @@ class GameObject:
         self.size: Vector2 = copy.copy(size)
         self._z_index: int = z_index
         self.collider: Collider | None = copy.deepcopy(collider) # Тут должен храниться коллайдер с относительными координатами (То есть, если коллайдер находится в той же точке, что и объект, у него должны быть координаты (0, 0))
+        self._absolute_collider: Collider | None = copy.deepcopy(collider)
         self.display: type[Render] | None = display
         self.is_active: bool = is_active
         self.color: tuple[int] = copy.copy(color)
@@ -23,10 +24,11 @@ class GameObject:
         self.awakened: bool = False
         self.object_list: Any | None = None
         self.object_list_index: int | None = None
+        self.no_copy: list[str] = ["object_list", "object_list_index"]
         self.id: int = GameObject.id_counter
         GameObject.id_counter += 1
 
-        if self.collider.__class__.__base__ is Collider:
+        if not self.collider is None:
             self.collider.object = self
     
     def add_tag(self, tag: str) -> None:
@@ -112,6 +114,13 @@ class GameObject:
 
         return point.x > x1 and point.x < x2 and point.y > y1 and point.y < y2
     
+    def __deepcopy__(self, memo: dict) -> Self:
+        obj = type(self)()
+        for key, val in self.__dict__.items():
+            if not key in self.no_copy:
+                obj.__dict__[key] = copy.deepcopy(val)
+        return obj
+    
     def __getattr__(self, name):
         if name == "z_index":
             return self.__dict__["_z_index"]
@@ -131,34 +140,52 @@ class RectObject(GameObject):
     def __init__(self, name: str = "rectangle", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), z_index: int = 0, collider: RectCollider | None = RectCollider(Vector2(0, 0), Vector2(1, 1)), display: type[RenderRect] | None = PyrayRenderRect, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
         super().__init__(name, position, size, z_index, collider, display, is_active, color, tags)
 
-        self.display: type[RenderRect] | None = display
-
+        self.collider: RectCollider | None
+        self.display: type[RenderRect] | None
+    
+    def update(self):
+        if not self.collider is None:
+            self._absolute_collider.position = self.position + self.collider.position
+            self._absolute_collider.size = Vector2(self.size.x * self.collider.size.x, self.size.y * self.collider.size.y)
 
 class CircleObject(GameObject):
     def __init__(self, name: str = "circle", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), radius: int = 0, z_index: int = 0, collider: CircleCollider | None = CircleCollider(Vector2(0, 0), 1), display: type[RenderCircle] | None = PyrayRenderCircle, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
         super().__init__(name, position, size, z_index, collider, display, is_active, color, tags)
 
         self.radius: int = radius
-        self.display: type[RenderCircle] | None = display
+        self.collider: CircleCollider | None
+        self.display: type[RenderCircle] | None
+        self._absolute_collider: CircleCollider | None
+    
+    def update(self):
+        if not self.collider is None:
+            self._absolute_collider.position = self.position + self.collider.position
+            self._absolute_collider.radius = self.radius * self.collider.radius
 
 
 imageobject_textures: dict[str, dict[int, pyray.Texture]] = {}
 
 class ImageObject(GameObject):
-    def __init__(self, path: str, name: str = "image", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), scale: float | int = 1.0, z_index: int = 0, collider: RectCollider | None = RectCollider(Vector2(0, 0), Vector2(1, 1)), display: type[RenderImage] | None = PyrayRenderImage, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
+    def __init__(self, path: str = "", name: str = "image", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), scale: float | int = 1.0, z_index: int = 0, collider: RectCollider | None = RectCollider(Vector2(0, 0), Vector2(1, 1)), display: type[RenderImage] | None = PyrayRenderImage, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
         super().__init__(name, position, size, z_index, collider, display, is_active, color, tags)
 
         self.path: str = path
         self.scale: float = float(scale)
-        self.display: type[RenderImage] | None = display
+        self.collider: RectCollider | None
+        self.display: type[RenderImage] | None
+        self._absolute_collider: RectCollider | None
     
     def start(self):
-        image = pyray.load_image(self.path)
-        texture = pyray.load_texture_from_image(image)
-        pyray.unload_image(image)
-        imageobject_textures[self.path] = texture
+        if imageobject_textures.get(self.path) is None:
+            image = pyray.load_image(self.path)
+            texture = pyray.load_texture_from_image(image)
+            pyray.unload_image(image)
+            imageobject_textures[self.path] = texture
     
     def update(self):
+        if not self.collider is None:
+            self._absolute_collider.position = self.position + self.collider.position
+            self._absolute_collider.size = Vector2(self.size.x * self.collider.size.x, self.size.y * self.collider.size.y)
         self.size.x = imageobject_textures[self.path].width * self.scale
         self.size.y = imageobject_textures[self.path].height * self.scale
     
@@ -168,20 +195,28 @@ class ImageObject(GameObject):
 
 
 class ProImageObject(GameObject):
-    def __init__(self, path: str, name: str = "pro image", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), origin_position: Vector2 = Vector2(0, 0), origin_size: Vector2 = Vector2(0, 0), rotation: float = 0, z_index: int = 0, collider: RectCollider | None = RectCollider(Vector2(0, 0), Vector2(1, 1)), display: type[RenderImagePro] | None = PyrayRenderImagePro, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
+    def __init__(self, path: str = "", name: str = "pro image", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), origin_position: Vector2 = Vector2(0, 0), origin_size: Vector2 = Vector2(0, 0), rotation: float = 0, z_index: int = 0, collider: RectCollider | None = RectCollider(Vector2(0, 0), Vector2(1, 1)), display: type[RenderImagePro] | None = PyrayRenderImagePro, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
         super().__init__(name, position, size, z_index, collider, display, is_active, color, tags)
 
         self.path: str = path
         self.origin_position = copy.copy(origin_position)
         self.origin_size = copy.copy(origin_size)
         self.rotation = float(rotation)
-        self.display: type[RenderImagePro] | None = display
+        self.collider: RectCollider | None
+        self.display: type[RenderImagePro] | None
+        self._absolute_collider: RectCollider | None
     
     def start(self):
-        image = pyray.load_image(self.path)
-        texture = pyray.load_texture_from_image(image)
-        pyray.unload_image(image)
-        imageobject_textures[self.path] = texture
+        if imageobject_textures.get(self.path) is None:
+            image = pyray.load_image(self.path)
+            texture = pyray.load_texture_from_image(image)
+            pyray.unload_image(image)
+            imageobject_textures[self.path] = texture
+    
+    def update(self):
+        if not self.collider is None:
+            self._absolute_collider.position = self.position + self.collider.position
+            self._absolute_collider.size = Vector2(self.size.x * self.collider.size.x, self.size.y * self.collider.size.y)
     
     def end(self):
         pyray.unload_texture(imageobject_textures[self.path])
@@ -191,14 +226,16 @@ class ProImageObject(GameObject):
 textobject_fonts: dict[str, pyray.Font] = {}
 
 class TextObject(GameObject):
-    def __init__(self, font_path: str, name: str = "text", text: str = "Text", font_size: int = 11, spacing: int = 0, position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), z_index: int = 0, collider: Collider | None = None, display: type[RenderText] | None = PyrayRenderText, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
+    def __init__(self, font_path: str = "", name: str = "text", text: str = "Text", font_size: int = 11, spacing: int = 0, position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), z_index: int = 0, collider: Collider | None = None, display: type[RenderText] | None = PyrayRenderText, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
         super().__init__(name, position, size, z_index, collider, display, is_active, color, tags)
 
         self.path: str = font_path
         self.text: str = text
         self.font_size: int = int(font_size)
         self.spacing: int = int(spacing)
-        self.display: type[RenderText] | None = display
+        self.collider: Collider | None
+        self.display: type[RenderText] | None
+        self._absolute_collider: Collider | None
     
     def load_font(self, font_size: int) -> None:
         font_size = int(font_size)
@@ -214,6 +251,10 @@ class TextObject(GameObject):
     
     def start(self):
         self.load_font(self.font_size)
+    
+    def update(self):
+        if not self.collider is None:
+            self._absolute_collider.position = self.position + self.collider.position
     
     def end(self):
         for size, font in textobject_fonts[self.path].items():
@@ -467,58 +508,3 @@ class Camera:
         }
 
         draw[uiobject.display.__base__](uiobject)
-
-
-def check_collision_objects_force(object_1: GameObject, object_2: GameObject) -> bool:
-    """Проверяет коллизию двух объектов не учитывая значение z_index
-
-    :param object_1: Первый объект
-    :type object_1: GameObject
-    :param object_2: Второй объект
-    :type object_2: GameObject
-    :return: Возвращает True, если два объекта пересекаются, иначе возвращает False
-    :rtype: bool
-    """
-
-    if object_1.collider is None or object_2.collider is None:
-        return False
-
-    collider_1 = copy.deepcopy(object_1.collider)
-    collider_1.position += object_1.position
-
-    if type(collider_1) is RectCollider:
-        collider_1.size.x *= object_1.size.x
-        collider_1.size.y *= object_1.size.y
-    elif type(collider_1) is CircleCollider:
-        collider_1.radius *= object_1.radius
-
-    collider_2 = copy.deepcopy(object_2.collider)
-    collider_2.position += object_2.position
-
-    if type(collider_2) is RectCollider:
-        collider_2.size.x *= object_2.size.x
-        collider_2.size.y *= object_2.size.y
-    elif type(collider_2) is CircleCollider:
-        collider_2.radius *= object_2.radius
-
-    return check_collision_force(collider_1, collider_2)
-
-
-def check_collision_objects(object_1: GameObject, object_2: GameObject) -> bool:
-    """Проверяет коллизию двух объектов
-
-    :param object_1: Первый объект
-    :type object_1: GameObject
-    :param object_2: Второй объект
-    :type object_2: GameObject
-    :return: Возвращает True, если два объекта пересекаются, иначе возвращает False
-    :rtype: bool
-    """
-
-    if object_1.collider is None or object_2.collider is None:
-        return False
-    
-    if object_1.collider.z_index != object_2.collider.z_index:
-        return False
-    
-    return check_collision_objects_force(object_1, object_2)

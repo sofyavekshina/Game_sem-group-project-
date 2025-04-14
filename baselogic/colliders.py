@@ -2,7 +2,7 @@
 
 import abc
 import copy
-from typing import Any
+from typing import Any, Self
 import pyray
 from baselogic import math
 
@@ -11,6 +11,7 @@ class Collider(abc.ABC):
         self.position: math.Vector2 = copy.copy(position)
         self._z_index: int = z_index
         self.object: Any | None = object
+        self.no_copy: list[str] = ["object"]
     
     @abc.abstractmethod
     def get_arguments(self) -> list | tuple:
@@ -19,6 +20,13 @@ class Collider(abc.ABC):
         :return: Список аргументов для функции
         :rtype: tuple
         """
+    
+    def __deepcopy__(self, memo: dict) -> Self:
+        obj = type(self)()
+        for key, val in self.__dict__.items():
+            if not key in self.no_copy:
+                obj.__dict__[key] = copy.deepcopy(val)
+        return obj
 
     def __getattr__(self, name):
         if name == "z_index":
@@ -93,17 +101,13 @@ def check_collision_force(collider_1: Collider | None, collider_2: Collider | No
 
     if collider_1 is None or collider_2 is None:
         return False
-    
-    collision_function = collision_functions.get(type(collider_1), dict()).get(type(collider_2), None)
 
-    if collision_function is None:
-        collision_function = collision_functions.get(type(collider_2), dict()).get(type(collider_1), None)
-
-        if collision_function is None:
-            raise TypeError(f"Нельзя проверить коллизию меджу {collider_1.__class__.__name__} и {collider_2.__class__.__name__}")
-        
-        return collision_function(*collider_2.get_arguments(), *collider_1.get_arguments())
-    return collision_function(*collider_1.get_arguments(), *collider_2.get_arguments())
+    if collider_1.position.y + collider_1.size.y > collider_2.position.y \
+        and collider_2.position.y + collider_2.size.y > collider_1.position.y \
+        and collider_1.position.x + collider_1.size.x > collider_2.position.x \
+        and collider_2.position.x + collider_2.size.x > collider_1.position.x:
+        return True
+    return False
 
 
 def check_collision(collider_1: Collider | None, collider_2: Collider | None) -> bool:

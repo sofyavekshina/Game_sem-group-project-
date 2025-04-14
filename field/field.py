@@ -13,7 +13,7 @@ from units.units_second_version import MovingBehaviour
 
 
 class SelectFrame(RectObject):
-    def __init__(self, name = "select frame", position = Vector2(), size = Vector2(), z_index = 10, collider = int(), display = PyrayRenderRect, is_active = True, color = (40, 60, 180, 100), tags = set()):
+    def __init__(self, name = "select frame", position = Vector2(), size = Vector2(), z_index = 9, collider = RectCollider(Vector2(0, 0), Vector2(1, 1)), display = PyrayRenderRect, is_active = True, color = (40, 60, 180, 100), tags = set()):
         super().__init__(name, position, size, z_index, collider, display, is_active, color, tags)
         self.collider.z_index = 0
 
@@ -40,7 +40,6 @@ class SelectFrame(RectObject):
         delta_position = cursor_position - self.start_position
 
         self.size = Vector2(abs(delta_position.x), abs(delta_position.y))
-        self.collider.size = Vector2(abs(delta_position.x), abs(delta_position.y))
         self.position = Vector2(self.start_position.x + min(0, delta_position.x), self.start_position.y + min(0, delta_position.y))
     
     def on_collision_enter(self, object: GameObject):
@@ -55,7 +54,7 @@ class SelectFrame(RectObject):
             
 
 class Field(GameObject):
-    def __init__(self, name: str = "field", position: Vector2 = Vector2(0, 0), tile_size: Vector2 = Vector2(16, 16), field_size: Vector2Int = Vector2Int(50, 50), tile_passability_map: list[list[float | int]] = [], z_index: int = 10, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
+    def __init__(self, name: str = "field", position: Vector2 = Vector2(0, 0), tile_size: Vector2 = Vector2(0, 0), field_size: Vector2Int = Vector2Int(0, 0), tile_passability_map: list[list[float | int]] = [], z_index: int = 10, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
         super().__init__(name, position, Vector2(tile_size.x * field_size.x, tile_size.y * field_size.y), z_index, None, None, is_active, color, tags)
 
         self.tile_size: Vector2 = copy.copy(tile_size)

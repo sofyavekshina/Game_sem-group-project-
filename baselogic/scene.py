@@ -3,8 +3,9 @@
 import copy
 from typing import Any, Self
 import pyray
+from baselogic.colliders import check_collision_force
 from baselogic.math import Vector2
-from baselogic.objects import Camera, GameObject, check_collision_objects
+from baselogic.objects import Camera, GameObject
 
 class GameObjectList:
     def __init__(self, objects: list[GameObject] = [], do_copy: bool = True, do_sort: bool = True, scene: Any | None = None):
@@ -286,14 +287,14 @@ class GameObjectList:
 
 
 class Scene:
-    def __init__(self, name: str = "scene", camera: Camera = Camera(), objects: GameObjectList = GameObjectList(), uiobjects: GameObjectList = GameObjectList()):
+    def __init__(self, name: str = "scene", camera: Camera = Camera()):
         self.name: str = name
         self.camera = copy.deepcopy(camera)
 
-        self.object_list: GameObjectList = copy.deepcopy(objects)
+        self.object_list: GameObjectList = GameObjectList()
         self.object_list.scene = self
 
-        self.uiobject_list: GameObjectList = copy.deepcopy(uiobjects)
+        self.uiobject_list: GameObjectList = GameObjectList()
         self.uiobject_list.scene = self
     
     def start(self) -> None:
@@ -328,7 +329,7 @@ class Scene:
                 uiobject.end()
     
     def collizion(self, object1: GameObject, object2: GameObject) -> None:
-        is_collision = check_collision_objects(object1, object2)
+        is_collision = check_collision_force(object1._absolute_collider, object2._absolute_collider)
 
         if is_collision and not object2.id in object1.collizions:
             object1.collizions.add(object2.id)
@@ -381,13 +382,13 @@ class Scene:
         cursor_screen_position = Vector2(pyray.get_mouse_position().x, pyray.get_mouse_position().y)
         cursor_world_position = self.camera.screen_to_world_point(cursor_screen_position)
         
-        for i in range(len(self.uiobject_list.objects) - 1, -1, -1):
+        for i in self.uiobject_list.z_index_sorted.__reversed__():
             if self.uiobject_list.objects[i].is_active and self.uiobject_list.objects[i].in_bound(cursor_screen_position):
                 self.uiobject_list.objects[i].on_hover(copy.copy(cursor_screen_position))
                 if not self.uiobject_list.objects[i].check_tag("no-hover"):
                     return
         
-        for i in range(len(self.object_list.objects) - 1, -1, -1):
+        for i in self.object_list.z_index_sorted.__reversed__():
             if self.object_list.objects[i].is_active and self.object_list.objects[i].in_bound(cursor_world_position):
                 self.object_list.objects[i].on_hover(copy.copy(cursor_world_position))
                 if not self.object_list.objects[i].check_tag("no-hover"):
@@ -397,13 +398,13 @@ class Scene:
         """Функция, которая вызывается каждый кадр сцены. Отрисовывает сцену
         """
 
-        for index in self.object_list.z_index_sorted:
-            if self.object_list.objects[index].is_active and self.camera.check_object(self.object_list.objects[index]):
-                self.camera.draw_gameobject(self.object_list.objects[index])
+        for i in self.object_list.z_index_sorted:
+            if self.object_list.objects[i].is_active and self.camera.check_object(self.object_list.objects[i]):
+                self.camera.draw_gameobject(self.object_list.objects[i])
         
-        for index in self.uiobject_list.z_index_sorted:
-            if self.uiobject_list.objects[index].is_active:
-                self.camera.draw_uiobject(self.uiobject_list.objects[index])
+        for i in self.uiobject_list.z_index_sorted:
+            if self.uiobject_list.objects[i].is_active:
+                self.camera.draw_uiobject(self.uiobject_list.objects[i])
 
 
 class SceneManager:
@@ -412,7 +413,7 @@ class SceneManager:
     def __new__(cls, scenes: list[Scene] = []) -> Self:
         if cls.__instance is None:
             cls.__instance = super().__new__(cls)
-            cls.__instance.scenes = copy.deepcopy(scenes)
+            cls.__instance.scenes = scenes
             cls.__instance.current_scene = None
         return cls.__instance
     
@@ -427,7 +428,7 @@ class SceneManager:
         :type scene: Scene
         """
 
-        self.scenes.append(copy.deepcopy(scene))
+        self.scenes.append(scene)
     
     def remove_scene(self, name: str) -> None:
         """Удалить сцену
