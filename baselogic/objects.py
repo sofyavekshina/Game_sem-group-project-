@@ -3,9 +3,10 @@
 import copy
 from typing import Any, Self
 import pyray
-from baselogic.colliders import CircleCollider, Collider, RectCollider, check_collision_force
+from baselogic.colliders import Collider
 from baselogic.math import Vector2
-from baselogic.render import PyrayRenderCircle, PyrayRenderImage, PyrayRenderImagePro, PyrayRenderRect, PyrayRenderText, Render, RenderCircle, RenderImage, RenderImagePro, RenderRect, RenderText
+from baselogic.render import PyrayRenderImage, PyrayRenderImagePro, PyrayRenderRect, PyrayRenderText, Render, RenderImage, RenderImagePro, RenderRect, RenderText
+
 class GameObject:
     id_counter: int = 0
 
@@ -123,7 +124,7 @@ class GameObject:
     
     def __getattr__(self, name):
         if name == "z_index":
-            return self.__dict__["_z_index"]
+            return self._z_index
         self.__getattribute__(name)
     
     def __setattr__(self, name, value):
@@ -137,10 +138,9 @@ class GameObject:
 
 
 class RectObject(GameObject):
-    def __init__(self, name: str = "rectangle", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), z_index: int = 0, collider: RectCollider | None = RectCollider(Vector2(0, 0), Vector2(1, 1)), display: type[RenderRect] | None = PyrayRenderRect, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
+    def __init__(self, name: str = "rectangle", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), z_index: int = 0, collider: Collider | None = Collider(Vector2(0, 0), Vector2(1, 1)), display: type[RenderRect] | None = PyrayRenderRect, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
         super().__init__(name, position, size, z_index, collider, display, is_active, color, tags)
 
-        self.collider: RectCollider | None
         self.display: type[RenderRect] | None
     
     def update(self):
@@ -148,32 +148,16 @@ class RectObject(GameObject):
             self._absolute_collider.position = self.position + self.collider.position
             self._absolute_collider.size = Vector2(self.size.x * self.collider.size.x, self.size.y * self.collider.size.y)
 
-class CircleObject(GameObject):
-    def __init__(self, name: str = "circle", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), radius: int = 0, z_index: int = 0, collider: CircleCollider | None = CircleCollider(Vector2(0, 0), 1), display: type[RenderCircle] | None = PyrayRenderCircle, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
-        super().__init__(name, position, size, z_index, collider, display, is_active, color, tags)
-
-        self.radius: int = radius
-        self.collider: CircleCollider | None
-        self.display: type[RenderCircle] | None
-        self._absolute_collider: CircleCollider | None
-    
-    def update(self):
-        if not self.collider is None:
-            self._absolute_collider.position = self.position + self.collider.position
-            self._absolute_collider.radius = self.radius * self.collider.radius
-
 
 imageobject_textures: dict[str, dict[int, pyray.Texture]] = {}
 
 class ImageObject(GameObject):
-    def __init__(self, path: str = "", name: str = "image", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), scale: float | int = 1.0, z_index: int = 0, collider: RectCollider | None = RectCollider(Vector2(0, 0), Vector2(1, 1)), display: type[RenderImage] | None = PyrayRenderImage, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
+    def __init__(self, path: str = "", name: str = "image", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), scale: float | int = 1.0, z_index: int = 0, collider: Collider | None = Collider(Vector2(0, 0), Vector2(1, 1)), display: type[RenderImage] | None = PyrayRenderImage, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
         super().__init__(name, position, size, z_index, collider, display, is_active, color, tags)
 
         self.path: str = path
         self.scale: float = float(scale)
-        self.collider: RectCollider | None
         self.display: type[RenderImage] | None
-        self._absolute_collider: RectCollider | None
     
     def start(self):
         if imageobject_textures.get(self.path) is None:
@@ -183,11 +167,11 @@ class ImageObject(GameObject):
             imageobject_textures[self.path] = texture
     
     def update(self):
+        self.size.x = imageobject_textures[self.path].width * self.scale
+        self.size.y = imageobject_textures[self.path].height * self.scale
         if not self.collider is None:
             self._absolute_collider.position = self.position + self.collider.position
             self._absolute_collider.size = Vector2(self.size.x * self.collider.size.x, self.size.y * self.collider.size.y)
-        self.size.x = imageobject_textures[self.path].width * self.scale
-        self.size.y = imageobject_textures[self.path].height * self.scale
     
     def end(self):
         pyray.unload_texture(imageobject_textures[self.path])
@@ -195,16 +179,14 @@ class ImageObject(GameObject):
 
 
 class ProImageObject(GameObject):
-    def __init__(self, path: str = "", name: str = "pro image", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), origin_position: Vector2 = Vector2(0, 0), origin_size: Vector2 = Vector2(0, 0), rotation: float = 0, z_index: int = 0, collider: RectCollider | None = RectCollider(Vector2(0, 0), Vector2(1, 1)), display: type[RenderImagePro] | None = PyrayRenderImagePro, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
+    def __init__(self, path: str = "", name: str = "pro image", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), origin_position: Vector2 = Vector2(0, 0), origin_size: Vector2 = Vector2(0, 0), rotation: float = 0, z_index: int = 0, collider: Collider | None = Collider(Vector2(0, 0), Vector2(1, 1)), display: type[RenderImagePro] | None = PyrayRenderImagePro, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
         super().__init__(name, position, size, z_index, collider, display, is_active, color, tags)
 
         self.path: str = path
         self.origin_position = copy.copy(origin_position)
         self.origin_size = copy.copy(origin_size)
         self.rotation = float(rotation)
-        self.collider: RectCollider | None
         self.display: type[RenderImagePro] | None
-        self._absolute_collider: RectCollider | None
     
     def start(self):
         if imageobject_textures.get(self.path) is None:
@@ -233,9 +215,7 @@ class TextObject(GameObject):
         self.text: str = text
         self.font_size: int = int(font_size)
         self.spacing: int = int(spacing)
-        self.collider: Collider | None
         self.display: type[RenderText] | None
-        self._absolute_collider: Collider | None
     
     def load_font(self, font_size: int) -> None:
         font_size = int(font_size)
@@ -255,6 +235,7 @@ class TextObject(GameObject):
     def update(self):
         if not self.collider is None:
             self._absolute_collider.position = self.position + self.collider.position
+            self._absolute_collider.size = Vector2(self.size.x * self.collider.size.x, self.size.y * self.collider.size.y)
     
     def end(self):
         for size, font in textobject_fonts[self.path].items():
@@ -373,18 +354,6 @@ class Camera:
 
         object.display.render(position.x, position.y, size.x, size.y, object.color)
     
-    def draw_gameobject_circle(self, object: CircleObject) -> None:
-        """Отображает круг на экране
-
-        :param object: Объект, который надо отобразить
-        :type object: CircleObject
-        """
-
-        position = self.world_to_screen_point(object.position)
-        radius = object.radius * self.scale
-
-        object.display.render(position.x, position.y, radius, object.color)
-    
     def draw_gameobject_image(self, object: ImageObject) -> None:
         """Отображает изображение на экране
 
@@ -436,7 +405,6 @@ class Camera:
 
         draw = {
             RenderRect: self.draw_gameobject_rect,
-            RenderCircle: self.draw_gameobject_circle,
             RenderImage: self.draw_gameobject_image,
             RenderImagePro: self.draw_gameobject_image_pro,
             RenderText: self.draw_gameobject_text,
@@ -452,15 +420,6 @@ class Camera:
         """
 
         uiobject.display.render(uiobject.position.x, uiobject.position.y, uiobject.size.x, uiobject.size.y, uiobject.color)
-    
-    def draw_uiobject_circle(self, uiobject: CircleObject) -> None:
-        """Отображает круг на экране
-
-        :param uiobject: Объект, который надо отобразить
-        :type uiobject: CircleObject
-        """
-
-        uiobject.display.render(uiobject.position.x, uiobject.position.y, uiobject.radius, uiobject.color)
     
     def draw_uiobject_image(self, uiobject: ImageObject) -> None:
         """Отображает изображение на экране
@@ -501,7 +460,6 @@ class Camera:
 
         draw = {
             RenderRect: self.draw_uiobject_rect,
-            RenderCircle: self.draw_uiobject_circle,
             RenderImage: self.draw_uiobject_image,
             RenderImagePro: self.draw_uiobject_image_pro,
             RenderText: self.draw_uiobject_text,

@@ -1,25 +1,16 @@
 """Модуль с классами коллайдеров"""
 
-import abc
 import copy
 from typing import Any, Self
-import pyray
 from baselogic import math
 
-class Collider(abc.ABC):
-    def __init__(self, position: math.Vector2 = math.Vector2(0, 0), z_index: int = 0, object: Any | None = None) -> None:
+class Collider:
+    def __init__(self, position: math.Vector2 = math.Vector2(0, 0), size: math.Vector2 = math.Vector2(0, 0), z_index: int = 0, object: Any | None = None):
         self.position: math.Vector2 = copy.copy(position)
+        self.size: math.Vector2 = copy.copy(size)
         self._z_index: int = z_index
         self.object: Any | None = object
         self.no_copy: list[str] = ["object"]
-    
-    @abc.abstractmethod
-    def get_arguments(self) -> list | tuple:
-        """Возвращяет список аргументов подходящий для встроенной в raylib функции проверки коллизии
-
-        :return: Список аргументов для функции
-        :rtype: tuple
-        """
     
     def __deepcopy__(self, memo: dict) -> Self:
         obj = type(self)()
@@ -30,7 +21,7 @@ class Collider(abc.ABC):
 
     def __getattr__(self, name):
         if name == "z_index":
-            return self.__dict__["_z_index"]
+            return self._z_index
         self.__getattribute__(name)
 
     def __setattr__(self, name, value):
@@ -41,51 +32,6 @@ class Collider(abc.ABC):
                 self._z_index = value
         else:
             self.__dict__[name] = value
-
-
-class RectCollider(Collider):
-    def __init__(self, position: math.Vector2 = math.Vector2(0, 0), size: math.Vector2 = math.Vector2(0, 0), z_index: int = 0, object: Any | None = None):
-        super().__init__(position, z_index, object)
-
-        self.size: math.Vector2 = copy.copy(size)
-    
-    def get_arguments(self):
-        return [(self.position.x, self.position.y, self.size.x, self.size.y)]
-
-
-class CircleCollider(Collider):
-    def __init__(self, position: math.Vector2 = math.Vector2(0, 0), radius: int | float = 0, z_index: int = 0, object: Any | None = None):
-        super().__init__(position, z_index, object)
-
-        self.radius: float = float(radius)
-    
-    def get_arguments(self):
-        return (self.position.x, self.position.y), self.radius
-
-
-class LineCollider(Collider):
-    def __init__(self, position: math.Vector2 = math.Vector2(0, 0), end_position: math.Vector2 = math.Vector2(0, 0), z_index: int = 0, object: Any | None = None):
-        super().__init__(position, z_index, object)
-
-        self.end_position: math.Vector2 = copy.copy(end_position)
-    
-    def get_arguments(self):
-        return (self.position.x, self.position.y), (self.end_position.x, self.end_position.y)
-
-
-collision_functions = {
-    RectCollider: {
-        RectCollider: pyray.check_collision_recs,
-    },
-    CircleCollider: {
-        RectCollider: pyray.check_collision_circle_rec,
-        CircleCollider: pyray.check_collision_circles,
-        LineCollider: pyray.check_collision_circle_line,
-    },
-    LineCollider: {
-        LineCollider: pyray.check_collision_lines,
-    }
-}
 
 
 def check_collision_force(collider_1: Collider | None, collider_2: Collider | None) -> bool:

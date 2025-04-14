@@ -3,7 +3,7 @@
 import copy
 
 import pyray
-from baselogic.colliders import RectCollider
+from baselogic.colliders import Collider
 from baselogic.math import Vector2, Vector2Int
 from baselogic.objects import GameObject, RectObject
 from baselogic.render import PyrayRenderRect
@@ -13,7 +13,7 @@ from units.units_second_version import MovingBehaviour
 
 
 class SelectFrame(RectObject):
-    def __init__(self, name = "select frame", position = Vector2(), size = Vector2(), z_index = 9, collider = RectCollider(Vector2(0, 0), Vector2(1, 1)), display = PyrayRenderRect, is_active = True, color = (40, 60, 180, 100), tags = set()):
+    def __init__(self, name = "select frame", position = Vector2(), size = Vector2(), z_index = 9, collider = Collider(Vector2(0, 0), Vector2(1, 1)), display = PyrayRenderRect, is_active = True, color = (40, 60, 180, 100), tags = set()):
         super().__init__(name, position, size, z_index, collider, display, is_active, color, tags)
         self.collider.z_index = 0
 

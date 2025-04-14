@@ -145,7 +145,6 @@ def main() -> None:
     # Создаём первую сцену и добавляем туда объекты
     scene1 = Scene(name="scene1", camera=Camera(size=window_size))
     scene1.object_list.add(RectObject(name="rect", position=Vector2(300, 300), size=Vector2(50, 50), color=(233, 67, 105, 255)))
-    scene1.object_list.add(CircleObject(name="circ", position=Vector2(600, 400), size=Vector2(50, 50), radius=25, color=(99, 200, 70, 255)))
     scene1.object_list.add(moveableImage(path="demo/image.jpg", name="img", position=Vector2(470, 290), size=Vector2(100, 100), scale=0.1))
     scene1.object_list.add(cameraMover())
     # Добавляем объекты в пользовательский интерфейс
@@ -159,7 +158,6 @@ def main() -> None:
     # Создаём вторую сцену и добавляем туда объекты
     scene2 = Scene(name="scene2", camera=Camera(size=window_size))
     scene2.object_list.add(RectObject(name="rect2", position=Vector2(500, 400), size=Vector2(75, 50), color=(101, 67, 200, 255), z_index=1))
-    scene2.object_list.add(CircleObject(name="circ2", position=Vector2(100, 200), size=Vector2(50, 50), radius=10, color=(99, 11, 200, 255)))
     scene2.object_list.add(moveableImage(path="demo/image.jpg", name="img2", position=Vector2(500, 300), size=Vector2(80, 80), scale=0.3))
     scene2.object_list.add(cameraMover())
     # Добавляем сцену в список сцен
