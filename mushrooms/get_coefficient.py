@@ -1,8 +1,4 @@
-import pyray
 from raylib import colors
-import random
-import datetime
-import time
 import subprocess
 
 FPS = 60
