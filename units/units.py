@@ -11,7 +11,8 @@ from random import random
 from units.action import AbstractAction
 from items.items import AbstractItem
 
-class Position(dataclass):
+@dataclass
+class Position:
     vector: Vector2
     def dist(self,vect:Vector2): return ((self.vector.x-vect.x)**2+(self.vector.y-vect.y)**2)**0.5
 
@@ -117,12 +118,12 @@ class ProducingBehaviour(AbstractAction):
             self.progress+=pyray.get_frame_time()
             if self.progress>=self.time:
                 self.result_item.position = unit.position-2
-                SceneManager().current_scene.object_list.add(self.result_item,do_copy=True)
+                SceneManager().current_scene.objects.add(self.result_item,do_copy=True)
         else:
-            for i in filter(lambda x: unit.position.dist(x.position.vec) and isinstance(x,AbstractItem) and x.name in self.item_requirements.keys, SceneManager().current_scene.object_list.objects):
+            for i in filter(lambda x: unit.position.dist(x.position.vec) and isinstance(x,AbstractItem) and x.name in self.item_requirements.keys, SceneManager().current_scene.objects):
                 self.item_requirements[i.name][0]+=1
                 i.add_tag("to_delete")
-                SceneManager().current_scene.object_list.remove_all_by_tag("to_delete")
+                SceneManager().current_scene.objects.remove_all_by_tag("to_delete")
 
 
 def try_get_key(d: dict, n: str):
@@ -227,40 +228,40 @@ class Projectile(AbstractProjectile, ImageObject):
 
 
 # class ProducingUnit(BaseUnit, AbstractProducingBehaviour):
-    def __init__(self, **kwargs):
-        BaseUnit.__init__(**kwargs)
-        self._recources = kwargs["resources"]
-        self._spending_recources = kwargs["producing_materials"]
-        self._limits = kwargs["limits"]
-        self._products = {}
-        for i in self._spending_recources.keys():
-            self._products[i] = 0
+# def __init__(self, **kwargs):
+#     BaseUnit.__init__(**kwargs)
+#     self._recources = kwargs["resources"]
+#     self._spending_recources = kwargs["producing_materials"]
+#     self._limits = kwargs["limits"]
+#     self._products = {}
+#     for i in self._spending_recources.keys():
+#         self._products[i] = 0
 
-    def replenish_recources(self, recources):
-        for i in recources.keys():
-            self._recources[i] += recources[i]
+# def replenish_recources(self, recources):
+#     for i in recources.keys():
+#         self._recources[i] += recources[i]
 
-    def produce(self):
-        for i in self._spending_recources.keys():
-            resource_checker = True
+# def produce(self):
+#     for i in self._spending_recources.keys():
+#         resource_checker = True
 
-            for j in i.keys():
-                if self._spending_recources[i][j] > self._recources[j]:
-                    resource_checker = False
-                    break
+#         for j in i.keys():
+#             if self._spending_recources[i][j] > self._recources[j]:
+#                 resource_checker = False
+#                 break
 
-            if (resource_checker and (self._products[i] < self._limits[i])):
-                self._products[i] += 1
-                for j in i.keys():
-                    self._recources[j] -= self._spending_recources[i][j]
+#         if (resource_checker and (self._products[i] < self._limits[i])):
+#             self._products[i] += 1
+#             for j in i.keys():
+#                 self._recources[j] -= self._spending_recources[i][j]
 
-    def get_products(self):
-        return self._products
+# def get_products(self):
+#     return self._products
     
-    def take_products(self, products):
-        for i in products.keys():
-            self._products[i] -= products[i]
-            if (self._products[i] < 0):
-                products[i] += self._products[i]
-                self._products[i] = 0
-        return products
+# def take_products(self, products):
+#     for i in products.keys():
+#         self._products[i] -= products[i]
+#         if (self._products[i] < 0):
+#             products[i] += self._products[i]
+#             self._products[i] = 0
+#     return products
