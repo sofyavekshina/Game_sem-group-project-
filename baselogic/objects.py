@@ -50,7 +50,7 @@ class GameObject:
         self.awakened: bool = False
         self.object_list: Any | None = None
         self.object_list_index: int | None = None
-        self.no_copy: list[str] = ["object_list", "object_list_index"]
+        self.no_copy: list[str] = ["object_list", "object_list_index", "id"]
         self.id: int = GameObject.id_counter
         GameObject.id_counter += 1
 
