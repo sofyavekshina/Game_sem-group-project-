@@ -40,7 +40,7 @@ class moveableImage(ImageObject):
         ]
         self.current_color = 0
 
-        self.text_object: TextObject = SceneManager().current_scene.uiobject_list.get_first_by_name("txt")
+        self.text_object: TextObject = SceneManager().current_scene.uiobjects.get_first_by_name("txt")
     
     def move(self):
         """Метод, который отвечает за изменение объекта при нажатии клавиш"""
@@ -144,22 +144,22 @@ def main() -> None:
 
     # Создаём первую сцену и добавляем туда объекты
     scene1 = Scene(name="scene1", camera=Camera(size=window_size))
-    scene1.object_list.add(RectObject(name="rect", position=Vector2(300, 300), size=Vector2(50, 50), color=(233, 67, 105, 255)))
-    scene1.object_list.add(moveableImage(path="demo/image.jpg", name="img", position=Vector2(470, 290), size=Vector2(100, 100), scale=0.1))
-    scene1.object_list.add(cameraMover())
+    scene1.objects.add(RectObject(name="rect", position=Vector2(300, 300), size=Vector2(50, 50), color=(233, 67, 105, 255)))
+    scene1.objects.add(moveableImage(path="demo/image.jpg", name="img", position=Vector2(470, 290), size=Vector2(100, 100), scale=0.1))
+    scene1.objects.add(cameraMover())
     # Добавляем объекты в пользовательский интерфейс
-    scene1.uiobject_list.add(MoveToCenterButton("mtcb", Vector2(10, 560), Vector2(100, 30)))
-    scene1.uiobject_list.add(TextObject("demo/Roboto-Regular.ttf", "txt", "Hello", 20, 3, Vector2(10, 570), Vector2(100, 30), color=(100, 100, 100, 255)))
+    scene1.uiobjects.add(MoveToCenterButton("mtcb", Vector2(10, 560), Vector2(100, 30)))
+    scene1.uiobjects.add(TextObject("demo/Roboto-Regular.ttf", "txt", "Hello", 20, 3, Vector2(10, 570), Vector2(100, 30), color=(100, 100, 100, 255)))
     # Добавляем тексту тег "no-hover", чтобы он не перекрывал кнопку при нажатии
-    scene1.uiobject_list.get_first_by_name("txt").add_tag("no-hover")
+    scene1.uiobjects.get_first_by_name("txt").add_tag("no-hover")
     # Добавляем сцену в список сцен
     manager.add_scene(scene1)
 
     # Создаём вторую сцену и добавляем туда объекты
     scene2 = Scene(name="scene2", camera=Camera(size=window_size))
-    scene2.object_list.add(RectObject(name="rect2", position=Vector2(500, 400), size=Vector2(75, 50), color=(101, 67, 200, 255), z_index=1))
-    scene2.object_list.add(moveableImage(path="demo/image.jpg", name="img2", position=Vector2(500, 300), size=Vector2(80, 80), scale=0.3))
-    scene2.object_list.add(cameraMover())
+    scene2.objects.add(RectObject(name="rect2", position=Vector2(500, 400), size=Vector2(75, 50), color=(101, 67, 200, 255), z_index=1))
+    scene2.objects.add(moveableImage(path="demo/image.jpg", name="img2", position=Vector2(500, 300), size=Vector2(80, 80), scale=0.3))
+    scene2.objects.add(cameraMover())
     # Добавляем сцену в список сцен
     manager.add_scene(scene2)
 

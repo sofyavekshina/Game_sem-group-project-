@@ -16,8 +16,8 @@ class GameObjectList:
 
         if not self.scene is None:
             for i in range(len(self.objects)):
-                self.objects[i].object_list = self
-                self.objects[i].object_list_index = i
+                self.objects[i].objects = self
+                self.objects[i].objects_index = i
 
         if do_sort:
             i = 0
@@ -99,8 +99,8 @@ class GameObjectList:
         self.collider_sorted.insert(rc, len(self.collider_sorted))
 
         if not self.scene is None:
-            self.objects[-1].object_list = self
-            self.objects[-1].object_list_index = len(self.objects) - 1
+            self.objects[-1].objects = self
+            self.objects[-1].objects_index = len(self.objects) - 1
     
     def get_by_id(self, id: int) -> GameObject | None:
         """Находит объект с указанным id
@@ -285,35 +285,41 @@ class GameObjectList:
         r = self.__binsearch_collider(self.objects[i])
         self.collider_sorted.insert(r, i)
 
+    def __getitem__(self, index) -> GameObject:
+        return self.objects[index]
+    
+    def __len__(self) -> int:
+        return len(self.objects)
+
 
 class Scene:
     def __init__(self, name: str = "scene", camera: Camera = Camera()):
         self.name: str = name
         self.camera = copy.deepcopy(camera)
 
-        self.object_list: GameObjectList = GameObjectList()
-        self.object_list.scene = self
+        self.objects: GameObjectList = GameObjectList()
+        self.objects.scene = self
 
-        self.uiobject_list: GameObjectList = GameObjectList()
-        self.uiobject_list.scene = self
+        self.uiobjects: GameObjectList = GameObjectList()
+        self.uiobjects.scene = self
     
     def start(self) -> None:
         """Функция, которая вызывается при загрузке сцены
         """
 
-        for object in self.object_list.objects:
+        for object in self.objects:
             if object.awakened == False:
                 object.awakened = True
                 object.awake()
-        for uiobject in self.uiobject_list.objects:
+        for uiobject in self.uiobjects:
             if uiobject.awakened == False:
                 uiobject.awakened = True
                 uiobject.awake()
 
-        for object in self.object_list.objects:
+        for object in self.objects:
             if object.is_active:
                 object.start()
-        for uiobject in self.uiobject_list.objects:
+        for uiobject in self.uiobjects:
             if uiobject.is_active:
                 uiobject.start()
     
@@ -321,10 +327,10 @@ class Scene:
         """Функция, которая вызывается при отгрузке сцены
         """
 
-        for object in self.object_list.objects:
+        for object in self.objects:
             if object.is_active:
                 object.end()
-        for uiobject in self.uiobject_list.objects:
+        for uiobject in self.uiobjects:
             if object.is_active:
                 uiobject.end()
     
@@ -346,65 +352,65 @@ class Scene:
         """Функция, которая вызывается каждый кадр сцены. Обновляет все объекты на сцене
         """
 
-        for i in range(len(self.object_list.objects)):
-            if self.object_list.objects[i].is_active:
-                self.object_list.objects[i].update()
+        for i in range(len(self.objects)):
+            if self.objects[i].is_active:
+                self.objects[i].update()
         
-        for i in range(len(self.object_list.collider_sorted)):
+        for i in range(len(self.objects.collider_sorted)):
 
-            if not self.object_list.objects[self.object_list.collider_sorted[i]].collider is None:
+            if not self.objects[self.objects.collider_sorted[i]].collider is None and self.objects[self.objects.collider_sorted[i]].is_active:
                 j = i + 1
-                while j < len(self.object_list.collider_sorted) and self.object_list.objects[self.object_list.collider_sorted[j]].collider.z_index == self.object_list.objects[self.object_list.collider_sorted[i]].collider.z_index:
+                while j < len(self.objects.collider_sorted) and self.objects[self.objects.collider_sorted[j]].is_active and self.objects[self.objects.collider_sorted[j]].collider.z_index == self.objects[self.objects.collider_sorted[i]].collider.z_index:
 
-                    self.collizion(self.object_list.objects[self.object_list.collider_sorted[i]], self.object_list.objects[self.object_list.collider_sorted[j]])
-                    self.collizion(self.object_list.objects[self.object_list.collider_sorted[j]], self.object_list.objects[self.object_list.collider_sorted[i]])
+                    self.collizion(self.objects[self.objects.collider_sorted[i]], self.objects[self.objects.collider_sorted[j]])
+                    self.collizion(self.objects[self.objects.collider_sorted[j]], self.objects[self.objects.collider_sorted[i]])
 
                     j += 1
         
-        for uiobject in self.uiobject_list.objects:
+        for uiobject in self.uiobjects:
             if uiobject.is_active:
                 uiobject.update()
 
         i = 0
-        while i < len(self.object_list.objects):
-            if self.object_list.objects[i].check_tag("delete"):
-                self.object_list.objects.pop(i)
+        while i < len(self.objects):
+            if self.objects[i].check_tag("delete"):
+                self.objects.pop(i)
             else:
                 i += 1
 
         i = 0
-        while i < len(self.uiobject_list.objects):
-            if self.uiobject_list.objects[i].check_tag("delete"):
-                self.uiobject_list.objects.pop(i)
+        while i < len(self.uiobjects):
+            if self.uiobjects[i].check_tag("delete"):
+                self.uiobjects.pop(i)
             else:
                 i += 1
 
         cursor_screen_position = Vector2(pyray.get_mouse_position().x, pyray.get_mouse_position().y)
         cursor_world_position = self.camera.screen_to_world_point(cursor_screen_position)
         
-        for i in self.uiobject_list.z_index_sorted.__reversed__():
-            if self.uiobject_list.objects[i].is_active and self.uiobject_list.objects[i].in_bound(cursor_screen_position):
-                self.uiobject_list.objects[i].on_hover(copy.copy(cursor_screen_position))
-                if not self.uiobject_list.objects[i].check_tag("no-hover"):
+        for i in self.uiobjects.z_index_sorted.__reversed__():
+            if self.uiobjects[i].is_active and self.uiobjects[i].in_bound(cursor_screen_position):
+                self.uiobjects[i].on_hover(copy.copy(cursor_screen_position))
+                if not self.uiobjects[i].check_tag("no-hover"):
                     return
         
-        for i in self.object_list.z_index_sorted.__reversed__():
-            if self.object_list.objects[i].is_active and self.object_list.objects[i].in_bound(cursor_world_position):
-                self.object_list.objects[i].on_hover(copy.copy(cursor_world_position))
-                if not self.object_list.objects[i].check_tag("no-hover"):
+        for i in self.objects.z_index_sorted.__reversed__():
+            if self.objects[i].is_active and self.objects[i].in_bound(cursor_world_position):
+                self.objects[i].on_hover(copy.copy(cursor_world_position))
+                if not self.objects[i].check_tag("no-hover"):
                     return
     
     def draw(self) -> None:
         """Функция, которая вызывается каждый кадр сцены. Отрисовывает сцену
         """
 
-        for i in self.object_list.z_index_sorted:
-            if self.object_list.objects[i].is_active and self.camera.check_object(self.object_list.objects[i]):
-                self.camera.draw_gameobject(self.object_list.objects[i])
+        for i in self.objects.z_index_sorted:
+            if self.objects[i].is_active and self.camera.check_object(self.objects[i]):
+                self.camera.draw_gameobject(self.objects[i])
         
-        for i in self.uiobject_list.z_index_sorted:
-            if self.uiobject_list.objects[i].is_active:
-                self.camera.draw_uiobject(self.uiobject_list.objects[i])
+        for i in self.uiobjects.z_index_sorted:
+            if self.uiobjects[i].is_active:
+                self.camera.draw_uiobject(self.uiobjects[i])
 
 
 class SceneManager:

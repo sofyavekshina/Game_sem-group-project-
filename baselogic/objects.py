@@ -32,36 +32,41 @@ class GameObject:
         if not self.collider is None:
             self.collider.object = self
     
-    def add_tag(self, tag: str) -> None:
-        """Добавляет тег в список тегов
+    def add_tag(self, *tags: str) -> None:
+        """Добавляет теги в список тегов
 
-        :param tag: Тег, который надо добавить
-        :type tag: str
+        :param tags: Теги, которые надо добавить
+        :type tags: str
         """
 
-        self.tags.add(tag)
+        for tag in tags:
+            self.tags.add(tag)
     
-    def remove_tag(self, tag: str) -> None:
-        """Удаляет тег из списка тегов
+    def remove_tag(self, *tags: str) -> None:
+        """Удаляет теги из списка тегов
 
-        :param tag: Тег, который нужно удалить
-        :type tag: str
+        :param tags: Теги, которые нужно удалить
+        :type tags: str
         """
 
-        try:
-            self.tags.remove(tag)
-        except KeyError: pass
+        for tag in tags:
+            try:
+                self.tags.remove(tag)
+            except KeyError: pass
     
-    def check_tag(self, tag: str) -> bool:
-        """Проверяет, есть ли тег в списке тегов
+    def check_tag(self, *tags: str) -> bool:
+        """Проверяет, есть ли теги в списке тегов
 
-        :param tag: Тег, который нужно проверить
-        :type tag: str
-        :return: True, если тег есть в списке, иначе False
+        :param tags: Теги, которые нужно проверить
+        :type tags: str
+        :return: True, если все теги есть в списке, иначе False
         :rtype: bool
         """
 
-        return tag in self.tags
+        for tag in tags:
+            if not tag in self.tags:
+                return False
+        return True
     
     def awake(self) -> None:
         """Функция, которая выполняется при первой загрузке объекта на сцену
