@@ -1,5 +1,4 @@
 def main() -> None:
-    """main-функция"""
     print("test")
 
 
