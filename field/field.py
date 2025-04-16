@@ -105,25 +105,26 @@ class Field(GameObject):
 
         self.tile_size: Vector2 = copy.copy(tile_size)
         self.field_size: Vector2Int = copy.copy(field_size)
-        self.passability_map: list[list[float]] = [
+        self._passability_map: list[list[float]] = [
             [None for _ in range(field_size.y)] for _ in range(field_size.x)
         ]
         for i in range(int(field_size.x)):
             for j in range(int(field_size.y)):
-                self.passability_map[i][j] = float(tile_passability_map[i][j])
+                self._passability_map[i][j] = float(tile_passability_map[i][j])
+        self.passability_changed: bool = True
         self.add_tag("no-hover", "field")
 
     def start(self):
 
-        self.tile_map: list[list[Tile]] = [
+        self._tile_map: list[list[Tile]] = [
             [None for _ in range(self.field_size.y)] for _ in range(self.field_size.x)
         ]
         for i in range(int(self.field_size.x)):
             for j in range(int(self.field_size.y)):
-                self.tile_map[i][j] = Tile(
-                    float(self.passability_map[i][j]),
-                    f"images/tile_{float(self.passability_map[i][j])}.png",
-                    f"tile_{float(self.passability_map[i][j])}",
+                self._tile_map[i][j] = Tile(
+                    float(self._passability_map[i][j]),
+                    f"images/tile_{float(self._passability_map[i][j])}.png",
+                    f"tile_{float(self._passability_map[i][j])}",
                     Vector2(self.tile_size.x * i, self.tile_size.y * j),
                     Vector2(self.tile_size.x, self.tile_size.y),
                     Vector2(0, 0),
@@ -132,7 +133,7 @@ class Field(GameObject):
                     -1,
                     None,
                 )
-                SceneManager().current_scene.objects.add(self.tile_map[i][j], False)
+                SceneManager().current_scene.objects.add(self._tile_map[i][j], False)
 
         self.selection_frame = SelectFrame(is_active=False)
         SceneManager().current_scene.objects.add(self.selection_frame, False)
@@ -171,6 +172,14 @@ class Field(GameObject):
         :rtype: Tile
         """
 
-        return self.tile_map[int((position.x - self.position.x) // self.tile_size.x)][
+        return self._tile_map[int((position.x - self.position.x) // self.tile_size.x)][
             int((position.y - self.position.y) // self.tile_size.y)
         ]
+
+    def change_passability(self, position: Vector2Int, value: float) -> None:
+        self._passability_map[position.x][position.y] = value
+        self._tile_map[position.x][position.y].set_passability(value)
+        self.passability_changed = True
+
+    def get_map(self) -> list[list[float]]:
+        return self._passability_map
