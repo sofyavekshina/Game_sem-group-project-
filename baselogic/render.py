@@ -29,22 +29,6 @@ class RenderRect(Render):
         :type color: tuple
         """
 
-class RenderCircle(Render):
-    @staticmethod
-    @abc.abstractmethod
-    def render(x: int | float, y: int | float, radius: int | float, color: tuple) -> None:
-        """Функция отображения круга на экране
-
-        :param x: Координата x центра круга
-        :type x: int
-        :param y: Координата y центра круга
-        :type y: int
-        :param radius: Радиус круга
-        :type radius: int
-        :param color: Цвет круга
-        :type color: tuple
-        """
-
 class RenderImage(Render):
     @staticmethod
     @abc.abstractmethod
@@ -111,12 +95,6 @@ class PyrayRenderRect(RenderRect):
     @staticmethod
     def render(x, y, width, height, color):
         pyray.draw_rectangle(int(x), int(y), int(width), int(height), color)
-
-
-class PyrayRenderCircle(RenderCircle):
-    @staticmethod
-    def render(x, y, radius, color):
-        pyray.draw_circle(int(x), int(y), int(radius), color)
 
 class PyrayRenderImage(RenderImage):
     @staticmethod
