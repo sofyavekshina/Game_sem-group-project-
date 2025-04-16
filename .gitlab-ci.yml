@@ -13,6 +13,8 @@ pylint:
       # Получаем список изменённых/добавленных файлов
       FILES=$(git diff --name-only $CI_MERGE_REQUEST_TARGET_BRANCH_NAME...$CI_COMMIT_SHA -- '*.py')
       
+      echo FILES
+
       # Проверяем, если есть изменённые файлы
       if [ -z "$FILES" ]; then
         echo "Нет изменённых Python файлов для проверки."
