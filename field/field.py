@@ -19,7 +19,7 @@ class SelectFrame(RectObject):
         position=Vector2(),
         size=Vector2(),
         z_index=9,
-        collider=Collider(Vector2(0, 0), Vector2(1, 1)),
+        collider=Collider(Vector2(0, 0), Vector2(1, 1), 0),
         display=PyrayRenderRect,
         is_active=True,
         color=(40, 60, 180, 100),
@@ -28,7 +28,6 @@ class SelectFrame(RectObject):
         super().__init__(
             name, position, size, z_index, collider, display, is_active, color, tags
         )
-        self.collider.z_index = 0
         self.add_tag("no-hover", "select-frame")
 
     def start_selection(self, position: Vector2, field):
@@ -87,6 +86,7 @@ class Field(GameObject):
         field_size: Vector2Int = Vector2Int(0, 0),
         tile_passability_map: list[list[float | int]] = [],
         z_index: int = 10,
+        collider: Collider | None = Collider(Vector2(0, 0), Vector2(1, 1), 0),
         is_active: bool = True,
         color: tuple[int] = (255, 255, 255, 255),
         tags: set[str] = set(),
@@ -96,7 +96,7 @@ class Field(GameObject):
             position,
             Vector2(tile_size.x * field_size.x, tile_size.y * field_size.y),
             z_index,
-            None,
+            collider,
             None,
             is_active,
             color,

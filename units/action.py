@@ -1,9 +1,6 @@
-from units import units
-
-
 class AbstractAction:
-    def tick(self, unit: units.AbstractUnit, **kwargs):
+    def tick(self, unit: "AbstractUnit", **kwargs):
         pass
 
-    def action(self, unit: units.AbstractUnit, **kwargs):
+    def action(self, unit: "AbstractUnit", **kwargs):
         pass

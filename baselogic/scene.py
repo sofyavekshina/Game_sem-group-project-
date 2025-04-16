@@ -240,18 +240,6 @@ class GameObjectList:
                 self.__remove_sorted(i, self.collider_sorted)
                 return
 
-    def remove_by_id(self, id: int) -> None:
-        """Удаляет из списка объектов объект с указанным id
-
-        :param id: id объекта
-        :type id: int
-        """
-
-        for i in range(len(self.objects)):
-            if self.objects[i].id == id:
-                self.objects.pop(i)
-                return
-
     def remove_first_by_name(self, name: str) -> None:
         """Удаляет из списка объектов первый объект с указанным именем
 
@@ -454,16 +442,16 @@ class Scene:
                 i += 1
 
         i = 0
-        while i < len(self.object_list.objects):
-            if self.object_list.objects[i].check_tag("delete"):
-                self.object_list.objects.pop(i)
+        while i < len(self.objects):
+            if self.objects[i].check_tag("delete"):
+                self.objects.pop(i)
             else:
                 i += 1
 
         i = 0
-        while i < len(self.uiobject_list.objects):
-            if self.uiobject_list.objects[i].check_tag("delete"):
-                self.uiobject_list.objects.pop(i)
+        while i < len(self.uiobjects):
+            if self.uiobjects[i].check_tag("delete"):
+                self.uiobjects.pop(i)
             else:
                 i += 1
 
