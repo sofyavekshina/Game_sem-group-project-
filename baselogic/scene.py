@@ -7,9 +7,18 @@ from baselogic.colliders import check_collision_force
 from baselogic.math import Vector2
 from baselogic.objects import Camera, GameObject
 
+
 class GameObjectList:
-    def __init__(self, objects: list[GameObject] = [], do_copy: bool = True, do_sort: bool = True, scene: Any | None = None):
-        self.objects: list[GameObject] = objects if do_copy == False else copy.deepcopy(objects)
+    def __init__(
+        self,
+        objects: list[GameObject] = [],
+        do_copy: bool = True,
+        do_sort: bool = True,
+        scene: Any | None = None,
+    ):
+        self.objects: list[GameObject] = (
+            objects if do_copy == False else copy.deepcopy(objects)
+        )
         self.z_index_sorted: list[int] = list(range(0, len(objects)))
         self.collider_sorted: list[int] = list(range(0, len(objects)))
         self.scene: Scene | None = scene
@@ -24,8 +33,14 @@ class GameObjectList:
             while i < len(objects):
                 j = 0
                 while j + 1 < len(objects) - i:
-                    if self.objects[self.z_index_sorted[j]]._z_index > self.objects[self.z_index_sorted[j + 1]]._z_index:
-                        self.z_index_sorted[j], self.z_index_sorted[j + 1] = self.z_index_sorted[j + 1], self.z_index_sorted[j]
+                    if (
+                        self.objects[self.z_index_sorted[j]]._z_index
+                        > self.objects[self.z_index_sorted[j + 1]]._z_index
+                    ):
+                        self.z_index_sorted[j], self.z_index_sorted[j + 1] = (
+                            self.z_index_sorted[j + 1],
+                            self.z_index_sorted[j],
+                        )
                     j += 1
                 i += 1
 
@@ -35,11 +50,16 @@ class GameObjectList:
                 while j + 1 < len(objects) - i:
                     collider1 = self.objects[self.collider_sorted[j]].collider
                     collider2 = self.objects[self.collider_sorted[j + 1]].collider
-                    if collider1._z_index if collider1 else -100000000000 > collider2._z_index if collider2 else -100000000000:
-                        self.collider_sorted[j], self.collider_sorted[j + 1] = self.collider_sorted[j + 1], self.collider_sorted[j]
+                    if (collider1._z_index if collider1 else -100000000000) > (
+                        collider2._z_index if collider2 else -100000000000
+                    ):
+                        self.collider_sorted[j], self.collider_sorted[j + 1] = (
+                            self.collider_sorted[j + 1],
+                            self.collider_sorted[j],
+                        )
                     j += 1
                 i += 1
-    
+
     def __binsearch_z_index(self, object: GameObject) -> int:
         """Находит позицию объекта в массиве z_index_sorted
 
@@ -49,17 +69,18 @@ class GameObjectList:
         :rtype: int
         """
 
-        l = -1; r = len(self.z_index_sorted)
-        while (r - l > 1):
+        l = -1
+        r = len(self.z_index_sorted)
+        while r - l > 1:
             x = l + (r - l) // 2
 
             if self.objects[self.z_index_sorted[x]]._z_index <= object._z_index:
                 l = x
             else:
                 r = x
-        
+
         return r
-    
+
     def __binsearch_collider(self, object: GameObject) -> int:
         """Находит позицию объекта в массиве collider_sorted
 
@@ -69,19 +90,22 @@ class GameObjectList:
         :rtype: int
         """
 
-        l = -1; r = len(self.collider_sorted)
-        while (r - l > 1):
+        l = -1
+        r = len(self.collider_sorted)
+        while r - l > 1:
             x = l + (r - l) // 2
 
             collider1 = self.objects[self.collider_sorted[x]].collider
             collider2 = object.collider
-            if (collider1._z_index if collider1 else -100000000000) <= (collider2._z_index if collider2 else -100000000000):
+            if (collider1._z_index if collider1 else -100000000000) <= (
+                collider2._z_index if collider2 else -100000000000
+            ):
                 l = x
             else:
                 r = x
-        
+
         return r
-    
+
     def add(self, object: GameObject, do_copy: bool = True) -> None:
         """Добавляет объект к списку объектов
 
@@ -90,7 +114,7 @@ class GameObjectList:
         :param do_copy: Копировать ли объекты
         :type do_copy: bool
         """
-        
+
         r = self.__binsearch_z_index(object)
         rc = self.__binsearch_collider(object)
 
@@ -101,7 +125,7 @@ class GameObjectList:
         if not self.scene is None:
             self.objects[-1].objects = self
             self.objects[-1].objects_index = len(self.objects) - 1
-    
+
     def get_by_id(self, id: int) -> GameObject | None:
         """Находит объект с указанным id
 
@@ -114,7 +138,7 @@ class GameObjectList:
         for object in self.objects:
             if object.id == id:
                 return object
-    
+
     def get_by_id(self, id: int) -> GameObject | None:
         """Находит объект с указанным id
 
@@ -127,7 +151,7 @@ class GameObjectList:
         for object in self.objects:
             if object.id == id:
                 return object
-    
+
     def get_first_by_name(self, name: str) -> GameObject | None:
         """Находит первый объект с указанным именем
 
@@ -140,7 +164,7 @@ class GameObjectList:
         for object in self.objects:
             if object.name == name:
                 return object
-    
+
     def get_all_by_name(self, name: str) -> Self:
         """Находит все объекты с указанным именем
 
@@ -150,8 +174,10 @@ class GameObjectList:
         :rtype: list[GameObject]
         """
 
-        return GameObjectList([object for object in self.objects if object.name == name], False, False)
-    
+        return GameObjectList(
+            [object for object in self.objects if object.name == name], False, False
+        )
+
     def get_first_by_tag(self, tag: str) -> GameObject | None:
         """Находит первый объект с указанным тегом
 
@@ -164,7 +190,7 @@ class GameObjectList:
         for object in self.objects:
             if tag in object.tags:
                 return object
-    
+
     def get_all_by_tag(self, tag: str) -> Self:
         """Находит все объекты с указанным тегом
 
@@ -174,9 +200,13 @@ class GameObjectList:
         :rtype: list[GameObject]
         """
 
-        return GameObjectList([object for object in self.objects if tag in object.tags], False, False)
+        return GameObjectList(
+            [object for object in self.objects if tag in object.tags], False, False
+        )
 
-    def __remove_sorted(self, i: int, index_list: list[int], do_decrement: bool = True) -> None:
+    def __remove_sorted(
+        self, i: int, index_list: list[int], do_decrement: bool = True
+    ) -> None:
         """Удаляет элемент в отсортированных массивах с индексом i в массиве объектов
 
         :param i: Индекс
@@ -186,7 +216,7 @@ class GameObjectList:
         :param do_decrement: Уменьшать ли индексы, которые больше i. Нужно при удалении объектов
         :type do_decrement: bool
         """
-        
+
         j = 0
         while j < len(index_list):
             if do_decrement and index_list[j] > i:
@@ -209,7 +239,7 @@ class GameObjectList:
                 self.__remove_sorted(i, self.z_index_sorted)
                 self.__remove_sorted(i, self.collider_sorted)
                 return
-    
+
     def remove_by_id(self, id: int) -> None:
         """Удаляет из списка объектов объект с указанным id
 
@@ -221,7 +251,7 @@ class GameObjectList:
             if self.objects[i].id == id:
                 self.objects.pop(i)
                 return
-    
+
     def remove_first_by_name(self, name: str) -> None:
         """Удаляет из списка объектов первый объект с указанным именем
 
@@ -235,7 +265,7 @@ class GameObjectList:
                 self.__remove_sorted(i, self.z_index_sorted)
                 self.__remove_sorted(i, self.collider_sorted)
                 return
-    
+
     def remove_all_by_name(self, name: str) -> None:
         """Удаляет из списка объектов все объекты с указанным именем
 
@@ -251,21 +281,21 @@ class GameObjectList:
                 self.__remove_sorted(i, self.collider_sorted)
             else:
                 i += 1
-    
+
     def remove_first_by_tag(self, tag: str) -> None:
         """Удаляет из списка объектов первый объект с указанным тегом
 
         :param tag: Тег объекта
         :type tag: str
         """
-        
+
         for i in range(len(self.objects)):
             if tag in self.objects[i].tags:
                 self.objects.pop(i)
                 self.__remove_sorted(i, self.z_index_sorted)
                 self.__remove_sorted(i, self.collider_sorted)
                 return
-    
+
     def remove_all_by_tag(self, tag: str) -> None:
         """Удаляет из списка объектов все объекты с указанным тегом
 
@@ -312,7 +342,7 @@ class GameObjectList:
 
     def __getitem__(self, index) -> GameObject:
         return self.objects[index]
-    
+
     def __len__(self) -> int:
         return len(self.objects)
 
@@ -327,10 +357,9 @@ class Scene:
 
         self.uiobjects: GameObjectList = GameObjectList()
         self.uiobjects.scene = self
-    
+
     def start(self) -> None:
-        """Функция, которая вызывается при загрузке сцены
-        """
+        """Функция, которая вызывается при загрузке сцены"""
 
         for object in self.objects:
             if object.awakened == False:
@@ -347,10 +376,9 @@ class Scene:
         for uiobject in self.uiobjects:
             if uiobject.is_active:
                 uiobject.start()
-    
+
     def end(self) -> None:
-        """Функция, которая вызывается при отгрузке сцены
-        """
+        """Функция, которая вызывается при отгрузке сцены"""
 
         for object in self.objects:
             if object.is_active:
@@ -358,9 +386,11 @@ class Scene:
         for uiobject in self.uiobjects:
             if object.is_active:
                 uiobject.end()
-    
+
     def collizion(self, object1: GameObject, object2: GameObject) -> None:
-        is_collision = check_collision_force(object1._absolute_collider, object2._absolute_collider)
+        is_collision = check_collision_force(
+            object1._absolute_collider, object2._absolute_collider
+        )
 
         if is_collision and not object2.id in object1.collizions:
             object1.collizions.add(object2.id)
@@ -372,26 +402,39 @@ class Scene:
         elif not is_collision and object2.id in object1.collizions:
             object1.collizions.remove(object2.id)
             object1.on_collision_exit(object2)
-    
+
     def update(self) -> None:
-        """Функция, которая вызывается каждый кадр сцены. Обновляет все объекты на сцене
-        """
+        """Функция, которая вызывается каждый кадр сцены. Обновляет все объекты на сцене"""
 
         for i in range(len(self.objects)):
             if self.objects[i].is_active:
                 self.objects[i].update()
-        
+
         for i in range(len(self.objects.collider_sorted)):
 
-            if not self.objects[self.objects.collider_sorted[i]].collider is None and self.objects[self.objects.collider_sorted[i]].is_active:
+            if (
+                not self.objects[self.objects.collider_sorted[i]].collider is None
+                and self.objects[self.objects.collider_sorted[i]].is_active
+            ):
                 j = i + 1
-                while j < len(self.objects.collider_sorted) and self.objects[self.objects.collider_sorted[j]].is_active and self.objects[self.objects.collider_sorted[j]].collider.z_index == self.objects[self.objects.collider_sorted[i]].collider.z_index:
+                while (
+                    j < len(self.objects.collider_sorted)
+                    and self.objects[self.objects.collider_sorted[j]].is_active
+                    and self.objects[self.objects.collider_sorted[j]].collider.z_index
+                    == self.objects[self.objects.collider_sorted[i]].collider.z_index
+                ):
 
-                    self.collizion(self.objects[self.objects.collider_sorted[i]], self.objects[self.objects.collider_sorted[j]])
-                    self.collizion(self.objects[self.objects.collider_sorted[j]], self.objects[self.objects.collider_sorted[i]])
+                    self.collizion(
+                        self.objects[self.objects.collider_sorted[i]],
+                        self.objects[self.objects.collider_sorted[j]],
+                    )
+                    self.collizion(
+                        self.objects[self.objects.collider_sorted[j]],
+                        self.objects[self.objects.collider_sorted[i]],
+                    )
 
                     j += 1
-        
+
         for uiobject in self.uiobjects:
             if uiobject.is_active:
                 uiobject.update()
@@ -424,29 +467,36 @@ class Scene:
             else:
                 i += 1
 
-        cursor_screen_position = Vector2(pyray.get_mouse_position().x, pyray.get_mouse_position().y)
-        cursor_world_position = self.camera.screen_to_world_point(cursor_screen_position)
-        
+        cursor_screen_position = Vector2(
+            pyray.get_mouse_position().x, pyray.get_mouse_position().y
+        )
+        cursor_world_position = self.camera.screen_to_world_point(
+            cursor_screen_position
+        )
+
         for i in self.uiobjects.z_index_sorted.__reversed__():
-            if self.uiobjects[i].is_active and self.uiobjects[i].in_bound(cursor_screen_position):
+            if self.uiobjects[i].is_active and self.uiobjects[i].in_bound(
+                cursor_screen_position
+            ):
                 self.uiobjects[i].on_hover(copy.copy(cursor_screen_position))
                 if not self.uiobjects[i].check_tag("no-hover"):
                     return
-        
+
         for i in self.objects.z_index_sorted.__reversed__():
-            if self.objects[i].is_active and self.objects[i].in_bound(cursor_world_position):
+            if self.objects[i].is_active and self.objects[i].in_bound(
+                cursor_world_position
+            ):
                 self.objects[i].on_hover(copy.copy(cursor_world_position))
                 if not self.objects[i].check_tag("no-hover"):
                     return
-    
+
     def draw(self) -> None:
-        """Функция, которая вызывается каждый кадр сцены. Отрисовывает сцену
-        """
+        """Функция, которая вызывается каждый кадр сцены. Отрисовывает сцену"""
 
         for i in self.objects.z_index_sorted:
             if self.objects[i].is_active and self.camera.check_object(self.objects[i]):
                 self.camera.draw_gameobject(self.objects[i])
-        
+
         for i in self.uiobjects.z_index_sorted:
             if self.uiobjects[i].is_active:
                 self.camera.draw_uiobject(self.uiobjects[i])
@@ -461,11 +511,11 @@ class SceneManager:
             cls.__instance.scenes = scenes
             cls.__instance.current_scene = None
         return cls.__instance
-    
+
     def __init__(self):
         self.scenes: list[Scene]
         self.current_scene: Scene | None
-    
+
     def add_scene(self, scene: Scene) -> None:
         """Добавить сцену
 
@@ -474,7 +524,7 @@ class SceneManager:
         """
 
         self.scenes.append(scene)
-    
+
     def remove_scene(self, name: str) -> None:
         """Удалить сцену
 
@@ -486,9 +536,9 @@ class SceneManager:
             if self.scenes[i].name == name:
                 self.scenes.pop(i)
                 return
-        
-        raise ValueError(f"Нет сцены с названием \"{name}\"")
-    
+
+        raise ValueError(f'Нет сцены с названием "{name}"')
+
     def change_scene(self, name: str) -> None:
         """Сменить текущую сцену
 
@@ -503,5 +553,5 @@ class SceneManager:
                 self.current_scene = scene
                 self.current_scene.start()
                 return
-        
-        raise ValueError(f"Нет сцены с названием \"{name}\"")
+
+        raise ValueError(f'Нет сцены с названием "{name}"')

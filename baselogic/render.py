@@ -5,16 +5,24 @@ from typing import Any
 import pyray
 from baselogic.math import Vector2
 
+
 class Render(abc.ABC):
     @staticmethod
     @abc.abstractmethod
     def render() -> None:
         """Функция отображения обекта на экране"""
 
+
 class RenderRect(Render):
     @staticmethod
     @abc.abstractmethod
-    def render(x: int | float, y: int | float, width: int | float, height: int | float, color: tuple) -> None:
+    def render(
+        x: int | float,
+        y: int | float,
+        width: int | float,
+        height: int | float,
+        color: tuple,
+    ) -> None:
         """Функция отображения прямоугольника на экране
 
         :param x: Координата x левого верхнего угла прямоугольника
@@ -29,10 +37,13 @@ class RenderRect(Render):
         :type color: tuple
         """
 
+
 class RenderImage(Render):
     @staticmethod
     @abc.abstractmethod
-    def render(x: int | float, y: int | float, scale: int | float, image: Any, color: tuple) -> None:
+    def render(
+        x: int | float, y: int | float, scale: int | float, image: Any, color: tuple
+    ) -> None:
         """Функция отображения изображения на экране
 
         :param x: Координата x левого верхнего угла изображения
@@ -47,10 +58,19 @@ class RenderImage(Render):
         :type color: tuple
         """
 
+
 class RenderImagePro(Render):
     @staticmethod
     @abc.abstractmethod
-    def render(dest_pos: Vector2, dest_size: Vector2, origin_pos: Vector2, origin_size: Vector2, rotation: float, image: Any, color: tuple) -> None:
+    def render(
+        dest_pos: Vector2,
+        dest_size: Vector2,
+        origin_pos: Vector2,
+        origin_size: Vector2,
+        rotation: float,
+        image: Any,
+        color: tuple,
+    ) -> None:
         """Функция отображения изображения с расширенными параметрами на экране
 
         :param dest_pos: Позиция на экране
@@ -69,10 +89,19 @@ class RenderImagePro(Render):
         :type color: tuple
         """
 
+
 class RenderText(Render):
     @staticmethod
     @abc.abstractmethod
-    def render(x: int | float, y: int | float, text: str, font: Any, font_size: int | float, spacing: int | float, color: tuple) -> None:
+    def render(
+        x: int | float,
+        y: int | float,
+        text: str,
+        font: Any,
+        font_size: int | float,
+        spacing: int | float,
+        color: tuple,
+    ) -> None:
         """Функция отображения текста на экране
 
         :param x: Координата x левого верхнего угла текста
@@ -91,20 +120,31 @@ class RenderText(Render):
         :type color: tuple
         """
 
+
 class PyrayRenderRect(RenderRect):
     @staticmethod
     def render(x, y, width, height, color):
         pyray.draw_rectangle(int(x), int(y), int(width), int(height), color)
+
 
 class PyrayRenderImage(RenderImage):
     @staticmethod
     def render(x, y, scale, image, color):
         pyray.draw_texture_ex(image, (x, y), 0, float(scale), color)
 
+
 class PyrayRenderImagePro(RenderImagePro):
     @staticmethod
     def render(dest_pos, dest_size, origin_pos, origin_size, rotation, image, color):
-        pyray.draw_texture_pro(image, (origin_pos.x, origin_pos.y, origin_size.x, origin_size.y), (dest_pos.x, dest_pos.y, dest_size.x, dest_size.y), (0, 0), rotation, color)
+        pyray.draw_texture_pro(
+            image,
+            (origin_pos.x, origin_pos.y, origin_size.x, origin_size.y),
+            (dest_pos.x, dest_pos.y, dest_size.x, dest_size.y),
+            (0, 0),
+            rotation,
+            color,
+        )
+
 
 class PyrayRenderText(RenderText):
     @staticmethod

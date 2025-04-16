@@ -6,17 +6,41 @@ from managers.fonts import FontManager
 from managers.textures import TextureManager
 from baselogic.colliders import Collider
 from baselogic.math import Vector2
-from baselogic.render import PyrayRenderImage, PyrayRenderImagePro, PyrayRenderRect, PyrayRenderText, Render, RenderImage, RenderImagePro, RenderRect, RenderText
+from baselogic.render import (
+    PyrayRenderImage,
+    PyrayRenderImagePro,
+    PyrayRenderRect,
+    PyrayRenderText,
+    Render,
+    RenderImage,
+    RenderImagePro,
+    RenderRect,
+    RenderText,
+)
+
 
 class GameObject:
     id_counter: int = 0
 
-    def __init__(self, name: str = "object", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), z_index: int = 0, collider: Collider | None = None, display: type[Render] | None = None, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
+    def __init__(
+        self,
+        name: str = "object",
+        position: Vector2 = Vector2(0, 0),
+        size: Vector2 = Vector2(0, 0),
+        z_index: int = 0,
+        collider: Collider | None = None,
+        display: type[Render] | None = None,
+        is_active: bool = True,
+        color: tuple[int] = (255, 255, 255, 255),
+        tags: set[str] = set(),
+    ) -> None:
         self.name: str = name
         self.position: Vector2 = copy.copy(position)
         self.size: Vector2 = copy.copy(size)
         self._z_index: int = z_index
-        self.collider: Collider | None = copy.deepcopy(collider) # Тут должен храниться коллайдер с относительными координатами (То есть, если коллайдер находится в той же точке, что и объект, у него должны быть координаты (0, 0))
+        self.collider: Collider | None = copy.deepcopy(
+            collider
+        )  # Тут должен храниться коллайдер с относительными координатами (То есть, если коллайдер находится в той же точке, что и объект, у него должны быть координаты (0, 0))
         self._absolute_collider: Collider | None = copy.deepcopy(collider)
         self.display: type[Render] | None = display
         self.is_active: bool = is_active
@@ -32,7 +56,7 @@ class GameObject:
 
         if not self.collider is None:
             self.collider.object = self
-    
+
     def add_tag(self, *tags: str) -> None:
         """Добавляет теги в список тегов
 
@@ -42,7 +66,7 @@ class GameObject:
 
         for tag in tags:
             self.tags.add(tag)
-    
+
     def remove_tag(self, *tags: str) -> None:
         """Удаляет теги из списка тегов
 
@@ -53,8 +77,9 @@ class GameObject:
         for tag in tags:
             try:
                 self.tags.remove(tag)
-            except KeyError: pass
-    
+            except KeyError:
+                pass
+
     def check_tag(self, *tags: str) -> bool:
         """Проверяет, есть ли теги в списке тегов
 
@@ -68,23 +93,19 @@ class GameObject:
             if not tag in self.tags:
                 return False
         return True
-    
+
     def awake(self) -> None:
-        """Функция, которая выполняется при первой загрузке объекта на сцену
-        """
-    
+        """Функция, которая выполняется при первой загрузке объекта на сцену"""
+
     def start(self) -> None:
-        """Функция, которая выполняется при загрузке объекта на сцену
-        """
-    
+        """Функция, которая выполняется при загрузке объекта на сцену"""
+
     def update(self) -> None:
-        """Функция, которая выполняется каждый кадр сцены. Описывает поведение объекта
-        """
-    
+        """Функция, которая выполняется каждый кадр сцены. Описывает поведение объекта"""
+
     def end(self) -> None:
-        """Функция, которая выполняется при отгрузке объекта со сцены
-        """
-    
+        """Функция, которая выполняется при отгрузке объекта со сцены"""
+
     def on_collision_enter(self, object: Self) -> None:
         """Функция, которая выполняется один раз при коллизии с другим объектом
 
@@ -105,14 +126,14 @@ class GameObject:
         :param object: Объект, который вышел из коллизии
         :type object: Self
         """
-    
+
     def on_hover(self, cursor_position: Vector2) -> None:
         """Функция, которая выполняется при наведении курсора на объект
 
         :param cursor_position: Текущая позиция курсора
         :type cursor_position: Vector2
         """
-    
+
     def in_bound(self, point: Vector2) -> bool:
         x1 = self.position.x
         x2 = self.position.x + self.size.x
@@ -120,19 +141,19 @@ class GameObject:
         y2 = self.position.y + self.size.y
 
         return point.x > x1 and point.x < x2 and point.y > y1 and point.y < y2
-    
+
     def __deepcopy__(self, memo: dict) -> Self:
         obj = type(self)()
         for key, val in self.__dict__.items():
             if not key in self.no_copy:
                 obj.__dict__[key] = copy.deepcopy(val)
         return obj
-    
+
     def __getattr__(self, name):
         if name == "z_index":
             return self._z_index
         self.__getattribute__(name)
-    
+
     def __setattr__(self, name, value):
         if name == "z_index":
             if not self.object_list is None:
@@ -144,22 +165,53 @@ class GameObject:
 
 
 class RectObject(GameObject):
-    def __init__(self, name: str = "rectangle", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), z_index: int = 0, collider: Collider | None = Collider(Vector2(0, 0), Vector2(1, 1)), display: type[RenderRect] | None = PyrayRenderRect, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
-        super().__init__(name, position, size, z_index, collider, display, is_active, color, tags)
+    def __init__(
+        self,
+        name: str = "rectangle",
+        position: Vector2 = Vector2(0, 0),
+        size: Vector2 = Vector2(0, 0),
+        z_index: int = 0,
+        collider: Collider | None = Collider(Vector2(0, 0), Vector2(1, 1)),
+        display: type[RenderRect] | None = PyrayRenderRect,
+        is_active: bool = True,
+        color: tuple[int] = (255, 255, 255, 255),
+        tags: set[str] = set(),
+    ) -> None:
+        super().__init__(
+            name, position, size, z_index, collider, display, is_active, color, tags
+        )
 
         self.display: type[RenderRect] | None
-    
+
     def update(self):
         if not self.collider is None:
             self._absolute_collider.position = self.position + self.collider.position
-            self._absolute_collider.size = Vector2(self.size.x * self.collider.size.x, self.size.y * self.collider.size.y)
+            self._absolute_collider.size = Vector2(
+                self.size.x * self.collider.size.x, self.size.y * self.collider.size.y
+            )
 
 
 imageobject_textures = TextureManager()
 
+
 class ImageObject(GameObject):
-    def __init__(self, path: str = "", name: str = "image", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), scale: float | int = 1.0, z_index: int = 0, collider: Collider | None = Collider(Vector2(0, 0), Vector2(1, 1)), display: type[RenderImage] | None = PyrayRenderImage, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
-        super().__init__(name, position, size, z_index, collider, display, is_active, color, tags)
+    def __init__(
+        self,
+        path: str = "",
+        name: str = "image",
+        position: Vector2 = Vector2(0, 0),
+        size: Vector2 = Vector2(0, 0),
+        scale: float | int = 1.0,
+        z_index: int = 0,
+        collider: Collider | None = Collider(Vector2(0, 0), Vector2(1, 1)),
+        display: type[RenderImage] | None = PyrayRenderImage,
+        is_active: bool = True,
+        color: tuple[int] = (255, 255, 255, 255),
+        tags: set[str] = set(),
+    ) -> None:
+        super().__init__(
+            name, position, size, z_index, collider, display, is_active, color, tags
+        )
 
         self.path: str = path
         self.scale: float = float(scale)
@@ -173,61 +225,110 @@ class ImageObject(GameObject):
         self.size.y = imageobject_textures[self.path].height * self.scale
         if not self.collider is None:
             self._absolute_collider.position = self.position + self.collider.position
-            self._absolute_collider.size = Vector2(self.size.x * self.collider.size.x, self.size.y * self.collider.size.y)
+            self._absolute_collider.size = Vector2(
+                self.size.x * self.collider.size.x, self.size.y * self.collider.size.y
+            )
+
 
 class ProImageObject(GameObject):
-    def __init__(self, path: str = "", name: str = "pro image", position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), origin_position: Vector2 = Vector2(0, 0), origin_size: Vector2 = Vector2(0, 0), rotation: float = 0, z_index: int = 0, collider: Collider | None = Collider(Vector2(0, 0), Vector2(1, 1)), display: type[RenderImagePro] | None = PyrayRenderImagePro, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
-        super().__init__(name, position, size, z_index, collider, display, is_active, color, tags)
+    def __init__(
+        self,
+        path: str = "",
+        name: str = "pro image",
+        position: Vector2 = Vector2(0, 0),
+        size: Vector2 = Vector2(0, 0),
+        origin_position: Vector2 = Vector2(0, 0),
+        origin_size: Vector2 = Vector2(0, 0),
+        rotation: float = 0,
+        z_index: int = 0,
+        collider: Collider | None = Collider(Vector2(0, 0), Vector2(1, 1)),
+        display: type[RenderImagePro] | None = PyrayRenderImagePro,
+        is_active: bool = True,
+        color: tuple[int] = (255, 255, 255, 255),
+        tags: set[str] = set(),
+    ) -> None:
+        super().__init__(
+            name, position, size, z_index, collider, display, is_active, color, tags
+        )
 
         self.path: str = path
         self.origin_position = copy.copy(origin_position)
         self.origin_size = copy.copy(origin_size)
         self.rotation = float(rotation)
         self.display: type[RenderImagePro] | None
-    
+
     def start(self):
         imageobject_textures.load(self.path)
-    
+
     def update(self):
         if not self.collider is None:
             self._absolute_collider.position = self.position + self.collider.position
-            self._absolute_collider.size = Vector2(self.size.x * self.collider.size.x, self.size.y * self.collider.size.y)
+            self._absolute_collider.size = Vector2(
+                self.size.x * self.collider.size.x, self.size.y * self.collider.size.y
+            )
 
 
 textobject_fonts = FontManager()
 
+
 class TextObject(GameObject):
-    def __init__(self, font_path: str = "", name: str = "text", text: str = "Text", font_size: int = 11, spacing: int = 0, position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), z_index: int = 0, collider: Collider | None = None, display: type[RenderText] | None = PyrayRenderText, is_active: bool = True, color: tuple[int] = (255, 255, 255, 255), tags: set[str] = set()) -> None:
-        super().__init__(name, position, size, z_index, collider, display, is_active, color, tags)
+    def __init__(
+        self,
+        font_path: str = "",
+        name: str = "text",
+        text: str = "Text",
+        font_size: int = 11,
+        spacing: int = 0,
+        position: Vector2 = Vector2(0, 0),
+        size: Vector2 = Vector2(0, 0),
+        z_index: int = 0,
+        collider: Collider | None = None,
+        display: type[RenderText] | None = PyrayRenderText,
+        is_active: bool = True,
+        color: tuple[int] = (255, 255, 255, 255),
+        tags: set[str] = set(),
+    ) -> None:
+        super().__init__(
+            name, position, size, z_index, collider, display, is_active, color, tags
+        )
 
         self.path: str = font_path
         self.text: str = text
         self.font_size: int = int(font_size)
         self.spacing: int = int(spacing)
         self.display: type[RenderText] | None
-    
+
     def load_font(self, font_size: int) -> None:
-        textobject_fonts.load(self.path,font_size)
-    
+        textobject_fonts.load(self.path, font_size)
+
     def change_font_size(self, font_size: int) -> None:
         self.font_size = int(font_size)
         self.load_font(self.font_size)
-    
+
     def start(self):
         self.load_font(self.font_size)
-    
+
     def update(self):
         if not self.collider is None:
             self._absolute_collider.position = self.position + self.collider.position
-            self._absolute_collider.size = Vector2(self.size.x * self.collider.size.x, self.size.y * self.collider.size.y)
+            self._absolute_collider.size = Vector2(
+                self.size.x * self.collider.size.x, self.size.y * self.collider.size.y
+            )
+
 
 class Camera:
-    def __init__(self, position: Vector2 = Vector2(0, 0), size: Vector2 = Vector2(0, 0), scale: float | int = 1, is_active: bool = True) -> None:
+    def __init__(
+        self,
+        position: Vector2 = Vector2(0, 0),
+        size: Vector2 = Vector2(0, 0),
+        scale: float | int = 1,
+        is_active: bool = True,
+    ) -> None:
         self.position: Vector2 = copy.copy(position)
         self.size: Vector2 = copy.copy(size)
         self.scale: float = float(scale)
         self.is_active: bool = is_active
-    
+
     def check_object(self, object: GameObject) -> bool:
         """Проверяет, попадает ли объект в поле зрения камеры
 
@@ -247,10 +348,15 @@ class Camera:
         camera_y1 = self.position.y
         camera_y2 = self.position.y + self.size.y / self.scale
 
-        if obj_x2 > camera_x1 and obj_x1 < camera_x2 and obj_y2 > camera_y1 and obj_y1 < camera_y2:
+        if (
+            obj_x2 > camera_x1
+            and obj_x1 < camera_x2
+            and obj_y2 > camera_y1
+            and obj_y1 < camera_y2
+        ):
             return True
         return False
-    
+
     def world_to_screen_point(self, point: Vector2) -> Vector2:
         """Перобразует позицию объекта в позицию на экране
 
@@ -269,7 +375,7 @@ class Camera:
         point.y *= self.scale
 
         return point
-    
+
     def screen_to_world_point(self, point: Vector2) -> Vector2:
         """Перобразует позицию на экране в позицию объекта
 
@@ -288,7 +394,7 @@ class Camera:
         point.y += self.position.y
 
         return point
-    
+
     def world_to_screen_size(self, size: Vector2) -> Vector2:
         """Перобразует размер объекта в размер на экране
 
@@ -304,7 +410,7 @@ class Camera:
         size.y *= self.scale
 
         return size
-    
+
     def screen_to_world_size(self, size: Vector2) -> Vector2:
         """Перобразует размер на экране в размер объекта
 
@@ -320,7 +426,7 @@ class Camera:
         size.y /= self.scale
 
         return size
-    
+
     def draw_gameobject_rect(self, object: RectObject) -> None:
         """Отображает прямоугольник на экране
 
@@ -332,7 +438,7 @@ class Camera:
         size = self.world_to_screen_size(object.size)
 
         object.display.render(position.x, position.y, size.x, size.y, object.color)
-    
+
     def draw_gameobject_image(self, object: ImageObject) -> None:
         """Отображает изображение на экране
 
@@ -343,8 +449,14 @@ class Camera:
         position = self.world_to_screen_point(object.position)
         scale = object.scale * self.scale
 
-        object.display.render(position.x, position.y, scale, imageobject_textures[object.path], object.color)
-    
+        object.display.render(
+            position.x,
+            position.y,
+            scale,
+            imageobject_textures[object.path],
+            object.color,
+        )
+
     def draw_gameobject_image_pro(self, object: ProImageObject) -> None:
         """Отображает изображение с расширенными параметрами на экране
 
@@ -355,8 +467,16 @@ class Camera:
         position = self.world_to_screen_point(object.position)
         size = self.world_to_screen_size(object.size)
 
-        object.display.render(position, size, object.origin_position, object.origin_size, object.rotation, imageobject_textures[object.path], object.color)
-    
+        object.display.render(
+            position,
+            size,
+            object.origin_position,
+            object.origin_size,
+            object.rotation,
+            imageobject_textures[object.path],
+            object.color,
+        )
+
     def draw_gameobject_text(self, object: TextObject) -> None:
         """Отображает текст на экране
 
@@ -367,11 +487,19 @@ class Camera:
         position = self.world_to_screen_point(object.position)
         font_size = object.font_size * self.scale
         spacing = object.spacing * self.scale
-        
+
         object.load_font(font_size)
 
-        object.display.render(position.x, position.y, object.text, textobject_fonts[object.path][int(font_size)], font_size, spacing, object.color)
-    
+        object.display.render(
+            position.x,
+            position.y,
+            object.text,
+            textobject_fonts[object.path][int(font_size)],
+            font_size,
+            spacing,
+            object.color,
+        )
+
     def draw_gameobject(self, object: GameObject) -> None:
         """Отображает объект на экране
 
@@ -390,7 +518,7 @@ class Camera:
         }
 
         draw[object.display.__base__](object)
-    
+
     def draw_uiobject_rect(self, uiobject: RectObject) -> None:
         """Отображает прямоугольник на экране
 
@@ -398,8 +526,14 @@ class Camera:
         :type uiobject: RectObject
         """
 
-        uiobject.display.render(uiobject.position.x, uiobject.position.y, uiobject.size.x, uiobject.size.y, uiobject.color)
-    
+        uiobject.display.render(
+            uiobject.position.x,
+            uiobject.position.y,
+            uiobject.size.x,
+            uiobject.size.y,
+            uiobject.color,
+        )
+
     def draw_uiobject_image(self, uiobject: ImageObject) -> None:
         """Отображает изображение на экране
 
@@ -407,8 +541,14 @@ class Camera:
         :type uiobject: ImageObject
         """
 
-        uiobject.display.render(uiobject.position.x, uiobject.position.y, uiobject.scale, imageobject_textures[uiobject.path], uiobject.color)
-    
+        uiobject.display.render(
+            uiobject.position.x,
+            uiobject.position.y,
+            uiobject.scale,
+            imageobject_textures[uiobject.path],
+            uiobject.color,
+        )
+
     def draw_uiobject_image_pro(self, uiobject: ProImageObject) -> None:
         """Отображает изображение с расширенными параметрами на экране
 
@@ -416,8 +556,16 @@ class Camera:
         :type uiobject: ProImageObject
         """
 
-        uiobject.display.render(uiobject.position, uiobject.size, uiobject.origin_position, uiobject.origin_size, uiobject.rotation, imageobject_textures[uiobject.path], uiobject.color)
-    
+        uiobject.display.render(
+            uiobject.position,
+            uiobject.size,
+            uiobject.origin_position,
+            uiobject.origin_size,
+            uiobject.rotation,
+            imageobject_textures[uiobject.path],
+            uiobject.color,
+        )
+
     def draw_uiobject_text(self, uiobject: TextObject) -> None:
         """Отображает текст на экране
 
@@ -425,8 +573,16 @@ class Camera:
         :type uiobject: TextObject
         """
 
-        uiobject.display.render(uiobject.position.x, uiobject.position.y, uiobject.text, textobject_fonts[uiobject.path][uiobject.font_size], uiobject.font_size, uiobject.spacing, uiobject.color)
-    
+        uiobject.display.render(
+            uiobject.position.x,
+            uiobject.position.y,
+            uiobject.text,
+            textobject_fonts[uiobject.path][uiobject.font_size],
+            uiobject.font_size,
+            uiobject.spacing,
+            uiobject.color,
+        )
+
     def draw_uiobject(self, uiobject: GameObject) -> None:
         """Отображает объект на экране
 
