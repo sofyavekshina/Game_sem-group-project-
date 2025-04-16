@@ -12,14 +12,6 @@ from units.action import AbstractAction
 from items.items import AbstractItem
 
 
-@dataclass
-class Position:
-    vector: Vector2
-
-    def dist(self, vect: Vector2):
-        return ((self.vector.x - vect.x) ** 2 + (self.vector.y - vect.y) ** 2) ** 0.5
-
-
 class AbstractProjectile(abc.ABC):
 
     @abc.abstractmethod
@@ -46,8 +38,8 @@ class AbstractProjectile(abc.ABC):
 class AbstractUnit(abc.ABC):
     actions: list[AbstractAction]
 
-    def __init__(self, pos: Position):
-        self.position: Position = pos
+    def __init__(self, pos: Vector2):
+        self.position: Vector2 = pos
 
     def tick_actions(self, **kwargs):
         for i in self.actions:
@@ -99,7 +91,7 @@ class ShootingBehaviour(AbstractAction):
 
 class MovingBehaviour(AbstractAction):
     def __init__(self):
-        self.moveto = Position()
+        self.moveto = Vector2()
 
     def action(self, unit: AbstractUnit, to: Vector2):
         self.moveto = to
@@ -108,6 +100,8 @@ class MovingBehaviour(AbstractAction):
         """сюда паффайндинг"""
 
 
+def dist(a:Vector2,b:Vector2):
+    return ((a.x-b.x)**2+(a.y-b.y)**2)**0.5
 class ProducingBehaviour(AbstractAction):
     def __init__(
         self, input_item_name: dict[str, int], result_item: AbstractItem, time=30
@@ -134,11 +128,11 @@ class ProducingBehaviour(AbstractAction):
         if self.producing:
             self.progress += pyray.get_frame_time()
             if self.progress >= self.time:
-                self.result_item.position = unit.position - 2
+                self.result_item.position.y = unit.position.y - 2
                 SceneManager().current_scene.objects.add(self.result_item, do_copy=True)
         else:
             for i in filter(
-                lambda x: unit.position.dist(x.position.vec)
+                lambda x: dist(unit.position,x.position)
                 and isinstance(x, AbstractItem)
                 and x.name in self.item_requirements.keys,
                 SceneManager().current_scene.objects,
@@ -204,26 +198,26 @@ class Projectile(AbstractProjectile, ImageObject):
         self.end()
 
 
-# class BaseUnit(AbstractUnit, ImageObject):
-#     def __init__(self, **kwargs):
-#         ImageObject.__init__(self, kwargs["path"], kwargs["pos"], kwargs["scale"], kwargs["z_index"], kwargs["collider"], kwargs["is_active"], kwargs["color"])
-#         self._hp = kwargs["hp"]
-#         self._name = kwargs["name"]
+class BaseUnit(AbstractUnit, ImageObject):
+    def __init__(self, **kwargs):
+        ImageObject.__init__(self, kwargs["path"], kwargs["pos"], kwargs["scale"], kwargs["z_index"], kwargs["collider"], kwargs["is_active"], kwargs["color"])
+        self._hp = kwargs["hp"]
+        self._name = kwargs["name"]
 
-#     def start(self):
-#         ImageObject.start(self)
+    def start(self):
+        ImageObject.start(self)
 
-#     def update(self):
-#         pass
+    def update(self):
+        pass
 
-#     def end(self):
-#         ImageObject.end()
+    def end(self):
+        ImageObject.end()
 
-#     def change_hp(self, delta_hp):
-#         self._hp += delta_hp
+    def change_hp(self, delta_hp):
+        self._hp += delta_hp
 
-#     def get_hp(self):
-#         return self._hp
+    def get_hp(self):
+        return self._hp
 
 
 # class MovingUnit(BaseUnit, AbstractMovingBehaviour):
