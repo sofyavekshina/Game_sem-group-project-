@@ -87,3 +87,4 @@ def check_collision(collider_1: Collider | None, collider_2: Collider | None) ->
         return False
 
     return check_collision_force(collider_1, collider_2)
+
