@@ -6,17 +6,19 @@ from baselogic import math
 
 
 class Collider:
+    """Класс коллайдера. Используется для проверки столкновений между объектами"""
+
     def __init__(
         self,
         position: math.Vector2 = math.Vector2(0, 0),
         size: math.Vector2 = math.Vector2(0, 0),
         z_index: int = 0,
-        object: Any | None = None,
+        gameobject: Any | None = None,
     ):
         self.position: math.Vector2 = copy.copy(position)
         self.size: math.Vector2 = copy.copy(size)
         self._z_index: int = z_index
-        self.object: Any | None = object
+        self.gameobject: Any | None = gameobject
         self.no_copy: list[str] = ["object"]
 
     def __deepcopy__(self, memo: dict) -> Self:
@@ -29,13 +31,16 @@ class Collider:
     def __getattr__(self, name):
         if name == "z_index":
             return self._z_index
-        self.__getattribute__(name)
+        return self.__getattribute__(name)
 
     def __setattr__(self, name, value):
         if name == "z_index":
-            if not self.object is None and not self.object.object_list is None:
-                self.object.object_list.change_collider_z_index(
-                    self.object.object_list_index, value
+            if (
+                not self.gameobject is None
+                and not self.gameobject.object_list is None
+            ):
+                self.gameobject.object_list.change_collider_z_index(
+                    self.gameobject.object_list_index, value
                 )
             else:
                 self._z_index = value
