@@ -10,7 +10,8 @@ from baselogic.objects import Camera, GameObject
 
 class GameObjectList:
     """Класс списка объектов.
-    Отвечает за хранение объектов, поиск объектов, сортировку z_indexов объектов и коллайдеров"""
+    Отвечает за хранение объектов, поиск объектов, сортировку z_indexов объектов и коллайдеров
+    """
 
     def __init__(
         self,
@@ -19,9 +20,7 @@ class GameObjectList:
         do_sort: bool = True,
         scene: Any | None = None,
     ):
-        self.objects: list[GameObject] = (
-            [] if not do_copy else copy.deepcopy(objects)
-        )
+        self.objects: list[GameObject] = [] if not do_copy else copy.deepcopy(objects)
         self.z_index_sorted: list[int] = list(range(0, len(objects)))
         self.collider_sorted: list[int] = list(range(0, len(objects)))
         self.scene: Scene | None = scene

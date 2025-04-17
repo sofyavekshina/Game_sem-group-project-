@@ -478,7 +478,9 @@ class Camera:
         position = self.world_to_screen_point(gameobject.position)
         size = self.world_to_screen_size(gameobject.size)
 
-        gameobject.display.render(position.x, position.y, size.x, size.y, gameobject.color)
+        gameobject.display.render(
+            position.x, position.y, size.x, size.y, gameobject.color
+        )
 
     def draw_gameobject_image(self, gameobject: ImageObject) -> None:
         """Отображает изображение на экране

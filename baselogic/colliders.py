@@ -35,10 +35,7 @@ class Collider:
 
     def __setattr__(self, name, value):
         if name == "z_index":
-            if (
-                not self.gameobject is None
-                and not self.gameobject.object_list is None
-            ):
+            if not self.gameobject is None and not self.gameobject.object_list is None:
                 self.gameobject.object_list.change_collider_z_index(
                     self.gameobject.object_list_index, value
                 )
