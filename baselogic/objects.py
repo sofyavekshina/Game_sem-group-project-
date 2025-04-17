@@ -165,7 +165,7 @@ class GameObject:
     def __getattr__(self, name):
         if name == "z_index":
             return self._z_index
-        elif name == "absolute_collider":
+        if name == "absolute_collider":
             return self._absolute_collider
         return self.__getattribute__(name)
 
