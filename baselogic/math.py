@@ -6,6 +6,8 @@ deltatime: int = 0
 
 
 class Vector2:
+    """Класс точки/вектора/размера на плоскости с вещественными значениями"""
+
     def __init__(self, x: float | int = 0, y: float | int = 0):
         self.x: float = float(x)
         self.y: float = float(y)
@@ -27,6 +29,8 @@ class Vector2:
 
 
 class Vector2Int:
+    """Класс точки/вектора/размера на плоскости с целочисленными значениями"""
+
     def __init__(self, x: int | float = 0, y: int | float = 0):
         self.x: int = int(x)
         self.y: int = int(y)
