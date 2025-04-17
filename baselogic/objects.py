@@ -165,10 +165,14 @@ class GameObject:
     def __getattr__(self, name):
         if name == "z_index":
             return self._z_index
+        elif name == "absolute_collider":
+            return self._absolute_collider
         return self.__getattribute__(name)
 
     def __setattr__(self, name, value):
-        if name == "z_index":
+        if name == "FORCE_z_index":
+            self._z_index = value
+        elif name == "z_index":
             if not self.object_list is None:
                 self.object_list.change_z_index(self.object_list_index, value)
             else:
