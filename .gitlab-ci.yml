@@ -1,45 +1,39 @@
 stages:
   - lint
 
-pylint:
+pylint_check:
   stage: lint
   image: python:latest
   before_script:
-    - pip install --upgrade pip
-    - pip install -r requirements.txt
     - pip install pylint
+    - pip install -r .\requirements.txt
   script:
     - |
-      # Получаем список изменённых/добавленных файлов
-      FILES=$(git diff --name-only $CI_MERGE_REQUEST_TARGET_BRANCH_NAME...$CI_COMMIT_SHA -- '*.py')
-      
-      echo FILES
+      echo "Получение изменённых файлов..."
+      MODIFIED_FILES=$(git diff --name-only $CI_MERGE_REQUEST_TARGET_BRANCH_NAME...$CI_COMMIT_SHA | grep '\.py$' || true)
 
-      # Проверяем, если есть изменённые файлы
-      if [ -z "$FILES" ]; then
-        echo "Нет изменённых Python файлов для проверки."
-        exit 0  # Выход без ошибок, если нет файлов
+      echo "Проверка файлов: $MODIFIED_FILES"
+      if [ -z "$MODIFIED_FILES" ]; then
+        echo "Нет изменённых Python-файлов. Проверка не требуется."
+        exit 0
       fi
 
-      # Запускаем pylint и сохраняем результат
-      SCORE=0
-      for FILE in $FILES; do
-        pylint --disable=all --enable=score "$FILE" | tee pylint_output.txt
-        # Извлекаем оценку из вывода pylint
-        FILE_SCORE=$(grep "Your code has been rated at" pylint_output.txt | sed -E 's/.*rated at ([0-9.]+)\/10.*/\1/')
-        echo "Оценка для $FILE: $FILE_SCORE"
-        
-        # Проверяем, если оценка ниже 7.5
-        if (( $(echo "$FILE_SCORE < 7.5" | bc -l) )); then
-          echo "Ошибка: Оценка для $FILE ниже 7.5"
-          SCORE=1
+
+      FAILED=0
+
+      for file in $MODIFIED_FILES; do
+        if [ -f "$file" ]; then
+          echo "Проверка $file"
+          SCORE=$(pylint "$file" --score y | grep "Your code has been rated at" | awk '{print \$7}' | cut -d'/' -f1)
+          SCORE_FLOAT=$(python -c "print(float('$SCORE'))")
+          echo "Оценка: $SCORE_FLOAT"
+          if (( $(echo "$SCORE_FLOAT < 7.5" | bc -l) )); then
+            echo "❌ $file имеет оценку ниже 7.5: $SCORE_FLOAT"
+            FAILED=1
+          else
+            echo "✅ $file прошёл проверку: $SCORE_FLOAT"
+          fi
         fi
       done
-      
-      # Если SCORE равен 1, завершаем с ошибкой
-      if [ $SCORE -eq 1 ]; then
-        echo "Некоторые файлы не прошли проверку pylint."
-        exit 1
-      else
-        echo "Все файлы прошли проверку pylint."
-      fi
+
+      exit $FAILED
