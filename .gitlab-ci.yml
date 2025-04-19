@@ -11,9 +11,8 @@ pylint_check:
   script:
     - |
       changed_files=$(git diff --name-only $CI_COMMIT_BEFORE_SHA $CI_COMMIT_SHA | grep '\.py$')
-      echo $(git diff --name-only $CI_COMMIT_BEFORE_SHA $CI_COMMIT_SHA | grep '\.py$')
       for file in $changed_files; do
-        score=$(pylint "$file" --score=y | grep "Your code has been rated at" | awk '{print $7}' | awk -F'/' '{print $1}')
+        score=$(pylint "$file" --score=y | sed 's/.*Your code has been rated at //' | awk -F'/' '{print $1}')
         echo "Score for $file: $score"
         score=$(awk "BEGIN {print $score * 10}")
         score=$(echo $score | awk '{print int($1)}')
