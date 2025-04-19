@@ -12,7 +12,7 @@ pylint_check:
     - |
       echo "Получение изменённых файлов..."
       MODIFIED_FILES=$(git diff --name-only $CI_MERGE_REQUEST_TARGET_BRANCH_NAME...$CI_COMMIT_SHA | grep '\.py$' || true)
-
+      echo $(git diff --name-only $CI_MERGE_REQUEST_TARGET_BRANCH_NAME...$CI_COMMIT_SHA)
       echo "Проверка файлов: $MODIFIED_FILES"
       if [ -z "$MODIFIED_FILES" ]; then
         echo "Нет изменённых Python-файлов. Проверка не требуется."
