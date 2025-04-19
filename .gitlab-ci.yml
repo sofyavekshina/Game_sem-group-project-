@@ -5,8 +5,9 @@ pylint_check:
   stage: lint
   image: python:latest
   before_script:
+    - pip install --upgrade pip
+    - pip install -r requirements.txt
     - pip install pylint
-    - pip install -r .\requirements.txt
   script:
     - |
       echo "Получение изменённых файлов..."
