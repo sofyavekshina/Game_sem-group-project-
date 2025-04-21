@@ -343,12 +343,23 @@ class TextObject(GameObject):
             )
 
     def __getattr__(self, name):
+        if name == "z_index":
+            return self._z_index
+        if name == "absolute_collider":
+            return self._absolute_collider
         if name == "font_size":
             return self._font_size
         return self.__getattribute__(name)
 
     def __setattr__(self, name, value):
-        if name == "font_size":
+        if name == "FORCE_z_index":
+            self._z_index = value
+        elif name == "z_index":
+            if not self.object_list is None:
+                self.object_list.change_z_index(self.object_list_index, value)
+            else:
+                self._z_index = value
+        elif name == "font_size":
             self._font_size = int(value)
             self.load_font(self._font_size)
         else:

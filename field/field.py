@@ -84,11 +84,7 @@ class SelectionFrame(RectObject):
             self.field.selected_units.add(gameobject, False)
 
     def on_collision_exit(self, gameobject: GameObject):
-        if (
-            gameobject.check_tag("unit")
-            and gameobject.check_tag("movable")
-            and gameobject.check_tag("selected")
-        ):
+        if gameobject.check_tag("unit", "movable", "selected"):
             gameobject.remove_tag("selected")
             self.field.selected_units.remove_by_id(gameobject.id)
 

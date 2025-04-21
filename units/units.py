@@ -100,8 +100,10 @@ class MovingBehaviour(AbstractAction):
         """сюда паффайндинг"""
 
 
-def dist(a:Vector2,b:Vector2):
-    return ((a.x-b.x)**2+(a.y-b.y)**2)**0.5
+def dist(a: Vector2, b: Vector2):
+    return ((a.x - b.x) ** 2 + (a.y - b.y) ** 2) ** 0.5
+
+
 class ProducingBehaviour(AbstractAction):
     def __init__(
         self, input_item_name: dict[str, int], result_item: AbstractItem, time=30
@@ -132,7 +134,7 @@ class ProducingBehaviour(AbstractAction):
                 SceneManager().current_scene.objects.add(self.result_item, do_copy=True)
         else:
             for i in filter(
-                lambda x: dist(unit.position,x.position)
+                lambda x: dist(unit.position, x.position)
                 and isinstance(x, AbstractItem)
                 and x.name in self.item_requirements.keys,
                 SceneManager().current_scene.objects,
@@ -200,7 +202,16 @@ class Projectile(AbstractProjectile, ImageObject):
 
 class BaseUnit(AbstractUnit, ImageObject):
     def __init__(self, **kwargs):
-        ImageObject.__init__(self, kwargs["path"], kwargs["pos"], kwargs["scale"], kwargs["z_index"], kwargs["collider"], kwargs["is_active"], kwargs["color"])
+        ImageObject.__init__(
+            self,
+            kwargs["path"],
+            kwargs["pos"],
+            kwargs["scale"],
+            kwargs["z_index"],
+            kwargs["collider"],
+            kwargs["is_active"],
+            kwargs["color"],
+        )
         self._hp = kwargs["hp"]
         self._name = kwargs["name"]
 

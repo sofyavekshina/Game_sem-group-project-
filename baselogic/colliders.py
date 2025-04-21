@@ -19,7 +19,7 @@ class Collider:
         self.size: math.Vector2 = copy.copy(size)
         self._z_index: int = z_index
         self.gameobject: Any | None = gameobject
-        self.no_copy: list[str] = ["object"]
+        self.no_copy: list[str] = ["gameobject"]
 
     def __deepcopy__(self, memo: dict) -> Self:
         obj = type(self)()

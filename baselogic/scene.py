@@ -20,9 +20,13 @@ class GameObjectList:
         do_sort: bool = True,
         scene: Any | None = None,
     ):
-        self.objects: list[GameObject] = [] if not do_copy else copy.deepcopy(objects)
-        self.z_index_sorted: list[int] = list(range(0, len(objects)))
-        self.collider_sorted: list[int] = list(range(0, len(objects)))
+        self.objects: list[GameObject] = (
+            []
+            if objects is None
+            else (objects if not do_copy else copy.deepcopy(objects))
+        )
+        self.z_index_sorted: list[int] = list(range(0, len(self.objects)))
+        self.collider_sorted: list[int] = list(range(0, len(self.objects)))
         self.scene: Scene | None = scene
 
         if not self.scene is None:
@@ -32,9 +36,9 @@ class GameObjectList:
 
         if do_sort:
             i = 0
-            while i < len(objects):
+            while i < len(self.objects):
                 j = 0
-                while j + 1 < len(objects) - i:
+                while j + 1 < len(self.objects) - i:
                     if (
                         self.objects[self.z_index_sorted[j]]._z_index
                         > self.objects[self.z_index_sorted[j + 1]]._z_index
@@ -47,9 +51,9 @@ class GameObjectList:
                 i += 1
 
             i = 0
-            while i < len(objects):
+            while i < len(self.objects):
                 j = 0
-                while j + 1 < len(objects) - i:
+                while j + 1 < len(self.objects) - i:
                     collider1 = self.objects[self.collider_sorted[j]].collider
                     collider2 = self.objects[self.collider_sorted[j + 1]].collider
                     if (collider1._z_index if collider1 else -100000000000) > (
@@ -179,7 +183,7 @@ class GameObjectList:
         """
 
         for obj in self.objects:
-            if tag in obj.tags:
+            if obj.check_tag(tag):
                 return obj
         return None
 
@@ -193,7 +197,7 @@ class GameObjectList:
         """
 
         return GameObjectList(
-            [object for object in self.objects if tag in object.tags], False, False
+            [object for object in self.objects if object.check_tag(tag)], False, False
         )
 
     def __remove_sorted(
@@ -270,7 +274,7 @@ class GameObjectList:
         """
 
         for i, obj in enumerate(self.objects):
-            if tag in obj.tags:
+            if obj.check_tag(tag):
                 self.objects.pop(i)
                 self.__remove_sorted(i, self.z_index_sorted)
                 self.__remove_sorted(i, self.collider_sorted)
@@ -285,7 +289,7 @@ class GameObjectList:
 
         i = 0
         while i < len(self.objects):
-            if tag in self.objects[i].tags:
+            if self.objects[i].check_tag(tag):
                 self.objects.pop(i)
                 self.__remove_sorted(i, self.z_index_sorted)
                 self.__remove_sorted(i, self.collider_sorted)
