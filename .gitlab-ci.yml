@@ -12,7 +12,12 @@ pylint_check:
     - |
       changed_files=$(git diff --name-only $CI_COMMIT_BEFORE_SHA $CI_COMMIT_SHA | grep '\.py$')
       for file in $changed_files; do
-        echo $file
-        pylint "$file" --score=y
+        score=$(pylint "$file" --score=y | grep "Your code has been rated at" | awk '{print $7}' | sed 's/\/.*//')
+        score=$(awk "BEGIN {print $score * 10}")
+        score=$(echo $score | awk '{print int($1)}')
+        if (( "$score < 75" )); then
+          echo "Pylint score for $file is below 7.5. Commit failed!"
+          exit 1
+        fi
       done
-      echo ok
+      exit 0
