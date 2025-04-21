@@ -432,14 +432,14 @@ class Scene:
         i = 0
         while i < len(self.objects):
             if self.objects[i].check_tag("delete"):
-                self.objects.pop(i)
+                self.objects.objects.pop(i)
             else:
                 i += 1
 
         i = 0
         while i < len(self.uiobjects):
             if self.uiobjects[i].check_tag("delete"):
-                self.uiobjects.pop(i)
+                self.uiobjects.objects.pop(i)
             else:
                 i += 1
 
