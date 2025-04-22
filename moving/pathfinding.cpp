@@ -3,12 +3,11 @@
 #include <thread>
 #include <iostream>
 #include <queue>
+#include <algorithm>
 using namespace std;
 
 vector<vector<int>> graph;
 vector<vector<int>> map;
-vector<int> used, dis;
-queue<int> q;
 
 bool can_add(int i, int j, int n, int m){
     return (! (i < 0 || i >= n || j < 0 || j >= m || map[i][j] == 0));
@@ -48,13 +47,46 @@ void create_graph(){
             graph[j + i * m] = add_children(i, j, n, m); 
 }
 
+vector<int> bfs(int start, int finish, int n, int m){
+    vector<int> used(n * m), distance(n * m, n * m);
+    queue<int> q;
+    q.push(start);
+	used[start] = 1;
+	distance[start] = 0;
+	while (q.size() > 0) {
+		int v = q.front();
+		q.pop();
+		for (auto u : graph[v]) {
+			if (used[u])
+				continue;
+			q.push(u);
+			used[u] = 1;
+			distance[u] = distance[v] + 1;
+		}
+	}
+	if (distance[finish] != n * m) {
+		vector<int> ans;
+		if (distance[finish] != 0) {
+			ans.push_back(finish);
+			for (int i = distance[finish]; i > 0; i--) {
+				for (auto u : graph[finish])
+					if (distance[u] == distance[finish] - 1) {
+						finish = u;
+						break;
+					}
+				ans.push_back(finish);
+			}
+		}
+        reverse(ans.begin(), ans.end());
+        return ans;
+	}
+	else
+		return {-1};
+}
+
 int main(){
     create_graph();
-    for (int i = 0; i < 3; i++)
-        for (int j = 0; j < 3; j++){
-            cout << i * 3 + j << ": ";
-            for (auto u : graph[i * 3 + j]) cout << u << " ";
-            cout << endl;
-        }
+    vector<int> gg = bfs(18, 60, 7, 9);
+    for (auto u : gg) cout << u << endl;
     return 0;
 }
