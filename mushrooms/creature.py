@@ -2,7 +2,7 @@ import sys
 import os
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
-from units import units_second_version
+from units import units
 from abc import ABC, abstractmethod
 from copy import deepcopy
 from dataclasses import dataclass
@@ -18,7 +18,7 @@ from units.action import AbstractAction
 from items.items import AbstractItem
 from get_coefficient import request, probability_per_frame
 
-class Creature(units_second_version.AbstractUnit):
+class Creature(units.AbstractUnit):
     def __init__(self, **kwargs):
         self.max_hp = kwargs["max_hp"]
         self.speed = kwargs["speed"]
@@ -94,7 +94,7 @@ class Mushroom(Creature): # Не забыть добавить action'ы
         pyray.draw_rectangle(self.x, self.y, size, size, c)
 
 class Slider(Mushroom): # Не забыть добавить action'ы
-    coefficient_a : float = 0
+    coefficient_a : float = 0.5
     def __init__(self, restoring_speed):
         '''
         Args:
@@ -106,7 +106,7 @@ class Slider(Mushroom): # Не забыть добавить action'ы
         super().draw(5)
 
 class Longlegger(Mushroom): # Не забыть добавить action'ы
-    coefficient_a : float = 0.4
+    coefficient_a : float = 0.6
     def __init__(self, restoring_speed):
         '''
         Args:
@@ -118,7 +118,7 @@ class Longlegger(Mushroom): # Не забыть добавить action'ы
         super().draw(15)
 
 class Walker(Mushroom): # Не забыть добавить action'ы
-    coefficient_a : float = 0.1
+    coefficient_a : float = 0.4
     def __init__(self, restoring_speed):
         '''
         Args:
@@ -130,7 +130,7 @@ class Walker(Mushroom): # Не забыть добавить action'ы
         super().draw(10)
 
 class Smallcolony(Mushroom): # Не забыть добавить action'ы
-    coefficient_a : float = 0.2
+    coefficient_a : float = 0
     def __init__(self, restoring_speed):
         '''
         Args:
@@ -142,7 +142,7 @@ class Smallcolony(Mushroom): # Не забыть добавить action'ы
         super().draw(20)
 
 class Middlecolony(Mushroom): # Не забыть добавить action'ы
-    coefficient_a : float = 0.5
+    coefficient_a : float = 0.1
     def __init__(self, restoring_speed):
         '''
         Args:
@@ -161,7 +161,7 @@ class Middlecolony(Mushroom): # Не забыть добавить action'ы
         super().draw(25)
 
 class Largecolony(Mushroom): # Не забыть добавить action'ы
-    coefficient_a : float = 0.6
+    coefficient_a : float = 0.2
     def __init__(self, restoring_speed):
         '''
         Args:
