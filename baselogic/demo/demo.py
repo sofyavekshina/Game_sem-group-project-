@@ -1,22 +1,42 @@
+"""Файл с демонстрацией работы базовой логики"""
+
 import time
-import pyray
 import sys
 import os
+import pyray
+
 
 # Добавляем папку с проектом в список директорий для поиска импортов (Иначе ничего не работает)
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 
-from baselogic.colliders import *
-from baselogic.objects import *
-from baselogic.math import *
-from baselogic.scene import *
+from baselogic import math
+from baselogic.colliders import Collider
+from baselogic.math import Vector2, Vector2Int
+from baselogic.objects import Camera, ImageObject, RectObject, TextObject, GameObject
+from baselogic.render import PyrayRenderImage, PyrayRenderRect, RenderImage, RenderRect
+from baselogic.scene import Scene, SceneManager
 
 
-class moveableImage(ImageObject):
-    def start(self):
-        # При наследовании от ImageObject при переопределении методов start, end и update необходимо вызывать их через super()
-        # При наследовании от TextObject нужно вызывать методы start и end
-        super().start()
+class MovableImage(ImageObject):
+    """Класс движущегося изображения"""
+
+    def __init__(
+        self,
+        path: str = "",
+        name: str = "image",
+        position: Vector2 = Vector2(0, 0),
+        size: Vector2 = Vector2(0, 0),
+        scale: float | int = 1.0,
+        z_index: int = 0,
+        collider: Collider | None = Collider(Vector2(0, 0), Vector2(1, 1)),
+        display: type[RenderImage] | None = PyrayRenderImage,
+        is_active: bool = True,
+        color: tuple[int] = (255, 255, 255, 255),
+        tags: set[str] = None,
+    ) -> None:
+        super().__init__(
+            path, name, position, size, scale, z_index, collider, display, is_active, color, tags
+        )
 
         # Инициализируем нужные переменные
         self.move_dict = {
@@ -40,8 +60,15 @@ class moveableImage(ImageObject):
             (0, 0, 255, 255),
         ]
         self.current_color = 0
+        self.text_object: TextObject
 
-        self.text_object: TextObject = (
+    def start(self):
+        # При наследовании от ImageObject при переопределении методов
+        # start, end и update необходимо вызывать их через super()
+        # При наследовании от TextObject нужно вызывать методы start и end
+        super().start()
+
+        self.text_object = (
             SceneManager().current_scene.uiobjects.get_first_by_name("txt")
         )
 
@@ -50,12 +77,14 @@ class moveableImage(ImageObject):
 
         for key, val in self.move_dict.items():
             if pyray.is_key_down(key):
-                # Умножаем значение на math.deltatime, чтобы за одну секунду значение переменой изменилось ровно на val
+                # Умножаем значение на math.deltatime, чтобы за одну
+                # секунду значение переменой изменилось ровно на val
                 self.position += val * math.deltatime
 
         for key, val in self.zindex_dict.items():
             if pyray.is_key_pressed(key):
-                # Теперь можно изменять z_index объекта напрямую (используйте z_index без нижнего подчёркивания, несмотря на то, что vscode подсказывает _z_index)
+                # Теперь можно изменять z_index объекта напрямую (используйте z_index без
+                # нижнего подчёркивания, несмотря на то, что vscode подсказывает _z_index)
                 self.z_index += val
                 self.collider.z_index += val
 
@@ -83,25 +112,36 @@ class moveableImage(ImageObject):
             else:
                 SceneManager().change_scene("scene1")
 
-    def on_collision_enter(self, object):
+    def on_collision_enter(self, gameobject):
         # При колизии с другим объектом, меняем текст TextObjectа
         if not self.text_object is None:
-            self.text_object.text = f"collision enter with {object.name}"
-            print(f"collision enter with {object.name}")
+            self.text_object.text = f"collision enter with {gameobject.name}"
+            print(f"collision enter with {gameobject.name}")
 
-    def on_collision_stay(self, object):
+    def on_collision_stay(self, gameobject):
         # При колизии с другим объектом, меняем текст TextObjectа
         if not self.text_object is None:
-            self.text_object.text = f"collision stay with {object.name}"
+            self.text_object.text = f"collision stay with {gameobject.name}"
 
-    def on_collision_exit(self, object):
+    def on_collision_exit(self, gameobject):
         # При колизии с другим объектом, меняем текст TextObjectа
         if not self.text_object is None:
-            self.text_object.text = f"collision exit with {object.name}"
+            self.text_object.text = f"collision exit with {gameobject.name}"
 
 
-class cameraMover(GameObject):
-    def start(self):
+class CameraMover(GameObject):
+    """Класс, который отвечает за движение камеры"""
+
+    def __init__(
+        self,
+        name: str = "camera mover",
+        is_active: bool = True,
+        tags: set[str] = None,
+    ) -> None:
+        super().__init__(
+            name, Vector2(), Vector2(), 0, None, None, is_active, (0, 0, 0, 0), tags
+        )
+
         self.move_dict = {
             pyray.KeyboardKey.KEY_UP: Vector2(0, -1000),
             pyray.KeyboardKey.KEY_DOWN: Vector2(0, 1000),
@@ -112,6 +152,9 @@ class cameraMover(GameObject):
             pyray.KeyboardKey.KEY_E: 1,
             pyray.KeyboardKey.KEY_Q: -1,
         }
+        self.camera: Camera
+
+    def start(self):
         self.camera = SceneManager().current_scene.camera
 
     def move(self):
@@ -130,6 +173,24 @@ class cameraMover(GameObject):
 
 
 class MoveToCenterButton(RectObject):
+    """Кнопка, при нажатии на которую камера возвращается в начальное положение"""
+
+    def __init__(
+        self,
+        name: str = "rectangle",
+        position: Vector2 = Vector2(0, 0),
+        size: Vector2 = Vector2(0, 0),
+        z_index: int = 0,
+        collider: Collider | None = Collider(Vector2(0, 0), Vector2(1, 1)),
+        display: type[RenderRect] | None = PyrayRenderRect,
+        is_active: bool = True,
+        color: tuple[int] = (255, 255, 255, 255),
+        tags: set[str] = None,
+    ) -> None:
+        super().__init__(name, position, size, z_index, collider, display, is_active, color, tags)
+
+        self.camera: Camera
+
     def start(self):
         self.camera = SceneManager().current_scene.camera
 
@@ -141,6 +202,8 @@ class MoveToCenterButton(RectObject):
 
 
 def main() -> None:
+    """Главная функция, в которой создаются сущности сцен, игровых объектов и объектов интерфейса"""
+
     window_size = Vector2Int(800, 600)
 
     # SceneManager - это singleton. При вызове со скобками возвращает единственный экземпляр класса
@@ -157,7 +220,7 @@ def main() -> None:
         )
     )
     scene1.objects.add(
-        moveableImage(
+        MovableImage(
             path="demo/image.jpg",
             name="img",
             position=Vector2(470, 290),
@@ -165,7 +228,7 @@ def main() -> None:
             scale=0.1,
         )
     )
-    scene1.objects.add(cameraMover())
+    scene1.objects.add(CameraMover())
     # Добавляем объекты в пользовательский интерфейс
     scene1.uiobjects.add(MoveToCenterButton("mtcb", Vector2(10, 560), Vector2(100, 30)))
     scene1.uiobjects.add(
@@ -197,7 +260,7 @@ def main() -> None:
         )
     )
     scene2.objects.add(
-        moveableImage(
+        MovableImage(
             path="demo/image.jpg",
             name="img2",
             position=Vector2(500, 300),
@@ -205,7 +268,7 @@ def main() -> None:
             scale=0.3,
         )
     )
-    scene2.objects.add(cameraMover())
+    scene2.objects.add(CameraMover())
     # Добавляем сцену в список сцен
     manager.add_scene(scene2)
 
