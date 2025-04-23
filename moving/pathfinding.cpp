@@ -20,10 +20,10 @@ vector<int> add_children(int i, int j, int n, int m){
     if (can_add(i + 1, j, n, m)) children.push_back(j + (i + 1) * m);
     if (can_add(i, j - 1, n, m)) children.push_back(j - 1 + i * m);
     if (can_add(i, j + 1, n, m)) children.push_back(j + 1 + i * m);
-    if (can_add(i - 1, j - 1, n, m)) children.push_back(j - 1 + (i - 1) * m);
-    if (can_add(i + 1, j - 1, n, m)) children.push_back(j - 1 + (i + 1) * m);
-    if (can_add(i - 1, j + 1, n, m)) children.push_back(j + 1 + (i - 1) * m);
-    if (can_add(i + 1, j + 1, n, m)) children.push_back(j + 1 + (i + 1) * m);
+    if (can_add(i - 1, j - 1, n, m) && map[i][j - 1] && map[i - 1][j]) children.push_back(j - 1 + (i - 1) * m);
+    if (can_add(i + 1, j - 1, n, m) && map[i][j - 1] && map[i + 1][j]) children.push_back(j - 1 + (i + 1) * m);
+    if (can_add(i - 1, j + 1, n, m) && map[i][j + 1] && map[i - 1][j]) children.push_back(j + 1 + (i - 1) * m);
+    if (can_add(i + 1, j + 1, n, m) && map[i][j + 1] && map[i + 1][j]) children.push_back(j + 1 + (i + 1) * m);
     return children;
 }
 
@@ -86,7 +86,7 @@ vector<int> bfs(int start, int finish, int n, int m){
 
 int main(){
     create_graph();
-    vector<int> gg = bfs(18, 60, 7, 9);
+    vector<int> gg = bfs(6, 1, 4, 3);
     for (auto u : gg) cout << u << endl;
     return 0;
 }
