@@ -10,21 +10,19 @@ pylint_check:
     - pip install pylint
   script:
     - |
+      echo $(git diff --name-only $CI_COMMIT_BEFORE_SHA $CI_COMMIT_SHA)
       changed_files=$(git diff --name-only $CI_COMMIT_BEFORE_SHA $CI_COMMIT_SHA | grep '\.py$')
-      echo $changed_files
-      if [ -z "$changed_files" ]; then
-          exit 0
+      if [[ $changed_files == *".py"* ]]; then
+        for file in $changed_files; do
+          pylint "$file" | tee pylint.txt
+          score=$(sed -n 's/^Your code has been rated at \([-0-9.]*\)\/.*/\1/p' pylint.txt)
+          rm pylint.txt
+          score=$(awk "BEGIN {print $score * 10}")
+          score=$(echo $score | awk '{print int($1)}')
+          if (( "$score < 75" )); then
+            echo "Pylint score for $file is below 7.5. Commit failed!"
+            exit 1
+          fi
+        done
       fi
-      for file in $changed_files; do
-        pylint "$file" | tee pylint.txt
-        score=$(sed -n 's/^Your code has been rated at \([-0-9.]*\)\/.*/\1/p' pylint.txt)
-        rm pylint.txt
-        score=$(awk "BEGIN {print $score * 10}")
-        score=$(echo $score | awk '{print int($1)}')
-        if (( "$score < 75" )); then
-          echo "Pylint score for $file is below 7.5. Commit failed!"
-          exit 1
-        fi
-      done
-
       exit 0
