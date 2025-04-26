@@ -11,6 +11,7 @@ pylint_check:
   script:
     - |
       changed_files=$(git diff --name-only $CI_COMMIT_BEFORE_SHA $CI_COMMIT_SHA | grep '\.py$')
+      echo $changed_files
       if [ -z "$changed_files" ]; then
           exit 0
       fi
