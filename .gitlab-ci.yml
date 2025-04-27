@@ -15,15 +15,25 @@ pylint_check:
         changed_files=$(git diff --name-only $CI_COMMIT_BEFORE_SHA $CI_COMMIT_SHA | grep '\.py$')
         for file in $changed_files; do
           echo $file
+          echo 1
           >pylint.txt
+          echo 2
           >result.txt
+          echo 3
           chmod a+rw pylint.txt
+          echo 4
           chmod a+rw result.txt
+          echo 5
           pylint "$file" > pylint.txt
+          echo 6
           chmod +x ci/pylint_checker.sh
+          echo 7
           ci/pylint_checker.sh
+          echo 8
           cat pylint.txt
+          echo 9
           cat result.txt
+          echo 10
           if grep -q "1" result.txt; then
             echo "OK"
           else
