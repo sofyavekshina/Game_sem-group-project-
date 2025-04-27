@@ -22,6 +22,8 @@ pylint_check:
           pylint "$file" > pylint.txt
           chmod +x ci/pylint_checker.sh
           ci/pylint_checker.sh
+          cat pylint.txt
+          cat result.txt
           if grep -q "1" result.txt; then
             echo "OK"
           else
