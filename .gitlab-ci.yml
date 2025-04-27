@@ -13,7 +13,11 @@ pylint_check:
       all_changed_files=$(git diff --name-only $CI_COMMIT_BEFORE_SHA $CI_COMMIT_SHA)
       if [[ $all_changed_files == *".py"* ]]; then
         changed_files=$(git diff --name-only $CI_COMMIT_BEFORE_SHA $CI_COMMIT_SHA | grep '\.py$')
+        echo [
+        echo $changed_files
+        echo ]
         for file in $changed_files; do
+          echo $file
           pylint "$file" | tee pylint.txt
           score=$(sed -n 's/^Your code has been rated at \([-0-9.]*\)\/.*/\1/p' pylint.txt)
           rm pylint.txt
