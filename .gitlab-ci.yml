@@ -16,6 +16,7 @@ pylint_check:
         for file in $changed_files; do
           echo $file
           pylint "$file" | tee ci/pylint.txt
+          chmod +x ci/pylint_checker.sh
           ci/pylint_checker.sh
           if grep -q "1" resultt.txt; then
             echo "OK"
