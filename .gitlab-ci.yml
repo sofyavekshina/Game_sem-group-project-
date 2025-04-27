@@ -23,6 +23,7 @@ pylint_check:
           chmod +x ci/pylint_checker.sh
           ci/pylint_checker.sh
           cat pylint.txt
+          echo "result: "
           cat result.txt
           if grep -q "1" result.txt; then
             echo "OK"
