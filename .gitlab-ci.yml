@@ -16,7 +16,7 @@ pylint_check:
         for file in $changed_files; do
           echo $file
           pylint "$file" | tee pylint.txt
-          chmod +x ci/pylint_checker.sh
+          chmod 777 ci/pylint_checker.sh
           ci/pylint_checker.sh
           if grep -q "1" result.txt; then
             echo "OK"
@@ -24,8 +24,6 @@ pylint_check:
             echo "Pylint score for $file is below 7.5. Commit failed!"
             exit 1
           fi
-          rm pylint.txt
-          rm result.txt
         done
       fi
       exit 0

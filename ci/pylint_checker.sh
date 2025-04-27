@@ -6,7 +6,7 @@ score=$(awk "BEGIN {print $score * 10}")
 score=$(echo $score | awk '{print int($1)}')
 echo $score
 if (( "$score < 75" )); then
-    echo 0 > ../result.txt
+    echo "0" > ../result.txt
     exit 0
 fi
-echo 1 > ../result.txt
+echo "1" > ../result.txt
