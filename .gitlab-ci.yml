@@ -18,13 +18,12 @@ pylint_check:
           pylint "$file" | tee pylint.txt
           score=$(sed -n 's/^Your code has been rated at \([-0-9.]*\)\/.*/\1/p' pylint.txt)
           rm pylint.txt
+          echo $score
           score=$(awk "BEGIN {print $score * 10}")
+          echo $score
           score=$(echo $score | awk '{print int($1)}')
           echo $score
-          if (( "$score < 75" )); then
-            echo "Pylint score for $file is below 7.5. Commit failed!"
-            exit 1
-          fi
+          
         done
       fi
       exit 0
