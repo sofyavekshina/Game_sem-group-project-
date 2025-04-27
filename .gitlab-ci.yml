@@ -10,9 +10,9 @@ pylint_check:
     - pip install pylint
   script:
     - |
-      echo $(git diff --name-only $CI_COMMIT_BEFORE_SHA $CI_COMMIT_SHA)
-      changed_files=$(git diff --name-only $CI_COMMIT_BEFORE_SHA $CI_COMMIT_SHA | grep '\.py$')
-      if [[ $changed_files == *".py"* ]]; then
+      all_changed_files=$(git diff --name-only $CI_COMMIT_BEFORE_SHA $CI_COMMIT_SHA)
+      if [[ $all_changed_files == *".py"* ]]; then
+        changed_files=$(git diff --name-only $CI_COMMIT_BEFORE_SHA $CI_COMMIT_SHA | grep '\.py$')
         for file in $changed_files; do
           pylint "$file" | tee pylint.txt
           score=$(sed -n 's/^Your code has been rated at \([-0-9.]*\)\/.*/\1/p' pylint.txt)
