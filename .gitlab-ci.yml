@@ -24,7 +24,7 @@ pylint_check:
           echo 4
           chmod a+rw result.txt
           echo 5
-          pylint "$file" > pylint.txt
+          pylint "$file" | tee pylint.txt
           echo 6
           chmod +x ci/pylint_checker.sh
           echo 7
