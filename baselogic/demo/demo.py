@@ -7,7 +7,7 @@ import pyray
 
 
 # Добавляем папку с проектом в список директорий для поиска импортов (Иначе ничего не работает)
-sys.path.append(os.path.dirname(os.path.dirname(__file__)))
+sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 
 from baselogic import math
 from baselogic.colliders import Collider
@@ -221,7 +221,7 @@ def main() -> None:
     )
     scene1.objects.add(
         MovableImage(
-            path="demo/image.jpg",
+            path="baselogic/demo/image.jpg",
             name="img",
             position=Vector2(470, 290),
             size=Vector2(100, 100),
@@ -233,7 +233,7 @@ def main() -> None:
     scene1.uiobjects.add(MoveToCenterButton("mtcb", Vector2(10, 560), Vector2(100, 30)))
     scene1.uiobjects.add(
         TextObject(
-            "demo/Roboto-Regular.ttf",
+            "baselogic/demo/Roboto-Regular.ttf",
             "txt",
             "Hello",
             20,
@@ -261,7 +261,7 @@ def main() -> None:
     )
     scene2.objects.add(
         MovableImage(
-            path="demo/image.jpg",
+            path="baselogic/demo/image.jpg",
             name="img2",
             position=Vector2(500, 300),
             size=Vector2(80, 80),
