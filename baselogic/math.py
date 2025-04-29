@@ -1,6 +1,7 @@
 """Модуль с различными вспомогательными классами"""
 
 from typing import Self
+import math
 
 deltatime: int = 0
 
@@ -26,6 +27,13 @@ class Vector2:
 
     def __str__(self):
         return f"{self.x} {self.y}"
+
+    def rotate(self, degrees : int | float):
+        angle_radians = math.radians(degrees)
+        x_new = self.x * math.cos(angle_radians) - self.y * math.sin(angle_radians)
+        y_new = self.x * math.sin(angle_radians) + self.y * math.cos(angle_radians)
+        
+        self.x, self.y = x_new, y_new
 
 
 class Vector2Int:

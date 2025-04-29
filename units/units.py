@@ -6,8 +6,9 @@ import pyray
 from baselogic.objects import ImageObject
 from baselogic.math import Vector2
 from baselogic.scene import *
+from baselogic.colliders import Collider
 from math import sqrt
-from random import random
+from random import random, randint
 from units.action import AbstractAction
 from items.items import AbstractItem
 
@@ -79,6 +80,121 @@ class AbstractUnit(abc.ABC):
 #     @abc.abstractmethod
 #     def attack(self, enemy: AbstractUnit):
 #         pass
+
+
+class AbstractWeapon(abc.ABC):
+    """Абстрактный класс оружия"""
+    @abc.abstractmethod
+    def __init__(self):
+        """Инициализация"""
+
+    @abc.abstractmethod
+    def shoot(self, position : Vector2, aim : Vector2, shoot_type : bool):
+        """Выстрел из оружия
+
+        Args:
+            position (Vector2): откуда стреляем
+            aim (Vector2): куда стреляем
+            shoot_type (bool): True - снаряд принадлежит "хорошему" юниту, False - "плохому"
+        """
+
+
+class BaseWeapon(AbstractWeapon):
+    """Базовый класс оружия"""
+    def __init__(self,
+        damage : int | float = 0,
+        precision : int | float = 0,
+        path : str = "",
+        z_index : int = 0,
+        size : Vector2 = Vector2(0, 0),
+        speed : int | float = 0,
+        tags : set[str] = {}
+    ):
+        """Инициализация
+
+        Args:
+            damage (int | float, optional): Урон за попадание снарядом. Defaults to 0.
+            precision (int | float, optional): Разброс (в градусах). Defaults to 0.
+            path (str, optional): Путь к текстуре. Defaults to "".
+            z_index (int, optional): z_index. Defaults to 0.
+            size (Vector2, optional): Размер снаряда (для коллайдера). Defaults to (0, 0).
+            speed (int | float): Скорость снаряда. Defaults to 0.
+            tags (set[str]) : тэги, нужные снарядам. Defaults to {"projectile"}.
+        """
+
+        self.damage : int | float = damage
+        self.precision : int | float = precision
+        self.path : str = path
+        self.z_index : int = z_index
+        self.size : Vector2 = size
+        self.speed : int | float = speed
+        self.tags : set[str] = tags
+
+    def shoot(self, position : Vector2,
+              aim : Vector2, shoot_type : bool) -> None:
+        """Выстрел из оружия
+
+        Args:
+            position (Vector2): откуда стреляем
+            aim (Vector2): куда стреляем
+            shoot_type (bool): True - снаряд принадлежит "хорошему" юниту, False - "плохому"
+        """
+
+        x_distance = aim.x - position.x
+        y_distance = aim.y - position.y
+        distance = sqrt(x_distance**2 + y_distance**2)
+        new_projectile : Projectile = Projectile(
+            path=self.path,
+            pos= position,
+            scale= SceneManager().current_scene.camera.scale,
+            z_index= self.z_index,
+            collider= Collider(position, self.size, self.z_index),
+            is_active= True,
+            color= (255, 255, 255, 255),
+            aim=aim,
+            distance=distance,
+            damage=self.damage,
+            hit_probability=0.8,
+            speed=self.speed,
+            tags=self.tags,
+            shoot_type=shoot_type
+        )
+        SceneManager().current_scene.objects.add(new_projectile)
+
+    def shoot_with_precision(self, position : Vector2,
+                             aim : Vector2, shoot_type : bool):
+        """Выстрел из оружия с разбросом
+
+        Args:
+            position (Vector2): откуда стреляем
+            aim (Vector2): куда стреляем
+            shoot_type (bool): True - снаряд принадлежит "хорошему" юниту, False - "плохому"
+        """
+
+        precision : int | float = randint(-self.precision / 2, self.precision / 2)
+        vector_aim : Vector2 = aim - position
+        vector_aim.rotate(precision)
+        aim = position + vector_aim
+        x_distance = aim.x - position.x
+        y_distance = aim.y - position.y
+        distance = sqrt(x_distance**2 + y_distance**2)
+        new_projectile : Projectile = Projectile(
+            path=self.path,
+            pos= position,
+            scale= SceneManager().current_scene.camera.scale,
+            z_index= self.z_index,
+            collider= Collider(position, self.size, self.z_index),
+            is_active= True,
+            color= (255, 255, 255, 255),
+            aim=aim,
+            distance=distance,
+            damage=self.damage,
+            hit_probability=0.8,
+            speed=self.speed,
+            tags=self.tags,
+            shoot_type=shoot_type
+        )
+        SceneManager().current_scene.objects.add(new_projectile)
 
 
 class ShootingBehaviour(AbstractAction):
@@ -170,6 +286,12 @@ class Projectile(AbstractProjectile, ImageObject):
         self.__damage = try_get_key(kwargs, "damage") or 0
         self.__hit_probability = try_get_key(kwargs, "hit_probability") or 1
         self.__speed = try_get_key(kwargs, "speed") or 0
+        if try_get_key(kwargs, "shoot_type") or False:
+            self.tags.add("good")
+        else:
+            self.tags.add("bad")
+        for tag in try_get_key(kwargs, "shoot_type") or {}:
+            self.tags.add(tag)
 
     def start(self):
         ImageObject.start(self)
@@ -198,6 +320,14 @@ class Projectile(AbstractProjectile, ImageObject):
 
     def __delete__(self):
         self.end()
+
+    def on_collision_enter(self, gameobject : GameObject):
+        if "unit" not in gameobject.tags:
+            return
+
+        if "bad" in gameobject.tags and "good" in self.tags or "good" in gameobject.tags and "bad" in self.tags:
+            self.hit(gameobject)
+
 
 
 class BaseUnit(AbstractUnit, ImageObject):
