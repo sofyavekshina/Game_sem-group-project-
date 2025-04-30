@@ -1,142 +1,268 @@
 from abc import ABC, abstractmethod
-from typing import Dict, Any, Tuple
-from enum import Enum
-from dataclasses import dataclass
-from baselogic.render import PyrayRenderRect, PyrayRenderCircle, PyrayRenderImage
-import pyray
+import pyray as pr
+from baselogic.math import Vector2
+from baselogic.objects import GameObject
+from baselogic.colliders import Collider
 
-class RenderType(Enum):
+class UI(ABC):
     """
-    Enum для типов отрисовки UI-элементов.
+    Абстрактный класс UI, который определяет базовый интерфейс для всех UI элементов.
+    В отличие от GameObject, UI не зависит от расположения игрока и использует абсолютные координаты.
     """
-    RECT = 'rect'
-    CIRCLE = 'circle'
-    IMAGE = 'image'
-
-@dataclass
-class UIParams:
-    """
-    Dataclass для хранения параметров UI-элемента.
-    """
-    x: float
-    y: float
-    width: float
-    height: float
-
-class Abstract_UI(ABC):
-    """
-    Абстрактный базовый класс для пользовательского интерфейса (UI).
-    Определяет общий интерфейс для всех UI-элементов.
-    """
-
+    
     @abstractmethod
-    def on_click(self, pos: Tuple[int, int]) -> bool:
+    def on_click(self, pos: Vector2) -> bool:
         """
-        Определяет, реагирует ли UI-элемент на клик в указанной позиции.
-
-        :param pos: Кортеж (x, y), представляющий координаты клика.
-        :return: True, если клик находится в пределах элемента, иначе False.
+        Обрабатывает клик по UI элементу.
+        
+        Args:
+            pos (Vector2): Позиция клика.
+            
+        Returns:
+            bool: True если элемент отреагировал на клик, False в противном случае.
         """
         pass
-
+    
     @abstractmethod
-    def draw(self, *args: Any, **kwargs: Any) -> None:
+    def draw(self, *args, **kwargs):
         """
-        Абстрактный метод для отрисовки UI-элемента.
-        Должен быть реализован в подклассах.
-
-        :param args: Аргументы для отрисовки.
-        :param kwargs: Именованные аргументы для отрисовки.
+        Отрисовывает UI элемент.
+        
+        Args:
+            *args: Переменные аргументы.
+            **kwargs: Именованные аргументы, которые могут включать состояние элемента.
         """
         pass
-
-class Pyray_UI(Abstract_UI):
-    """
-    Конкретный класс для реализации UI-элемента с использованием библиотеки Pyray.
-    Наследует абстрактный класс Abstract_UI и реализует его методы.
-    """
-
-    def __init__(self, params: UIParams):
+        
+    def to_game_object(self, z_index=0, name="ui_element", create_collider=True) -> GameObject:
         """
-        Инициализирует UI-элемент с указанными параметрами.
-
-        :param params: Параметры UI-элемента (координаты и размеры).
+        Преобразует UI элемент в GameObject для добавления в GameObjectList.
+        
+        Args:
+            z_index (int): Z-индекс для нового GameObject.
+            name (str): Имя для нового GameObject.
+            create_collider (bool): Создавать ли коллайдер для интерактивности.
+            
+        Returns:
+            GameObject: Новый GameObject, соответствующий этому UI элементу.
         """
-        self.params = params
-
-    def on_click(self, pos: Tuple[int, int]) -> bool:
-        """
-        Обрабатывает событие клика на основе абсолютных координат.
-        Возвращает True, если клик произошел в пределах элемента.
-
-        :param pos: Кортеж (x, y), представляющий координаты клика.
-        :return: True, если клик находится в пределах элемента, иначе False.
-        """
-        click_x, click_y = pos
-        return (self.params.x <= click_x <= self.params.x + self.params.width and
-                self.params.y <= click_y <= self.params.y + self.params.height)
-
-    def draw(self, *args: Any, **kwargs: Any) -> None:
-        """
-        Отрисовывает UI-элемент на экране в зависимости от переданных параметров.
-
-        Поддерживает отрисовку:
-        - Прямоугольника, если передан render_type=RenderType.RECT и параметры в 'params'.
-        - Круга, если передан render_type=RenderType.CIRCLE и параметры в 'params'.
-        - Изображения, если передан render_type=RenderType.IMAGE и параметры в 'params'.
-
-        :param args: Аргументы для отрисовки.
-        :param kwargs: Именованные аргументы для отрисовки.
-                      Обязательные ключи:
-                      - 'render_type': Тип отрисовки (RenderType.RECT, RenderType.CIRCLE, RenderType.IMAGE).
-                      - 'params': Словарь с параметрами для отрисовки.
-        """
-        render_type = kwargs.get('render_type')
-        params = kwargs.get('params', {})
-
-        if render_type == RenderType.RECT:
-            self._draw_rect(params)
-        elif render_type == RenderType.CIRCLE:
-            self._draw_circle(params)
-        elif render_type == RenderType.IMAGE:
-            self._draw_image(params)
+        # Предполагаем, что UI элементы имеют x, y, width, height
+        if hasattr(self, 'x') and hasattr(self, 'y') and hasattr(self, 'width') and hasattr(self, 'height'):
+            position = Vector2(self.x, self.y)
+            size = Vector2(self.width, self.height)
+            
+            # Создаем коллайдер, если нужно
+            collider = None
+            if create_collider:
+                collider = Collider(position, size, z_index)
+                
+            # Создаем GameObject
+            # Выбор правильного класса GameObject в зависимости от типа UI элемента
+            from baselogic.objects import GameObject, RectObject, ImageObject, TextObject
+            
+            # Для элементов с текстом создаем TextObject
+            if hasattr(self, 'text') and hasattr(self, 'font_size'):
+                # По умолчанию используем стандартный шрифт
+                font_path = ""
+                if hasattr(self, 'font_path'):
+                    font_path = self.font_path
+                    
+                # Создаем TextObject для отображения текста
+                obj = TextObject(
+                    font_path=font_path,
+                    name=name,
+                    text=self.text,
+                    font_size=self.font_size,
+                    position=position,
+                    size=size,
+                    z_index=z_index,
+                    collider=collider,
+                    is_active=True,
+                    color=self.text_color if hasattr(self, 'text_color') else (255, 255, 255, 255)
+                )
+                
+                # Добавляем тег для идентификации UI элемента
+                obj.add_tag("ui_element")
+                
+            # Для элементов с изображением создаем ImageObject
+            elif hasattr(self, 'image_path') or hasattr(self, 'texture_path'):
+                path = getattr(self, 'image_path', '') or getattr(self, 'texture_path', '')
+                
+                # Создаем ImageObject для отображения изображения
+                obj = ImageObject(
+                    path=path,
+                    name=name,
+                    position=position,
+                    size=size,
+                    z_index=z_index,
+                    collider=collider,
+                    is_active=True,
+                    color=self.color if hasattr(self, 'color') else (255, 255, 255, 255)
+                )
+                
+                # Добавляем тег для идентификации UI элемента
+                obj.add_tag("ui_element")
+                
+            # По умолчанию создаем прямоугольный объект
+            else:
+                # Используем RectObject для простых прямоугольных элементов
+                obj = RectObject(
+                    name=name,
+                    position=position,
+                    size=size,
+                    z_index=z_index,
+                    collider=collider,
+                    is_active=True,
+                    color=self.background_color if hasattr(self, 'background_color') and self.background_color else (0, 0, 0, 0)
+                )
+                
+                # Добавляем тег для идентификации UI элемента
+                obj.add_tag("ui_element")
+            
+            # Сохраняем ссылку на UI элемент через словарь атрибутов
+            # для избежания конфликтов с методами базового класса GameObject
+            obj.__dict__['ui_element'] = self
+            
+            # Переопределяем методы для перенаправления вызовов на UI элемент
+            original_update = obj.update
+            
+            def new_update(self):
+                # Вызываем оригинальный метод update
+                original_update()
+                
+                # Если у UI элемента есть метод update, вызываем его
+                if hasattr(self.ui_element, 'update'):
+                    # Получаем текущую позицию мыши
+                    import pyray as pr
+                    mouse_x = pr.get_mouse_x()
+                    mouse_y = pr.get_mouse_y()
+                    from baselogic.math import Vector2
+                    mouse_pos = Vector2(mouse_x, mouse_y)
+                    
+                    # Обновляем UI элемент
+                    self.ui_element.update(mouse_pos)
+            
+            # Заменяем метод update на новый
+            obj.update = lambda: new_update(obj)
+            
+            # Связываем клик мыши с методом on_click UI элемента
+            original_on_collision_enter = obj.on_collision_enter
+            
+            def new_on_collision_enter(self, gameobject):
+                # Вызываем оригинальный метод, если есть
+                original_on_collision_enter(gameobject)
+                
+                # Если это событие от мыши (должен быть специальный тег)
+                if gameobject.check_tag("mouse"):
+                    # Вызываем метод on_click UI элемента
+                    if hasattr(self.ui_element, 'on_click'):
+                        self.ui_element.on_click(gameobject.position)
+            
+            # Заменяем метод on_collision_enter на новый
+            obj.on_collision_enter = lambda gameobject: new_on_collision_enter(obj, gameobject)
+            
+            return obj
         else:
-            raise ValueError("Invalid render_type provided.")
+            raise AttributeError("UI элемент должен иметь атрибуты x, y, width, height для преобразования в GameObject")
 
-    def _draw_rect(self, rect_params: Dict[str, Any]) -> None:
+class UIContainer(UI):
+    """
+    Контейнер UI элементов, который позволяет группировать элементы и обрабатывать их как единый элемент.
+    Реализует хранение элементов как в простом списке, так и в GameObjectList для оптимизации.
+    """
+    
+    def __init__(self):
+        """Инициализирует пустой список UI элементов и GameObjectList."""
+        # Сохраняем обратную совместимость со старым кодом
+        self.elements = []
+        
+        # Создаем GameObjectList для более эффективного управления
+        from baselogic.scene import GameObjectList
+        self.game_objects = GameObjectList()
+        
+        # Для определения размера контейнера, используем размеры экрана
+        # или явно заданные размеры
+        self.x = 0
+        self.y = 0
+        self.width = 800  # Будет переопределено, если есть screen_width
+        self.height = 600  # Будет переопределено, если есть screen_height
+    
+    def add_element(self, element: UI):
         """
-        Отрисовывает прямоугольник.
-
-        :param rect_params: Словарь с параметрами для отрисовки прямоугольника.
-                            Обязательный ключ: 'color' (цвет прямоугольника).
+        Добавляет UI элемент в контейнер и в GameObjectList.
+        
+        Args:
+            element (UI): UI элемент для добавления.
         """
-        if 'color' not in rect_params:
-            raise ValueError("Missing 'color' parameter for rectangle rendering.")
-        PyrayRenderRect.render(self.params.x, self.params.y, self.params.width, self.params.height, rect_params['color'])
-
-    def _draw_circle(self, circle_params: Dict[str, Any]) -> None:
+        # Добавляем в обычный список для обратной совместимости
+        self.elements.append(element)
+        
+        # Если элемент можно преобразовать в GameObject, то добавляем его в GameObjectList
+        try:
+            # Только для элементов, у которых есть необходимые атрибуты
+            if hasattr(element, 'x') and hasattr(element, 'y') and hasattr(element, 'width') and hasattr(element, 'height'):
+                # Создаем имя для GameObject на основе класса элемента
+                element_name = f"{element.__class__.__name__}_{len(self.elements)}"
+                
+                # Создаем z_index в зависимости от порядка добавления
+                z_index = len(self.elements) * 10
+                
+                # Добавляем элемент как GameObject в GameObjectList
+                game_obj = element.to_game_object(z_index=z_index, name=element_name)
+                self.game_objects.add(game_obj, do_copy=False)
+        except Exception as e:
+            # Если произошла ошибка, значит элемент нельзя преобразовать в GameObject
+            # Это нормально для некоторых UI элементов без явных размеров
+            pass
+    
+    def on_click(self, pos: Vector2) -> bool:
         """
-        Отрисовывает круг.
-
-        :param circle_params: Словарь с параметрами для отрисовки круга.
-                             Обязательный ключ: 'color' (цвет круга).
+        Обрабатывает клик для всех UI элементов в контейнере.
+        Возвращает True, если хотя бы один элемент обработал клик.
+        Использует оптимизацию через GameObjectList, если возможно.
+        
+        Args:
+            pos (Vector2): Позиция клика.
+            
+        Returns:
+            bool: True если хотя бы один элемент отреагировал на клик, False в противном случае.
         """
-        if 'color' not in circle_params:
-            raise ValueError("Missing 'color' parameter for circle rendering.")
-        center_x = self.params.x + self.params.width / 2
-        center_y = self.params.y + self.params.height / 2
-        radius = min(self.params.width, self.params.height) / 2
-        PyrayRenderCircle.render(center_x, center_y, radius, circle_params['color'])
-
-    def _draw_image(self, image_params: Dict[str, Any]) -> None:
+        # Если есть элементы в GameObjectList, то сначала проверяем их
+        # Это оптимизирует поиск кликнутого элемента, используя сортировку по z_index
+        for idx in reversed(self.game_objects.z_index_sorted):
+            obj = self.game_objects.objects[idx]
+            if hasattr(obj, 'ui_element') and obj.is_active:
+                # Создаем временный коллайдер для проверки клика
+                from baselogic.colliders import check_collision_force, Collider
+                in_bounds = False
+                if obj.collider:
+                    cursor_collider = Collider(pos, Vector2(1, 1))
+                    in_bounds = check_collision_force(obj.collider, cursor_collider)
+                else:
+                    in_bounds = obj.in_bound(pos)
+                
+                if in_bounds and obj.ui_element.on_click(pos):
+                    return True
+        
+        # Для объектов, которые не были добавлены в GameObjectList, 
+        # проверяем их стандартным способом
+        for element in self.elements:
+            if hasattr(element, 'on_click'):
+                if element.on_click(pos):
+                    return True
+        
+        return False
+    
+    def draw(self, *args, **kwargs):
         """
-        Отрисовывает изображение.
-
-        :param image_params: Словарь с параметрами для отрисовки изображения.
-                             Обязательные ключи: 'scale', 'image', 'color'.
+        Отрисовывает все UI элементы в контейнере.
+        
+        Args:
+            *args: Переменные аргументы.
+            **kwargs: Именованные аргументы.
         """
-        required_keys = ['scale', 'image', 'color']
-        for key in required_keys:
-            if key not in image_params:
-                raise ValueError(f"Missing '{key}' parameter for image rendering.")
-        PyrayRenderImage.render(self.params.x, self.params.y, image_params['scale'], image_params['image'], image_params['color'])
+        # Мы используем простой список для рисования, так как GameObjectList
+        # используется в основном для оптимизации поиска и сортировки
+        for element in self.elements:
+            if hasattr(element, 'draw'):
+                element.draw(*args, **kwargs)
