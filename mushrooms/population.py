@@ -111,8 +111,10 @@ class MushroomPopulation(AbstractPopulation):
         for species, creatures in self.creatures.items():
             for creature in creatures:
                 creature.draw()
-    
+
+"""    
 def main():
+    # перед тем, как запустить файл, убедитесь, что находитесь в консоли в директории mushrooms
     P = MushroomPopulation()
     pyray.init_window(800, 600, 'test')
     pyray.set_target_fps(60)
@@ -128,3 +130,4 @@ if __name__ == '__main__':
     request("start")
     main()
     request("stop")
+"""
