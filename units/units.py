@@ -89,11 +89,11 @@ class ShootingBehaviour(AbstractAction):
         pass  # ждать до AbstractWeapon
 
 
-class MovingBehaviour(AbstractAction):
+class MovingBehaviour(AbstractAction):  # НЕ ТРОТЕСТИРОВАНО
     def __init__(self):
         self.moveto = Vector2Int()
         self.path = []
-        self.remaining_steps : int
+        self.step_id : int
 
     def action(self, unit: AbstractUnit, to: Vector2Int):
         self.moveto = to
@@ -106,13 +106,12 @@ class MovingBehaviour(AbstractAction):
             g_field.passability_changed = False
             request("new")
             self.action(unit, self.moveto)
+            
         if self.step_id == len(self.path) - 1: 
             return "finish"
         self.step_id += 1
         new_coordinate = self.path[self.step_id]
         unit.position = Vector2(new_coordinate.x, new_coordinate.y)
-        
-        
 
 
 
