@@ -36,11 +36,11 @@ class AbstractPopulation(ABC):
     def check(self):
         pass
 
-    def get_list(self) -> list[Creature]:
+    def get(self) ->  dict[Creature : list[Creature]]:
         return self.creatures
     
     @abstractmethod
-    def draw(self):
+    def draw(self): # НЕ ВХОДИТ В ФИНАЛЬНУЮ ВЕРСИЮ, НУЖЕН БЫЛ ДЛЯ ПРОВЕРКИ КОДА
         pass
     
 
@@ -102,10 +102,6 @@ class MushroomPopulation(AbstractPopulation):
                     creature.check()
                 else:
                     self.delete(species, creature)
-            
-
-    def get(self) -> dict[Creature : list[Creature]]:
-        return self.creatures
     
     def draw(self):
         for species, creatures in self.creatures.items():

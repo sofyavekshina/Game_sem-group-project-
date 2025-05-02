@@ -22,6 +22,7 @@ class Creature(units.AbstractUnit):
     def __init__(self, **kwargs):
         self.max_hp = kwargs["max_hp"]
         self.speed = kwargs["speed"]
+        self.restoring_speed = kwargs["restoring_speed"]
     
     @abstractmethod
     def start(self):
@@ -61,10 +62,9 @@ class Mushroom(Creature): # Не забыть добавить action'ы
         Args:
             restoring_speed (int): восстановление 1 хп за X секунд
         '''
-        super().__init__(max_hp = max_hp, speed = speed)
+        super().__init__(max_hp = max_hp, speed = speed, restoring_speed = restoring_speed)
         self.is_aggresive : bool
         self.aggresive_probability : float
-        self.restoring_speed : int = restoring_speed
 
     def start(self):
         super().start()
@@ -87,7 +87,7 @@ class Mushroom(Creature): # Не забыть добавить action'ы
         return {}
     
     @abstractmethod
-    def draw(self, size):
+    def draw(self, size): # НЕ ВХОДИТ В ФИНАЛЬНУЮ ВЕРСИЮ, НУЖЕН БЫЛ ДЛЯ ПРОВЕРКИ КОДА
         c = colors.GOLD
         if not self.is_aggresive: c = colors.BLUE
         else: c = colors.RED
