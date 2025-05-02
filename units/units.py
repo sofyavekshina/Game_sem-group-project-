@@ -4,13 +4,13 @@ from dataclasses import dataclass
 
 import pyray
 from baselogic.objects import ImageObject
-from baselogic.math import Vector2
+from baselogic.math import Vector2, Vector2Int, vector2_to_vector2int
 from baselogic.scene import *
 from math import sqrt
 from random import random
 from units.action import AbstractAction
 from items.items import AbstractItem
-
+from moving.get import request
 
 class AbstractProjectile(abc.ABC):
 
@@ -91,13 +91,29 @@ class ShootingBehaviour(AbstractAction):
 
 class MovingBehaviour(AbstractAction):
     def __init__(self):
-        self.moveto = Vector2()
+        self.moveto = Vector2Int()
+        self.path = []
+        self.remaining_steps : int
 
-    def action(self, unit: AbstractUnit, to: Vector2):
+    def action(self, unit: AbstractUnit, to: Vector2Int):
         self.moveto = to
+        self.path = request("path", start = vector2_to_vector2int(unit.position), finish = self.moveto)
+        self.step_id = 0
 
-    def tick(self, unit: AbstractUnit):
-        """сюда паффайндинг"""
+    def tick(self, unit: AbstractUnit) -> None | str:
+        from moving import g_field
+        if g_field.passability_changed:
+            g_field.passability_changed = False
+            request("new")
+            self.action(unit, self.moveto)
+        if self.step_id == len(self.path) - 1: 
+            return "finish"
+        self.step_id += 1
+        new_coordinate = self.path[self.step_id]
+        unit.position = Vector2(new_coordinate.x, new_coordinate.y)
+        
+        
+
 
 
 def dist(a: Vector2, b: Vector2):

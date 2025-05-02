@@ -1,6 +1,11 @@
+import sys
+import os
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+
 from raylib import colors
 import subprocess
 import g_field
+from baselogic.math import Vector2, Vector2Int
 
 class File:
     def __init__(self):
@@ -16,7 +21,9 @@ class File:
         line = input_file.readline()
         while line != "end\n" and line != "end": 
             while line == "" or line == "\n": line = input_file.readline()
-            answer.append(list(map(int, line.split())))
+            coordinates = list(map(int, line.split()))
+            vector = Vector2Int(coordinates[0], coordinates[1])
+            answer.append(vector)
             line = input_file.readline()
         input_file.close()
         return answer
@@ -44,7 +51,7 @@ class File:
 
 file : File 
 
-def request (command : str, **kwargs) -> float | None:
+def request (command : str, **kwargs) -> list[Vector2Int] | None:
     global file
     if command == "start":
         file = File()
@@ -59,11 +66,9 @@ def request (command : str, **kwargs) -> float | None:
         file.write_command("new\n")
         return
     elif command == "path":
-        s_x = kwargs["start_x"]
-        s_y = kwargs["start_y"]
-        f_x = kwargs["finish_x"]
-        f_y = kwargs["finish_y"]
-        file.write_command(f"path {s_x} {s_y} {f_x} {f_y}\n")
+        s : Vector2Int = kwargs["start"]
+        f : Vector2Int = kwargs["finish"]
+        file.write_command(f"path {str(s)} {str(f)}\n")
         return file.read()
     elif command == "stop":
         file.write_command(f"stop\n")

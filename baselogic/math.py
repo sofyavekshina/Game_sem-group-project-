@@ -49,3 +49,6 @@ class Vector2Int:
 
     def __str__(self):
         return f"{self.x} {self.y}"
+    
+def vector2_to_vector2int (vector : Vector2):
+    return Vector2Int(vector.x, vector.y)
