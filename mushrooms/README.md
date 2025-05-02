@@ -28,16 +28,11 @@
 
 Функция: f(x) = x + a sin(bx)
 
-a = 0.2
+Изменение а [0; 0.6]
 
-![AggressionFunctionGraph0.2](graph/AggressionFunction0.2.png)
+![AggressionFunctionGraph](graph/AggressionFunction.gif)
 
 _____________________
-
-a = 0.5
-
-![AggressionFunctionGraph0.5](graph/AggressionFunction0.5.png)
-Входные данные:
 
 - a - амплитуда волн; ∊ [0; 0.6]; элемент, передаваемый функции пользователем (для разнообразия характеров грибов)
 - b - частота волн; ∊ (-∞; +∞); взята 5
