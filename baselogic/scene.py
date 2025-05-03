@@ -217,7 +217,7 @@ class GameObjectList:
         while j < len(index_list):
             if do_decrement and index_list[j] > i:
                 index_list[j] -= 1
-            if index_list[j] == i:
+            elif index_list[j] == i:
                 index_list.pop(j)
             else:
                 j += 1
