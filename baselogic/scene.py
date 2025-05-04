@@ -401,6 +401,9 @@ class Scene:
     def update(self) -> None:
         """Функция, которая вызывается каждый кадр сцены. Обновляет все объекты на сцене"""
 
+        self.objects.remove_all_by_tag("delete")
+        self.uiobjects.remove_all_by_tag("delete")
+
         for i, obj in enumerate(self.objects):
             if obj.is_active:
                 obj.update()
@@ -432,20 +435,6 @@ class Scene:
         for uiobject in self.uiobjects:
             if uiobject.is_active:
                 uiobject.update()
-
-        i = 0
-        while i < len(self.objects):
-            if self.objects[i].check_tag("delete"):
-                self.objects.objects.pop(i)
-            else:
-                i += 1
-
-        i = 0
-        while i < len(self.uiobjects):
-            if self.uiobjects[i].check_tag("delete"):
-                self.uiobjects.objects.pop(i)
-            else:
-                i += 1
 
         cursor_screen_position = Vector2(
             pyray.get_mouse_position().x, pyray.get_mouse_position().y
