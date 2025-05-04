@@ -6,13 +6,13 @@
 - vector<double> arg - массив аргументов, передаваемых функции
 - double action - приватный (защищенный) метод выполнения функции непосредственно
 - AbstractFunction - конструктор, где задаются константные значени
-- ~AbstractFunction - деструктор (о, сюрприз, о сюрприз)
+- ~AbstractFunction - деструктор (о, сюрприз, сюрприз)
 - double get - публичный метод выполнения функции. В отличие от double action этот метод вызывается пользователем (в данном случае другой программой) и проверяет формат входных данных
 ***
 #### ReproductionFunction - функция самовоспроизведения населения
 
 Функция: f(x) = k(1−𝑥²)/(1+m𝑥³)
-![ReproductionFunctionGraph](graph/ReproductionFunction.png)
+![ReproductionFunctionGraph](pictures/ReproductionFunction.png)
 
 Входные данные:
 
@@ -30,7 +30,7 @@
 
 Изменение а [0; 0.6]
 
-![AggressionFunctionGraph](graph/AggressionFunction.gif)
+![AggressionFunctionGraph](pictures/AggressionFunction.gif)
 
 _____________________
 
@@ -71,7 +71,7 @@ _____________________
 - speed - скорость перемещения
 - restoring_speed - скорость восстановления здоровья
 - change_hp(delta_hp) - поменять кол-во здоровья на delta_hp
-- get_hp() - получить кол-во здоровья (о, сюрприз, о сюрприз)
+- get_hp() - получить кол-во здоровья (о, сюрприз, сюрприз)
 - is_alive() - проверить, что жив
 - update() - обновление чего-то там
 - check() - проверка чего-то там каждый тик
@@ -97,7 +97,7 @@ _____________________
 - max_count_of_creatures - максимальное кол-во особей в этой популяции
 - count - текущее кол-во особей
 - creatures - словарь названия особи к ее списку
-- init(max_count_of_creatures) - конструктор (о, сюрприз, о сюрприз)
+- init(max_count_of_creatures) - конструктор (о, сюрприз, сюрприз)
 - add(...) - добавление новой особи (в некоторых дочерних классах переопределен и не имеет аргументов)
 - delete(species, creature) - удаляем особь creature, которая принадлежит к виду species
 - update() - обновление чего-то там

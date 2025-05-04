@@ -110,9 +110,14 @@ int main(){
                 s = encode(s_x, s_y);
                 f = encode(f_x, f_y);
                 vector<int> path = get_path(s, f);
-                for (auto el : path) {
-                    pair<int, int> decoded_el = decode(el);
-                    ofile << decoded_el.first << ' ' << decoded_el.second << endl;
+                if (path[0] == -1){
+                    ofile << "-1\n";
+                }
+                else{
+                    for (auto el : path) {
+                        pair<int, int> decoded_el = decode(el);
+                        ofile << decoded_el.first << ' ' << decoded_el.second << endl;
+                    }
                 }
                 ofile << "end\n";
                 ofile.close();
