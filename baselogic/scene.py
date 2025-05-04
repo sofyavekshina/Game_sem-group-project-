@@ -414,19 +414,18 @@ class Scene:
                 j = i + 1
                 while (
                     j < len(self.objects.collider_sorted)
-                    and self.objects[self.objects.collider_sorted[j]].is_active
                     and self.objects[self.objects.collider_sorted[j]].collider.z_index
                     == self.objects[self.objects.collider_sorted[i]].collider.z_index
                 ):
-
-                    self.collizion(
-                        self.objects[self.objects.collider_sorted[i]],
-                        self.objects[self.objects.collider_sorted[j]],
-                    )
-                    self.collizion(
-                        self.objects[self.objects.collider_sorted[j]],
-                        self.objects[self.objects.collider_sorted[i]],
-                    )
+                    if self.objects[self.objects.collider_sorted[j]].is_active:
+                        self.collizion(
+                            self.objects[self.objects.collider_sorted[i]],
+                            self.objects[self.objects.collider_sorted[j]],
+                        )
+                        self.collizion(
+                            self.objects[self.objects.collider_sorted[j]],
+                            self.objects[self.objects.collider_sorted[i]],
+                        )
 
                     j += 1
 
