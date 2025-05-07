@@ -197,7 +197,8 @@ class UIContainer(UI):
         # Добавляем в обычный список для обратной совместимости
         self.elements.append(element)
         
-        # Если элемент можно преобразовать в GameObject, то добавляем его в GameObjectList
+        # Если элемент можно преобразовать в GameObject, то добавляем его в GameObjectList,
+        # но с особым подходом для избежания рекурсивных deepcopy
         try:
             # Только для элементов, у которых есть необходимые атрибуты
             if hasattr(element, 'x') and hasattr(element, 'y') and hasattr(element, 'width') and hasattr(element, 'height'):
@@ -207,13 +208,48 @@ class UIContainer(UI):
                 # Создаем z_index в зависимости от порядка добавления
                 z_index = len(self.elements) * 10
                 
-                # Добавляем элемент как GameObject в GameObjectList
-                game_obj = element.to_game_object(z_index=z_index, name=element_name)
-                self.game_objects.add(game_obj, do_copy=False)
+                try:
+                    # Сначала пробуем с флагом do_copy=False
+                    game_obj = element.to_game_object(z_index=z_index, name=element_name)
+                    self.game_objects.add(game_obj, do_copy=False)
+                except RecursionError as e:
+                    # Если возникла ошибка рекурсии, обрабатываем более примитивным способом:
+                    # создаем простой GameObject и связываем его с текущим UI-элементом
+                    from baselogic.objects import GameObject
+                    from baselogic.colliders import Collider
+                    
+                    position = Vector2(element.x, element.y)
+                    size = Vector2(element.width, element.height)
+                    
+                    # Создаем базовый GameObject без сложных копирований
+                    game_obj = GameObject(
+                        name=element_name,
+                        position=position,
+                        size=size,
+                        z_index=z_index,
+                        is_active=True
+                    )
+                    
+                    # Добавляем простой коллайдер напрямую
+                    game_obj.collider = Collider(position, size, z_index)
+                    if game_obj.collider:
+                        game_obj.collider.gameobject = game_obj
+                    
+                    # Добавляем тег для идентификации
+                    game_obj.add_tag("ui_element")
+                    
+                    # Сохраняем ссылку на UI элемент напрямую
+                    game_obj.__dict__['ui_element'] = element
+                    
+                    # Безопасно добавляем в список
+                    self.game_objects.add(game_obj, do_copy=False)
+                    
+                    print(f"Упрощенное добавление для {element_name} (обход ошибки рекурсии)")
+                
         except Exception as e:
             # Если произошла ошибка, значит элемент нельзя преобразовать в GameObject
             # Это нормально для некоторых UI элементов без явных размеров
-            pass
+            print(f"Ошибка при добавлении элемента {element.__class__.__name__}: {e}")
     
     def on_click(self, pos: Vector2) -> bool:
         """
@@ -227,29 +263,69 @@ class UIContainer(UI):
         Returns:
             bool: True если хотя бы один элемент отреагировал на клик, False в противном случае.
         """
-        # Если есть элементы в GameObjectList, то сначала проверяем их
-        # Это оптимизирует поиск кликнутого элемента, используя сортировку по z_index
-        for idx in reversed(self.game_objects.z_index_sorted):
-            obj = self.game_objects.objects[idx]
-            if hasattr(obj, 'ui_element') and obj.is_active:
-                # Создаем временный коллайдер для проверки клика
-                from baselogic.colliders import check_collision_force, Collider
-                in_bounds = False
-                if obj.collider:
-                    cursor_collider = Collider(pos, Vector2(1, 1))
-                    in_bounds = check_collision_force(obj.collider, cursor_collider)
-                else:
-                    in_bounds = obj.in_bound(pos)
-                
-                if in_bounds and obj.ui_element.on_click(pos):
-                    return True
+        try:
+            # Если есть элементы в GameObjectList, то сначала проверяем их
+            # Это оптимизирует поиск кликнутого элемента, используя сортировку по z_index
+            # Защищаем от возможных ошибок при работе с GameObjectList
+            if hasattr(self, 'game_objects') and hasattr(self.game_objects, 'z_index_sorted'):
+                for idx in reversed(self.game_objects.z_index_sorted):
+                    try:
+                        # Безопасно получаем объект с защитой от ошибок при обращении к несуществующим индексам
+                        if not hasattr(self.game_objects, 'objects') or idx not in self.game_objects.objects:
+                            continue
+                        
+                        obj = self.game_objects.objects[idx]
+                        if obj is None:
+                            continue
+                            
+                        if hasattr(obj, 'ui_element') and hasattr(obj, 'is_active') and obj.is_active:
+                            # Проверяем, что ui_element существует и не None
+                            if obj.ui_element is None:
+                                continue
+                                
+                            # Создаем временный коллайдер для проверки клика
+                            from baselogic.colliders import check_collision_force, Collider
+                            in_bounds = False
+                            
+                            try:
+                                if hasattr(obj, 'collider') and obj.collider:
+                                    cursor_collider = Collider(pos, Vector2(1, 1))
+                                    in_bounds = check_collision_force(obj.collider, cursor_collider)
+                                elif hasattr(obj, 'in_bound') and callable(obj.in_bound):
+                                    in_bounds = obj.in_bound(pos)
+                            except Exception as e:
+                                print(f"Ошибка при проверке коллизии для {obj.name}: {e}")
+                                continue
+                            
+                            # Проверяем, что у ui_element есть метод on_click
+                            if in_bounds and hasattr(obj.ui_element, 'on_click') and callable(obj.ui_element.on_click):
+                                try:
+                                    if obj.ui_element.on_click(pos):
+                                        return True
+                                except Exception as e:
+                                    print(f"Ошибка при вызове on_click для {obj.name}: {e}")
+                    except Exception as e:
+                        # В случае ошибки с одним объектом, продолжаем проверку других
+                        print(f"Ошибка при проверке объекта GameObjectList с индексом {idx}: {e}")
+                        continue
+        except Exception as e:
+            print(f"Ошибка при работе с GameObjectList: {e}")
         
         # Для объектов, которые не были добавлены в GameObjectList, 
         # проверяем их стандартным способом
-        for element in self.elements:
-            if hasattr(element, 'on_click'):
-                if element.on_click(pos):
-                    return True
+        if hasattr(self, 'elements'):
+            for element in self.elements:
+                try:
+                    if element is not None and hasattr(element, 'on_click') and callable(element.on_click):
+                        try:
+                            if element.on_click(pos):
+                                return True
+                        except Exception as e:
+                            print(f"Ошибка при вызове on_click для элемента {element.__class__.__name__}: {e}")
+                except Exception as e:
+                    # В случае ошибки с одним элементом, продолжаем проверку других
+                    print(f"Ошибка при проверке элемента: {e}")
+                    continue
         
         return False
     
@@ -261,8 +337,26 @@ class UIContainer(UI):
             *args: Переменные аргументы.
             **kwargs: Именованные аргументы.
         """
-        # Мы используем простой список для рисования, так как GameObjectList
-        # используется в основном для оптимизации поиска и сортировки
-        for element in self.elements:
-            if hasattr(element, 'draw'):
-                element.draw(*args, **kwargs)
+        # Защищаем метод draw от возможных ошибок
+        try:
+            # Проверяем, есть ли список элементов
+            if not hasattr(self, 'elements') or self.elements is None:
+                return
+                
+            # Мы используем простой список для рисования, так как GameObjectList
+            # используется в основном для оптимизации поиска и сортировки
+            for element in self.elements:
+                try:
+                    if element is None:
+                        continue
+                        
+                    if hasattr(element, 'draw') and callable(element.draw):
+                        try:
+                            element.draw(*args, **kwargs)
+                        except Exception as e:
+                            print(f"Ошибка при отрисовке элемента {element.__class__.__name__}: {e}")
+                except Exception as e:
+                    print(f"Ошибка при обработке элемента в методе draw: {e}")
+                    continue
+        except Exception as e:
+            print(f"Критическая ошибка в методе draw контейнера: {e}")

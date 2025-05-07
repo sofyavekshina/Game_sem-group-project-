@@ -420,14 +420,14 @@ class SettingsMenu(UIContainer):
     """
     Меню настроек игры.
     """
-    def __init__(self, screen_width: int, screen_height: int, sound_manager: SoundManager, on_back=None):
+    def __init__(self, screen_width: int, screen_height: int, sound_manager=None, on_back=None):
         """
         Инициализирует меню настроек.
         
         Args:
             screen_width (int): Ширина экрана.
             screen_height (int): Высота экрана.
-            sound_manager (SoundManager): Менеджер звука.
+            sound_manager (SoundManager, optional): Менеджер звука. По умолчанию None.
             on_back (callable, optional): Функция для возврата в предыдущее меню. По умолчанию None.
         """
         super().__init__()
@@ -442,7 +442,19 @@ class SettingsMenu(UIContainer):
         self.scene.uiobjects = GameObjectList()
         
         # Загружаем текущие настройки
-        settings = sound_manager.get_settings()
+        settings = {
+            "sound_volume": 0.7,
+            "music_volume": 0.5,
+            "master_volume": 0.8,
+            "sounds_enabled": True,
+            "music_enabled": True
+        }
+        
+        if self.sound_manager:
+            try:
+                settings = self.sound_manager.get_settings()
+            except Exception as e:
+                print(f"Не удалось загрузить настройки звука: {e}")
         
         # Заголовок меню
         self.title = {
@@ -501,7 +513,7 @@ class SettingsMenu(UIContainer):
         self.sound_toggle = Toggle(
             toggle_x, toggle_y,
             toggle_width, toggle_height,
-            settings["sound_enabled"],
+            settings.get("sounds_enabled", True),
             self.on_sound_toggle,
             "Включить звуки"
         )
@@ -510,39 +522,46 @@ class SettingsMenu(UIContainer):
         self.music_toggle = Toggle(
             toggle_x, toggle_y + controls_spacing,
             toggle_width, toggle_height,
-            settings["music_enabled"],
+            settings.get("music_enabled", True),
             self.on_music_toggle,
             "Включить музыку"
         )
         
-        # Кнопка "Сбросить настройки"
+        # Настраиваем параметры кнопок
         button_width = 250
         button_height = 50
         button_font_size = 24
+        buttons_y = toggle_y + 2 * controls_spacing
         
-        reset_button = Button(
-            controls_x, toggle_y + 2 * controls_spacing,
-            button_width, button_height,
-            "Сбросить настройки", button_font_size,
-            self.reset_settings
-        )
+        # Рассчитываем позиции для кнопок внизу экрана
+        back_button_x = screen_width // 2 - button_width - 20  # Смещаем влево от центра
+        reset_button_x = screen_width // 2 + 20  # Смещаем вправо от центра
         
-        # Кнопка "Назад" - делаем более заметной
-        # Позиционируем кнопку "Назад" в фиксированном положении внизу экрана
-        # и отдельно от других элементов управления, чтобы избежать перекрытия
+        # Кнопка "Назад"
         back_button = Button(
-            screen_width - button_width - controls_x,  # Смещаем вправо от других элементов
-            screen_height - button_height - 100,  # Увеличиваем отступ от нижнего края
+            back_button_x,
+            buttons_y,
             button_width, button_height,
-            "« НАЗАД", button_font_size + 4,  # Увеличиваем размер шрифта
+            "« НАЗАД", button_font_size,
             on_back,
             background_color=(40, 40, 80, 220),  # Делаем фон более заметным
             hover_color=(60, 60, 120, 250)
         )
         
+        # Кнопка "Сбросить настройки" (справа от кнопки "Назад")
+        reset_button = Button(
+            reset_button_x,
+            buttons_y,
+            button_width, button_height,
+            "Сбросить настройки", button_font_size,
+            self.reset_settings,
+            background_color=(80, 40, 40, 220),  # Слегка другой цвет, чтобы выделить
+            hover_color=(120, 60, 60, 250)
+        )
+        
         # Добавляем кнопки как в контейнер UI, так и в сцену
-        self._add_button_with_gameobject(reset_button, "reset_button", 10)
         self._add_button_with_gameobject(back_button, "back_button", 10)
+        self._add_button_with_gameobject(reset_button, "reset_button", 10)
         
         # Звезды на фоне (аналогично другим меню)
         self.stars = []
@@ -562,7 +581,11 @@ class SettingsMenu(UIContainer):
         Args:
             value (float): Новое значение громкости.
         """
-        self.sound_manager.set_sound_volume(value)
+        if self.sound_manager:
+            try:
+                self.sound_manager.set_sound_volume(value)
+            except Exception as e:
+                print(f"Ошибка при изменении громкости звуков: {e}")
     
     def on_music_volume_change(self, value):
         """
@@ -571,7 +594,11 @@ class SettingsMenu(UIContainer):
         Args:
             value (float): Новое значение громкости.
         """
-        self.sound_manager.set_music_volume(value)
+        if self.sound_manager:
+            try:
+                self.sound_manager.set_music_volume(value)
+            except Exception as e:
+                print(f"Ошибка при изменении громкости музыки: {e}")
     
     def on_master_volume_change(self, value):
         """
@@ -580,7 +607,11 @@ class SettingsMenu(UIContainer):
         Args:
             value (float): Новое значение громкости.
         """
-        self.sound_manager.set_master_volume(value)
+        if self.sound_manager:
+            try:
+                self.sound_manager.set_master_volume(value)
+            except Exception as e:
+                print(f"Ошибка при изменении общей громкости: {e}")
     
     def on_sound_toggle(self, value):
         """
@@ -589,7 +620,11 @@ class SettingsMenu(UIContainer):
         Args:
             value (bool): Новое состояние (True - включено, False - выключено).
         """
-        self.sound_manager.toggle_sound(value)
+        if self.sound_manager:
+            try:
+                self.sound_manager.toggle_sound(value)
+            except Exception as e:
+                print(f"Ошибка при переключении звуков: {e}")
     
     def on_music_toggle(self, value):
         """
@@ -598,7 +633,11 @@ class SettingsMenu(UIContainer):
         Args:
             value (bool): Новое состояние (True - включено, False - выключено).
         """
-        self.sound_manager.toggle_music(value)
+        if self.sound_manager:
+            try:
+                self.sound_manager.toggle_music(value)
+            except Exception as e:
+                print(f"Ошибка при переключении музыки: {e}")
     
     def _add_button_with_gameobject(self, button, name, z_index):
         """
@@ -652,7 +691,7 @@ class SettingsMenu(UIContainer):
                     self.master_volume_slider.value = settings.get("master_volume", 1.0)
                 
                 if hasattr(self, 'sound_toggle') and self.sound_toggle is not None:
-                    self.sound_toggle.value = settings.get("sound_enabled", True)
+                    self.sound_toggle.value = settings.get("sounds_enabled", True)
                 
                 if hasattr(self, 'music_toggle') and self.music_toggle is not None:
                     self.music_toggle.value = settings.get("music_enabled", True)

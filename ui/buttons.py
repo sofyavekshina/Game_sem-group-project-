@@ -11,10 +11,11 @@ except ImportError:
     use_font_manager = False
     
 # Пробуем импортировать SoundManager для интеграции звуков
-sound_manager = None
+# Но не создаём экземпляр, чтобы избежать проблем при импорте
+use_sound_manager = False
 try:
     from ui.sound_manager import SoundManager
-    sound_manager = SoundManager()
+    # Интерфейс доступен, но реальный экземпляр создадим только при необходимости
     use_sound_manager = True
 except ImportError:
     use_sound_manager = False
@@ -102,14 +103,12 @@ class Button(UI):
             # Воспроизводим звук нажатия, если доступен SoundManager
             if use_sound_manager:
                 try:
-                    sound_manager.play_sound("button_click")
+                    # Создаем менеджер звука при необходимости
+                    sm = SoundManager()
+                    sm.play_sound("button_click")
                 except Exception as e:
-                    # Если звук не найден или произошла ошибка, пытаемся загрузить его
-                    try:
-                        sound_manager.load_sound("button_click", "assets/sounds/button_click.wav")
-                        sound_manager.play_sound("button_click")
-                    except Exception as load_error:
-                        print(f"Не удалось загрузить звук нажатия кнопки: {load_error}")
+                    # Если звук не найден или произошла ошибка, просто продолжаем работу
+                    print(f"Не удалось воспроизвести звук нажатия кнопки: {e}")
             
             # Вызываем обратный вызов, если он есть
             if self.callback:
@@ -150,14 +149,12 @@ class Button(UI):
         if not was_hovered and self.hovered:
             if use_sound_manager:
                 try:
-                    sound_manager.play_sound("button_hover")
+                    # Создаем менеджер звука при необходимости
+                    sm = SoundManager()
+                    sm.play_sound("button_hover")
                 except Exception as e:
-                    # Если звук не найден или произошла ошибка, пытаемся загрузить его
-                    try:
-                        sound_manager.load_sound("button_hover", "assets/sounds/button_hover.wav")
-                        sound_manager.play_sound("button_hover")
-                    except Exception as load_error:
-                        print(f"Не удалось загрузить звук наведения на кнопку: {load_error}")
+                    # Если звук не найден или произошла ошибка, просто продолжаем работу
+                    print(f"Не удалось воспроизвести звук наведения: {e}")
         
         # Сбрасываем состояние нажатия
         self.pressed = False

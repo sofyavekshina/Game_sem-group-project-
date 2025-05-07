@@ -168,30 +168,9 @@ class SaveGameItem(UI):
         
         # Проверяем, есть ли у элемента связанная текстура (screenshot)
         screenshot_path = self.save_info.get('screenshot')
-        if use_texture_manager and screenshot_path and os.path.exists(screenshot_path):
-            # Используем TextureManager для загрузки текстуры, если возможно
-            try:
-                texture_manager = TextureManager()
-                # Загружаем текстуру, если она еще не загружена
-                if screenshot_path not in texture_manager.__dict__.get('_TextureManager__textures', {}):
-                    texture_manager.load(screenshot_path)
-                    
-                # Рисуем текстуру как фон, затем накладываем прямоугольник для прозрачности
-                texture = texture_manager[screenshot_path]
-                pr.draw_texture_ex(
-                    texture,
-                    pr.Vector2(self.x, self.y),
-                    0,  # поворот
-                    self.width / texture.width,  # масштаб
-                    pr.Color(255, 255, 255, 180)  # полупрозрачный
-                )
-            except Exception as e:
-                # При ошибке просто рисуем обычный фон
-                print(f"Ошибка при загрузке скриншота: {e}")
-                pr.draw_rectangle(int(self.x), int(self.y), int(self.width), int(self.height), pr.Color(*bg_color))
-        else:
-            # Обычный фон - убедимся, что все параметры целочисленные
-            pr.draw_rectangle(int(self.x), int(self.y), int(self.width), int(self.height), pr.Color(*bg_color))
+        # Упрощенная логика отрисовки фона - всегда рисуем прямоугольник
+        # Потом добавим текстуры, когда модули будут стабильно работать
+        pr.draw_rectangle(int(self.x), int(self.y), int(self.width), int(self.height), pr.Color(*bg_color))
         
         # Рисуем звезды
         for star in self.stars:
@@ -218,11 +197,14 @@ class SaveGameItem(UI):
             
             # Рисуем внешнюю рамку с эффектом свечения
             for i in range(glow_thickness):
-                pr.draw_rectangle_lines(
-                    int(self.x - i), int(self.y - i),
-                    int(self.width + i * 2), int(self.height + i * 2),
-                    pr.Color(*glow_color)
-                )
+                try:
+                    pr.draw_rectangle_lines(
+                        int(self.x - i), int(self.y - i),
+                        int(self.width + i * 2), int(self.height + i * 2),
+                        pr.Color(*glow_color)
+                    )
+                except (TypeError, ValueError) as e:
+                    print(f"Ошибка отрисовки эффекта свечения: {e}, i={i}")
         
         # Рисуем основную рамку
         border_thickness = 2
@@ -239,7 +221,15 @@ class SaveGameItem(UI):
             self.border_color[3]
         )
         
-        pr.draw_rectangle_lines(self.x, self.y, self.width, self.height, pr.Color(*border_color))
+        # Гарантируем, что координаты являются целыми числами
+        try:
+            pr.draw_rectangle_lines(
+                int(self.x), int(self.y),
+                int(self.width), int(self.height),
+                pr.Color(*border_color)
+            )
+        except (TypeError, ValueError) as e:
+            print(f"Ошибка отрисовки рамки: {e}, координаты: x={self.x}, y={self.y}, w={self.width}, h={self.height}")
         
         # Рисуем имя сохраненной игры с эффектом при наведении
         name_font_size = 24
@@ -257,8 +247,8 @@ class SaveGameItem(UI):
         
         pr.draw_text(
             self.save_info["name"],
-            self.x + 20,
-            self.y + 15,
+            int(self.x + 20),
+            int(self.y + 15),
             name_font_size,
             pr.Color(*name_color)
         )
@@ -280,8 +270,8 @@ class SaveGameItem(UI):
         date_text = f"Дата: {self.save_info['date']}"
         pr.draw_text(
             date_text,
-            self.x + 20,
-            self.y + 15 + name_font_size + 5,
+            int(self.x + 20),
+            int(self.y + 15 + name_font_size + 5),
             info_font_size,
             pr.Color(*info_color)
         )
@@ -290,8 +280,8 @@ class SaveGameItem(UI):
         time_text = f"Время игры: {self.save_info['play_time']}"
         pr.draw_text(
             time_text,
-            self.x + 20,
-            self.y + 15 + name_font_size + 5 + info_font_size + 5,
+            int(self.x + 20),
+            int(self.y + 15 + name_font_size + 5 + info_font_size + 5),
             info_font_size,
             pr.Color(*info_color)
         )
