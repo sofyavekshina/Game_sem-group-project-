@@ -35,8 +35,12 @@ class UIManager:
         self.current_state = MenuState.MAIN_MENU
         self.previous_state = None
         
-        # Создаем менеджер звуков
-        self.sound_manager = SoundManager("sound_settings.json")
+        # Создаем менеджер звуков с безопасной инициализацией
+        try:
+            self.sound_manager = SoundManager("sound_settings.json")
+        except Exception as e:
+            print(f"Ошибка при создании SoundManager: {e}")
+            self.sound_manager = None
         
         # Создаем эффект перехода между меню
         self.transition = FadeTransition(0.5)
@@ -173,12 +177,16 @@ class UIManager:
         
         # Обновляем активный UI с текущей позицией мыши только если не в переходе
         if not self.transitioning:
-            if hasattr(self.active_ui, 'update'):
-                self.active_ui.update(mouse_pos)
-            
-            # Обрабатываем клик мыши
-            if pr.is_mouse_button_pressed(pr.MOUSE_LEFT_BUTTON):
-                self.active_ui.on_click(mouse_pos)
+            try:
+                if self.active_ui is not None and hasattr(self.active_ui, 'update') and callable(self.active_ui.update):
+                    self.active_ui.update(mouse_pos)
+                
+                # Обрабатываем клик мыши
+                if pr.is_mouse_button_pressed(pr.MOUSE_LEFT_BUTTON):
+                    if self.active_ui is not None and hasattr(self.active_ui, 'on_click') and callable(self.active_ui.on_click):
+                        self.active_ui.on_click(mouse_pos)
+            except Exception as e:
+                print(f"Ошибка при обработке ввода: {e}")
     
     def update(self):
         """
@@ -203,9 +211,21 @@ class UIManager:
         """
         Отрисовывает текущий активный UI.
         """
-        # Рисуем активный UI
-        self.active_ui.draw()
-        
-        # Если в процессе перехода, рисуем эффект перехода
-        if self.transitioning:
-            self.transition.draw(self.screen_width, self.screen_height)
+        try:
+            # Рисуем активный UI если он существует
+            if self.active_ui is not None and hasattr(self.active_ui, 'draw') and callable(self.active_ui.draw):
+                self.active_ui.draw()
+            else:
+                # Если нет активного UI, просто рисуем черный фон
+                pr.clear_background(pr.BLACK)
+                
+            # Если в процессе перехода, рисуем эффект перехода
+            if self.transitioning and hasattr(self.transition, 'draw'):
+                self.transition.draw(self.screen_width, self.screen_height)
+        except Exception as e:
+            # В случае ошибки отрисовки, показываем черный фон и сообщение об ошибке
+            pr.clear_background(pr.BLACK)
+            pr.draw_text(
+                f"Ошибка отрисовки: {e}", 
+                10, 10, 20, pr.WHITE
+            )
