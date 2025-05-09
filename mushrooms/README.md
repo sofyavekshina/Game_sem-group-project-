@@ -1,6 +1,8 @@
 # Пояснения к коду
 
 ## coefficient.cpp
+#### Обновить/создать exe: g++ coefficient.cpp -o coefficient.exe
+***
 #### AbstractFunction - абстракция функции; имеет:
 
 - vector<double> arg - массив аргументов, передаваемых функции

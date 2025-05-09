@@ -1,26 +1,27 @@
+// Copyright 2025 S.A. Vekshina
 #include <cmath>
 #include <vector>
 #include <iostream>
 #include <fstream>
 #include <string>
 #include <thread>
-using namespace std;
+
 class AbstractFunction {
     /*класс функции*/
-protected:
-    vector<double> arg;
+ protected:
+    std::vector<double> arg;
     double action();
-public:
+ public:
     AbstractFunction();
     ~AbstractFunction();
-    double get(vector<double> arg);
+    double get(std::vector<double> arg);
 };
 AbstractFunction::AbstractFunction() {}
 AbstractFunction::~AbstractFunction() {
     arg.~vector();
-    //cout << "goodbye";
+    // cout << "goodbye";
 }
-double AbstractFunction::get(vector<double> arg) {
+double AbstractFunction::get(std::vector<double> arg) {
     /*получение резульата функции*/
     return this->action();
 }
@@ -30,10 +31,10 @@ double AbstractFunction::action() {
 
 class ReproductionFunction : AbstractFunction {
     /*функция самовоспроизведения населения*/
-protected:
-    vector<double> arg;
+ protected:
+    std::vector<double> arg;
     double action();
-public:
+ public:
     ReproductionFunction();
     double get(double x);
 };
@@ -50,7 +51,7 @@ ReproductionFunction::ReproductionFunction() {
 }
 double ReproductionFunction::get(double x) {
     if (!(0 <= x && x <= 1))
-        throw invalid_argument("x must be [0;1]");
+        throw std::invalid_argument("x must be [0;1]");
     this->arg.push_back(x);
     double ans = this->action();
     this->arg.pop_back();
@@ -59,10 +60,10 @@ double ReproductionFunction::get(double x) {
 
 class AggressionFunction : AbstractFunction {
     /*функция агрессии населения*/
-protected:
-    vector<double> arg;
+ protected:
+    std::vector<double> arg;
     double action();
-public:
+ public:
     AggressionFunction();
     double get(double x, double a);
 };
@@ -78,9 +79,9 @@ AggressionFunction::AggressionFunction() {
 }
 double AggressionFunction::get(double x, double a) {
     if (!(0 <= x && x <= 1))
-        throw invalid_argument("x must be [0;1]");
+        throw std::invalid_argument("x must be [0;1]");
     if (!(0 <= a && a <= 0.6))
-        throw invalid_argument("a must be [0;0.6]");
+        throw std::invalid_argument("a must be [0;0.6]");
     this->arg.push_back(a);
     this->arg.push_back(x);
     double ans = this->action();
@@ -90,25 +91,24 @@ double AggressionFunction::get(double x, double a) {
 }
 
 int main() {
-    ifstream ifile("./command.txt");
-    ofstream ofile("./value.txt");
-    while (1){
-        string move;
+    std::ifstream ifile("./command.txt");
+    std::ofstream ofile("./value.txt");
+    while (1) {
+        std::string move;
         ifile >> move;
-        if (move != "" && move != "\n"){
-            //cout << move << endl;
-            if (move == "stop") break;
-            else if (move == "add"){
+        if (move != "" && move != "\n") {
+            if (move == "stop") {
+                break;
+            } else if (move == "add") {
                 ReproductionFunction r;
                 double x;
                 ifile >> x;
-                ofile << r.get(x) << endl;
-            }
-            else if (move == "agg"){
+                ofile << r.get(x) << std::endl;
+            } else if (move == "agg") {
                 AggressionFunction r;
-                double a ,x;
+                double a, x;
                 ifile >> a >> x;
-                ofile << r.get(x, a) << endl;
+                ofile << r.get(x, a) << std::endl;
             }
         }
         if (ifile.eof()) {
@@ -117,6 +117,5 @@ int main() {
     }
     ifile.close();
     ofile.close();
-    cout << 0;
     return 0;
 }
