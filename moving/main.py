@@ -23,6 +23,12 @@ def main():
     first = request("path", start = Vector2Int(1, 0), finish = Vector2Int(0, 2))
     for i in first:
         print(str(i))
+    print()
+    g_field.game_field._passability_map = [[1, 1, 1], [0, 0, 0], [1, 1, 1]]
+    request("new")
+    first = request("path", start = Vector2Int(1, 0), finish = Vector2Int(0, 2))
+    for i in first:
+        print(str(i))
 if __name__ == '__main__':
     request("start")
     main()

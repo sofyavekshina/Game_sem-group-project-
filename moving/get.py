@@ -21,7 +21,11 @@ class File:
         line = input_file.readline()
         while line != "end\n" and line != "end": 
             while line == "" or line == "\n": line = input_file.readline()
+            if line == "end" or line == "end\n":
+                break
             coordinates = list(map(int, line.split()))
+            if coordinates[0] == -1:
+                return [-1]
             vector = Vector2Int(coordinates[0], coordinates[1])
             answer.append(vector)
             line = input_file.readline()
