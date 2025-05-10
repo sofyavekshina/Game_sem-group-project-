@@ -15,6 +15,7 @@ from baselogic.math import Vector2, Vector2Int
 from baselogic.objects import Camera, ImageObject, RectObject, TextObject, GameObject
 from baselogic.render import PyrayRenderImage, PyrayRenderRect, RenderImage, RenderRect
 from baselogic.scene import Scene, SceneManager
+from baselogic.utils import CameraMover
 
 
 class MovableImage(ImageObject):
@@ -35,15 +36,25 @@ class MovableImage(ImageObject):
         tags: set[str] = None,
     ) -> None:
         super().__init__(
-            path, name, position, size, scale, z_index, collider, display, is_active, color, tags
+            path,
+            name,
+            position,
+            size,
+            scale,
+            z_index,
+            collider,
+            display,
+            is_active,
+            color,
+            tags,
         )
 
         # Инициализируем нужные переменные
         self.move_dict = {
-            pyray.KeyboardKey.KEY_W: Vector2(0, -300),
-            pyray.KeyboardKey.KEY_S: Vector2(0, 300),
-            pyray.KeyboardKey.KEY_D: Vector2(300, 0),
-            pyray.KeyboardKey.KEY_A: Vector2(-300, 0),
+            pyray.KeyboardKey.KEY_UP: Vector2(0, -300),
+            pyray.KeyboardKey.KEY_DOWN: Vector2(0, 300),
+            pyray.KeyboardKey.KEY_RIGHT: Vector2(300, 0),
+            pyray.KeyboardKey.KEY_LEFT: Vector2(-300, 0),
         }
         self.zindex_dict = {
             pyray.KeyboardKey.KEY_R: 1,
@@ -68,8 +79,8 @@ class MovableImage(ImageObject):
         # При наследовании от TextObject нужно вызывать методы start и end
         super().start()
 
-        self.text_object = (
-            SceneManager().current_scene.uiobjects.get_first_by_name("txt")
+        self.text_object = SceneManager().current_scene.uiobjects.get_first_by_name(
+            "txt"
         )
 
     def move(self):
@@ -129,49 +140,6 @@ class MovableImage(ImageObject):
             self.text_object.text = f"collision exit with {gameobject.name}"
 
 
-class CameraMover(GameObject):
-    """Класс, который отвечает за движение камеры"""
-
-    def __init__(
-        self,
-        name: str = "camera mover",
-        is_active: bool = True,
-        tags: set[str] = None,
-    ) -> None:
-        super().__init__(
-            name, Vector2(), Vector2(), 0, None, None, is_active, (0, 0, 0, 0), tags
-        )
-
-        self.move_dict = {
-            pyray.KeyboardKey.KEY_UP: Vector2(0, -1000),
-            pyray.KeyboardKey.KEY_DOWN: Vector2(0, 1000),
-            pyray.KeyboardKey.KEY_RIGHT: Vector2(1000, 0),
-            pyray.KeyboardKey.KEY_LEFT: Vector2(-1000, 0),
-        }
-        self.zoom_dict = {
-            pyray.KeyboardKey.KEY_E: 1,
-            pyray.KeyboardKey.KEY_Q: -1,
-        }
-        self.camera: Camera
-
-    def start(self):
-        self.camera = SceneManager().current_scene.camera
-
-    def move(self):
-        """Метод, который отвечает за изменение камеры при нажатии клавиш"""
-
-        for key, val in self.move_dict.items():
-            if pyray.is_key_down(key):
-                self.camera.position += val / self.camera.scale * math.deltatime
-
-        for key, val in self.zoom_dict.items():
-            if pyray.is_key_down(key):
-                self.camera.scale *= 1 + (val * math.deltatime)
-
-    def update(self):
-        self.move()
-
-
 class MoveToCenterButton(RectObject):
     """Кнопка, при нажатии на которую камера возвращается в начальное положение"""
 
@@ -187,7 +155,9 @@ class MoveToCenterButton(RectObject):
         color: tuple[int] = (255, 255, 255, 255),
         tags: set[str] = None,
     ) -> None:
-        super().__init__(name, position, size, z_index, collider, display, is_active, color, tags)
+        super().__init__(
+            name, position, size, z_index, collider, display, is_active, color, tags
+        )
 
         self.camera: Camera
 
@@ -204,7 +174,7 @@ class MoveToCenterButton(RectObject):
 def main() -> None:
     """Главная функция, в которой создаются сущности сцен, игровых объектов и объектов интерфейса"""
 
-    window_size = Vector2Int(800, 600)
+    window_size = Vector2(800, 600)
 
     # SceneManager - это singleton. При вызове со скобками возвращает единственный экземпляр класса
     manager = SceneManager()
@@ -272,7 +242,7 @@ def main() -> None:
     # Добавляем сцену в список сцен
     manager.add_scene(scene2)
 
-    pyray.init_window(window_size.x, window_size.y, "game")
+    pyray.init_window(int(window_size.x), int(window_size.y), "game")
 
     # Включаем первую сцену
     manager.change_scene("scene1")

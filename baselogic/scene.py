@@ -338,7 +338,8 @@ class GameObjectList:
 class Scene:
     """Класс сцены. Хранит в себе камеру, список игровых объектов и список объектов интерфейса
     objects - объекты игрового поля (юниты, поле, здания, все объекты которые двигаются при движении камеры)
-    uiobjects - объекты интерфейса (главное меню, инвентарь, текст, кнопки, все объекты которые остаются на месте при движении камеры)"""
+    uiobjects - объекты интерфейса (главное меню, инвентарь, текст, кнопки, все объекты которые остаются на месте при движении камеры)
+    """
 
     def __init__(self, name: str = "scene", camera: Camera = Camera()):
         self.name: str = name
@@ -469,7 +470,9 @@ class Scene:
 
         if self.camera.is_active:
             for i in self.objects.z_index_sorted:
-                if self.objects[i].is_active and self.camera.check_object(self.objects[i]):
+                if self.objects[i].is_active and self.camera.check_object(
+                    self.objects[i]
+                ):
                     self.camera.draw_gameobject(self.objects[i])
 
             for i in self.uiobjects.z_index_sorted:
