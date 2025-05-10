@@ -3,8 +3,6 @@
 from typing import Self
 import math
 
-deltatime: int = 0
-
 
 class Vector2:
     """Класс точки/вектора/размера на плоскости с вещественными значениями"""

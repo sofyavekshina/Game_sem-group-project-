@@ -2,7 +2,7 @@
 
 from typing import Any
 import pyray
-from baselogic import math
+from baselogic.fps import FPSmanager
 from baselogic.math import Vector2, vector_max, vector_min
 from baselogic.objects import Camera, GameObject
 from baselogic.scene import SceneManager
@@ -64,7 +64,7 @@ class CameraMover(GameObject):
         self.camera_center = vector_max(
             vector_min(
                 self.camera_center
-                + (offset / self.camera.scale * self.speed * math.deltatime),
+                + (offset / self.camera.scale * self.speed * FPSmanager().get_deltatime()),
                 self.max_bound,
             ),
             self.min_bound,

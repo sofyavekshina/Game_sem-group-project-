@@ -16,6 +16,7 @@ from baselogic.objects import Camera, ImageObject, RectObject, TextObject, GameO
 from baselogic.render import PyrayRenderImage, PyrayRenderRect, RenderImage, RenderRect
 from baselogic.scene import Scene, SceneManager
 from baselogic.utils import CameraMover
+from baselogic.fps import FPSmanager
 
 
 class MovableImage(ImageObject):
@@ -88,9 +89,9 @@ class MovableImage(ImageObject):
 
         for key, val in self.move_dict.items():
             if pyray.is_key_down(key):
-                # Умножаем значение на math.deltatime, чтобы за одну
+                # Умножаем значение на deltatime, чтобы за одну
                 # секунду значение переменой изменилось ровно на val
-                self.position += val * math.deltatime
+                self.position += val * FPSmanager().get_deltatime()
 
         for key, val in self.zindex_dict.items():
             if pyray.is_key_pressed(key):
@@ -101,7 +102,7 @@ class MovableImage(ImageObject):
 
         for key, val in self.scale_dict.items():
             if pyray.is_key_down(key):
-                self.scale += val * math.deltatime
+                self.scale += val * FPSmanager().get_deltatime()
 
     def update(self):
         super().update()
@@ -127,7 +128,6 @@ class MovableImage(ImageObject):
         # При колизии с другим объектом, меняем текст TextObjectа
         if not self.text_object is None:
             self.text_object.text = f"collision enter with {gameobject.name}"
-            print(f"collision enter with {gameobject.name}")
 
     def on_collision_stay(self, gameobject):
         # При колизии с другим объектом, меняем текст TextObjectа
@@ -178,6 +178,10 @@ def main() -> None:
 
     # SceneManager - это singleton. При вызове со скобками возвращает единственный экземпляр класса
     manager = SceneManager()
+    # FPSmanager - тоже singleton
+    fpsmanager = FPSmanager()
+    # Устанавливаем значение fps
+    fpsmanager.set_fps(60)
 
     # Создаём первую сцену и добавляем туда объекты
     scene1 = Scene(name="scene1", camera=Camera(size=window_size))
@@ -248,23 +252,19 @@ def main() -> None:
     manager.change_scene("scene1")
 
     while not pyray.window_should_close():
-        # Записываем текущее время
-        tm = time.time()
+        # Проверяем, можно ли начинать следующий кадр
+        if fpsmanager.tick(): # Если можно, то
+            # Обновляем все объекты в текущей сцене
+            manager.current_scene.update()
 
-        # Обновляем все объекты в текущей сцене
-        manager.current_scene.update()
+            pyray.begin_drawing()
 
-        pyray.begin_drawing()
+            pyray.clear_background((0, 0, 0, 255))
 
-        pyray.clear_background((0, 0, 0, 255))
+            # Отображаем все объекты в текущей сцене
+            manager.current_scene.draw()
 
-        # Отображаем все объекты в текущей сцене
-        manager.current_scene.draw()
-
-        pyray.end_drawing()
-
-        # Считаем сколько продлился один кадр и записываем значение в переменную math.deltatime
-        math.deltatime = time.time() - tm
+            pyray.end_drawing()
 
 
 if __name__ == "__main__":
