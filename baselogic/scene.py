@@ -10,7 +10,10 @@ from baselogic.objects import Camera, GameObject
 
 class GameObjectList:
     """Класс списка объектов.
-    Отвечает за хранение объектов, поиск объектов, сортировку z_indexов объектов и коллайдеров
+    Отвечает за хранение объектов, поиск объектов, сортировку z_indexов объектов и коллайдеров.
+    objects - список объектов
+    z_index_sorted - список отсортированных по возрастанию поля z_index индексов объектов в изначальном массиве
+    collider_sorted - список отсортированных по возрастанию поля collider.z_index индексов объектов в изначальном массиве
     """
 
     def __init__(
@@ -333,7 +336,9 @@ class GameObjectList:
 
 
 class Scene:
-    """Класс сцены. Хранит в себе камеру, список игровых объектов и список объектов интерфейса"""
+    """Класс сцены. Хранит в себе камеру, список игровых объектов и список объектов интерфейса
+    objects - объекты игрового поля (юниты, поле, здания, все объекты которые двигаются при движении камеры)
+    uiobjects - объекты интерфейса (главное меню, инвентарь, текст, кнопки, все объекты которые остаются на месте при движении камеры)"""
 
     def __init__(self, name: str = "scene", camera: Camera = Camera()):
         self.name: str = name
@@ -462,18 +467,21 @@ class Scene:
     def draw(self) -> None:
         """Функция, которая вызывается каждый кадр сцены. Отрисовывает сцену"""
 
-        for i in self.objects.z_index_sorted:
-            if self.objects[i].is_active and self.camera.check_object(self.objects[i]):
-                self.camera.draw_gameobject(self.objects[i])
+        if self.camera.is_active:
+            for i in self.objects.z_index_sorted:
+                if self.objects[i].is_active and self.camera.check_object(self.objects[i]):
+                    self.camera.draw_gameobject(self.objects[i])
 
-        for i in self.uiobjects.z_index_sorted:
-            if self.uiobjects[i].is_active:
-                self.camera.draw_uiobject(self.uiobjects[i])
+            for i in self.uiobjects.z_index_sorted:
+                if self.uiobjects[i].is_active:
+                    self.camera.draw_uiobject(self.uiobjects[i])
 
 
 class SceneManager:
     """Класс-singleton для работы со сценами. Получить экземпляр можно через "SceneManager()"
-    Поддерживает добавление, удаление и переключение сцен"""
+    Поддерживает добавление, удаление и переключение сцен.
+    scenes - список сцен
+    current_scene - текущая сцена"""
 
     __instance: Self | None = None
 
