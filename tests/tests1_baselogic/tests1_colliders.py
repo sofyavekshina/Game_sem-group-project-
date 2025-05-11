@@ -14,7 +14,7 @@ class Test1Collider(unittest.TestCase):
     def test1__init__(self):
         self.collider: Collider = Collider()
         self.assertTrue(
-            (self.collider.position.x, self.collider.position.y) == (0, 1)
+            (self.collider.position.x, self.collider.position.y) == (0, -1)
             and (self.collider.size.x, self.collider.size.y) == (0, 0)
             and self.collider._z_index == 0
             and self.collider.gameobject == None
