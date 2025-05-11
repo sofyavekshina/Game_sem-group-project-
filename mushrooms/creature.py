@@ -55,7 +55,7 @@ class Creature(units.AbstractUnit):
             return False
         return True
 
-class Mushroom(Creature): # Не забыть добавить action'ы
+class Mushroom(Creature):
     coefficient_a : float
     def __init__(self, restoring_speed, max_hp, speed):
         '''
@@ -65,6 +65,7 @@ class Mushroom(Creature): # Не забыть добавить action'ы
         super().__init__(max_hp = max_hp, speed = speed, restoring_speed = restoring_speed)
         self.is_aggresive : bool
         self.aggresive_probability : float
+        self.actions.append(units.MushroomAi)
 
     def start(self):
         super().start()
@@ -86,7 +87,7 @@ class Mushroom(Creature): # Не забыть добавить action'ы
     def end(self) -> dict[Creature : list[Creature]]:
         return {}
 
-class Slider(Mushroom): # Не забыть добавить action'ы
+class Slider(Mushroom):
     coefficient_a : float = 0.5
     def __init__(self, restoring_speed):
         '''
@@ -95,7 +96,7 @@ class Slider(Mushroom): # Не забыть добавить action'ы
         '''
         super().__init__(restoring_speed = restoring_speed, max_hp = 1, speed = 3)
 
-class Longlegger(Mushroom): # Не забыть добавить action'ы
+class Longlegger(Mushroom):
     coefficient_a : float = 0.6
     def __init__(self, restoring_speed):
         '''
@@ -104,7 +105,7 @@ class Longlegger(Mushroom): # Не забыть добавить action'ы
         '''
         super().__init__(restoring_speed = restoring_speed, max_hp = 20, speed = 7)
 
-class Walker(Mushroom): # Не забыть добавить action'ы
+class Walker(Mushroom):
     coefficient_a : float = 0.4
     def __init__(self, restoring_speed):
         '''
@@ -113,7 +114,7 @@ class Walker(Mushroom): # Не забыть добавить action'ы
         '''
         super().__init__(restoring_speed = restoring_speed, max_hp = 15, speed = 4)
 
-class Smallcolony(Mushroom): # Не забыть добавить action'ы
+class Smallcolony(Mushroom):
     coefficient_a : float = 0
     def __init__(self, restoring_speed):
         '''
@@ -122,7 +123,7 @@ class Smallcolony(Mushroom): # Не забыть добавить action'ы
         '''
         super().__init__(restoring_speed = restoring_speed, max_hp = 5, speed = 3)
 
-class Middlecolony(Mushroom): # Не забыть добавить action'ы
+class Middlecolony(Mushroom):
     coefficient_a : float = 0.1
     def __init__(self, restoring_speed):
         '''
@@ -138,7 +139,7 @@ class Middlecolony(Mushroom): # Не забыть добавить action'ы
             creatures.append(Smallcolony(3))
         return {Smallcolony : creatures}
 
-class Largecolony(Mushroom): # Не забыть добавить action'ы
+class Largecolony(Mushroom):
     coefficient_a : float = 0.2
     def __init__(self, restoring_speed):
         '''
