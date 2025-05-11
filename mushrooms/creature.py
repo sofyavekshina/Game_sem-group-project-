@@ -85,13 +85,6 @@ class Mushroom(Creature): # Не забыть добавить action'ы
 
     def end(self) -> dict[Creature : list[Creature]]:
         return {}
-    
-    @abstractmethod
-    def draw(self, size): # НЕ ВХОДИТ В ФИНАЛЬНУЮ ВЕРСИЮ, НУЖЕН БЫЛ ДЛЯ ПРОВЕРКИ КОДА
-        c = colors.GOLD
-        if not self.is_aggresive: c = colors.BLUE
-        else: c = colors.RED
-        pyray.draw_rectangle(self.x, self.y, size, size, c)
 
 class Slider(Mushroom): # Не забыть добавить action'ы
     coefficient_a : float = 0.5
@@ -101,9 +94,6 @@ class Slider(Mushroom): # Не забыть добавить action'ы
             restoring_speed (int): восстановление 1 хп за X секунд
         '''
         super().__init__(restoring_speed = restoring_speed, max_hp = 1, speed = 3)
-    
-    def draw(self):
-        super().draw(5)
 
 class Longlegger(Mushroom): # Не забыть добавить action'ы
     coefficient_a : float = 0.6
@@ -114,9 +104,6 @@ class Longlegger(Mushroom): # Не забыть добавить action'ы
         '''
         super().__init__(restoring_speed = restoring_speed, max_hp = 20, speed = 7)
 
-    def draw(self):
-        super().draw(15)
-
 class Walker(Mushroom): # Не забыть добавить action'ы
     coefficient_a : float = 0.4
     def __init__(self, restoring_speed):
@@ -125,9 +112,6 @@ class Walker(Mushroom): # Не забыть добавить action'ы
             restoring_speed (int): восстановление 1 хп за X секунд
         '''
         super().__init__(restoring_speed = restoring_speed, max_hp = 15, speed = 4)
-    
-    def draw(self):
-        super().draw(10)
 
 class Smallcolony(Mushroom): # Не забыть добавить action'ы
     coefficient_a : float = 0
@@ -137,9 +121,6 @@ class Smallcolony(Mushroom): # Не забыть добавить action'ы
             restoring_speed (int): восстановление 1 хп за X секунд
         '''
         super().__init__(restoring_speed = restoring_speed, max_hp = 5, speed = 3)
-
-    def draw(self):
-        super().draw(20)
 
 class Middlecolony(Mushroom): # Не забыть добавить action'ы
     coefficient_a : float = 0.1
@@ -156,9 +137,6 @@ class Middlecolony(Mushroom): # Не забыть добавить action'ы
         for _ in range(count):
             creatures.append(Smallcolony(3))
         return {Smallcolony : creatures}
-    
-    def draw(self):
-        super().draw(25)
 
 class Largecolony(Mushroom): # Не забыть добавить action'ы
     coefficient_a : float = 0.2
@@ -175,6 +153,3 @@ class Largecolony(Mushroom): # Не забыть добавить action'ы
         for _ in range(count):
             creatures.append(Middlecolony(3))
         return {Middlecolony : creatures}
-    
-    def draw(self):
-        super().draw(30)

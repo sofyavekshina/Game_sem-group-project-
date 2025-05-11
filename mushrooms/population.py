@@ -39,10 +39,6 @@ class AbstractPopulation(ABC):
     def get(self) ->  dict[Creature : list[Creature]]:
         return self.creatures
     
-    @abstractmethod
-    def draw(self): # НЕ ВХОДИТ В ФИНАЛЬНУЮ ВЕРСИЮ, НУЖЕН БЫЛ ДЛЯ ПРОВЕРКИ КОДА
-        pass
-    
 
 class MushroomPopulation(AbstractPopulation):
     def __init__(self):
@@ -102,28 +98,3 @@ class MushroomPopulation(AbstractPopulation):
                     creature.check()
                 else:
                     self.delete(species, creature)
-    
-    def draw(self):
-        for species, creatures in self.creatures.items():
-            for creature in creatures:
-                creature.draw()
-
-"""    
-def main():
-    # перед тем, как запустить файл, убедитесь, что находитесь в консоли в директории mushrooms
-    P = MushroomPopulation()
-    pyray.init_window(800, 600, 'test')
-    pyray.set_target_fps(60)
-    #time.sleep(5)
-    while not pyray.window_should_close():
-        pyray.begin_drawing()
-        pyray.clear_background(colors.GREEN)
-        P.draw()
-        P.check()
-        pyray.end_drawing()
-    pyray.close_window()
-if __name__ == '__main__':
-    request("start")
-    main()
-    request("stop")
-"""
