@@ -14,6 +14,14 @@ class AbstractItem(objects.ImageObject):
         is_active=True,
         color=...,
     ):
-        super().__init__(path, position, scale, z_index, collider, is_active, color)
+        super().__init__(
+            path=path,
+            position=position,
+            scale=scale,
+            z_index=z_index,
+            collider=collider,
+            is_active=is_active,
+            color=color,
+        )
         self.mass = mass
         self.name = name

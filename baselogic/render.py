@@ -1,27 +1,34 @@
 """Модуль с классами отображения объектов"""
 
 import abc
+from dataclasses import dataclass
 from typing import Any
 import pyray
 from baselogic.math import Vector2
 
 
+@dataclass
 class Render(abc.ABC):
+    """Абстрактный класс отображения объекта на экране"""
+
     @staticmethod
     @abc.abstractmethod
     def render() -> None:
         """Функция отображения обекта на экране"""
 
 
+@dataclass
 class RenderRect(Render):
+    """Абстрактный класс отображения прямоугольника на экране"""
+
     @staticmethod
     @abc.abstractmethod
     def render(
-        x: int | float,
-        y: int | float,
-        width: int | float,
-        height: int | float,
-        color: tuple,
+        x: int | float = 0,
+        y: int | float = 0,
+        width: int | float = 0,
+        height: int | float = 0,
+        color: tuple = (0, 0, 0, 0),
     ) -> None:
         """Функция отображения прямоугольника на экране
 
@@ -38,11 +45,18 @@ class RenderRect(Render):
         """
 
 
+@dataclass
 class RenderImage(Render):
+    """Абстрактный класс отображения изображения на экране"""
+
     @staticmethod
     @abc.abstractmethod
     def render(
-        x: int | float, y: int | float, scale: int | float, image: Any, color: tuple
+        x: int | float = 0,
+        y: int | float = 0,
+        scale: int | float = 0,
+        image: Any = None,
+        color: tuple = (0, 0, 0, 0),
     ) -> None:
         """Функция отображения изображения на экране
 
@@ -59,17 +73,20 @@ class RenderImage(Render):
         """
 
 
+@dataclass
 class RenderImagePro(Render):
+    """Абстрактный класс отображения изображения с расширенными параметрами на экране"""
+
     @staticmethod
     @abc.abstractmethod
     def render(
-        dest_pos: Vector2,
-        dest_size: Vector2,
-        origin_pos: Vector2,
-        origin_size: Vector2,
-        rotation: float,
-        image: Any,
-        color: tuple,
+        dest_pos: Vector2 = Vector2(),
+        dest_size: Vector2 = Vector2(),
+        origin_pos: Vector2 = Vector2(),
+        origin_size: Vector2 = Vector2(),
+        rotation: float = 0,
+        image: Any = None,
+        color: tuple = (0, 0, 0, 0),
     ) -> None:
         """Функция отображения изображения с расширенными параметрами на экране
 
@@ -90,17 +107,20 @@ class RenderImagePro(Render):
         """
 
 
+@dataclass
 class RenderText(Render):
+    """Абстрактный класс отображения текста на экране"""
+
     @staticmethod
     @abc.abstractmethod
     def render(
-        x: int | float,
-        y: int | float,
-        text: str,
-        font: Any,
-        font_size: int | float,
-        spacing: int | float,
-        color: tuple,
+        x: int | float = 0,
+        y: int | float = 0,
+        text: str = "",
+        font: Any = None,
+        font_size: int | float = 0,
+        spacing: int | float = 0,
+        color: tuple = (0, 0, 0, 0),
     ) -> None:
         """Функция отображения текста на экране
 
@@ -121,21 +141,39 @@ class RenderText(Render):
         """
 
 
+@dataclass
 class PyrayRenderRect(RenderRect):
+    """Класс отображения прямоугольника на экране с помощью библиотеки pyray"""
+
     @staticmethod
-    def render(x, y, width, height, color):
+    def render(x=0, y=0, width=0, height=0, color=(0, 0, 0, 0)):
         pyray.draw_rectangle(int(x), int(y), int(width), int(height), color)
 
 
+@dataclass
 class PyrayRenderImage(RenderImage):
+    """Класс отображения изображения на экране с помощью библиотеки pyray"""
+
     @staticmethod
-    def render(x, y, scale, image, color):
+    def render(x=0, y=0, scale=0, image=None, color=(0, 0, 0, 0)):
         pyray.draw_texture_ex(image, (x, y), 0, float(scale), color)
 
 
+@dataclass
 class PyrayRenderImagePro(RenderImagePro):
+    """Класс отображения изображения с расширенными
+    параметрами на экране с помощью библиотеки pyray"""
+
     @staticmethod
-    def render(dest_pos, dest_size, origin_pos, origin_size, rotation, image, color):
+    def render(
+        dest_pos=Vector2(),
+        dest_size=Vector2(),
+        origin_pos=Vector2(),
+        origin_size=Vector2(),
+        rotation=0,
+        image=None,
+        color=(0, 0, 0, 0),
+    ):
         pyray.draw_texture_pro(
             image,
             (origin_pos.x, origin_pos.y, origin_size.x, origin_size.y),
@@ -146,7 +184,12 @@ class PyrayRenderImagePro(RenderImagePro):
         )
 
 
+@dataclass
 class PyrayRenderText(RenderText):
+    """Класс отображения текста на экране с помощью библиотеки pyray"""
+
     @staticmethod
-    def render(x, y, text, font, font_size, spacing, color):
+    def render(
+        x=0, y=0, text="", font=None, font_size=0, spacing=0, color=(0, 0, 0, 0)
+    ):
         pyray.draw_text_ex(font, text, (x, y), font_size, spacing, color)
