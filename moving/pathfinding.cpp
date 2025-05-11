@@ -1,4 +1,4 @@
-// Copyright 2025 S.A. Vekshina
+// Copyright 2025 Vekshina S.A.
 #include <vector>
 #include <fstream>
 #include <thread>
@@ -7,10 +7,20 @@
 #include <algorithm>
 #include <string>
 #include <utility>
+#include <random>
 
 std::vector<std::vector<int>> graph;
 std::vector<std::vector<int>> map;
 int n = -1, m = -1;  // n - строк; m - столбцов
+
+int get_random_int(int n) {
+    if (n == 0) return -1;
+    n--;
+    std::random_device rd;
+    std::mt19937 gen(rd());
+    std::uniform_int_distribution<> dist(0, n);
+    return dist(gen);
+}
 
 int encode(int x, int y) {
     return y * m + x;
@@ -67,7 +77,7 @@ void create_graph(std::string file_name) {
             graph[encode(j, i)] = add_children(i, j, n, m);
 }
 
-std::vector<int> get_path(int start, int finish) {
+std::vector<int> bfs(int start) {
     std::vector<int> used(n * m), distance(n * m, n * m);
     std::queue<int> q;
     q.push(start);
@@ -84,6 +94,11 @@ std::vector<int> get_path(int start, int finish) {
             distance[u] = distance[v] + 1;
         }
     }
+    return distance;
+}
+
+std::vector<int> get_path(int start, int finish) {
+    std::vector<int> distance = bfs(start);
     if (distance[finish] != n * m) {
         std::vector<int> ans;
         if (distance[finish] != 0) {
@@ -100,6 +115,18 @@ std::vector<int> get_path(int start, int finish) {
         reverse(ans.begin(), ans.end());
         return ans;
     } else return {-1};
+}
+
+int get_random_finish(int start) {
+    std::vector<int> distance = bfs(start), can_get;
+    for (int i = 0; i < distance.size(); i++)
+        if (distance[i] != n * m && i != start)
+            can_get.push_back(i);
+    int ind = get_random_int(can_get.size());
+    if (ind != -1) {
+        return can_get[ind];
+    } else
+        return ind;
 }
 
 int main() {
@@ -129,6 +156,18 @@ int main() {
                     }
                 }
                 ofile << "end\n";
+                ofile.close();
+            } else if (move == "finish") {
+                std::ofstream ofile("./path.txt");
+                int s, s_x, s_y, f;
+                ifile >> s_x >> s_y;
+                s = encode(s_x, s_y);
+                f = get_random_finish(s);
+                if (f != -1) {
+                    std::pair<int, int> decoded_el = decode(f);
+                    ofile << decoded_el.first << ' ';
+                    ofile << decoded_el.second << std::endl;
+                } else ofile << -1 << std::endl;
                 ofile.close();
             }
         }

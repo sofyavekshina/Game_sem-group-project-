@@ -1,7 +1,7 @@
 from raylib import colors
 import subprocess
 
-FPS = 60
+FPS = 30
 
 def probability_per_frame(probability, seconds):
     return 1 - (1 - probability) ** (1 / (FPS * seconds))

@@ -1,4 +1,4 @@
-// Copyright 2025 S.A. Vekshina
+// Copyright 2025 Vekshina S.A.
 #include <cmath>
 #include <vector>
 #include <iostream>
