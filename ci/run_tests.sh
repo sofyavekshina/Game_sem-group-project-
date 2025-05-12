@@ -5,6 +5,7 @@ declare -A dict_tests=(
     ["baselogic/math.py"]="tests/tests1_baselogic/tests2_math.py"
     ["baselogic/objects.py"]="tests/tests1_baselogic/tests3_objects.py"
     ["baselogic/scene.py"]="tests/tests1_baselogic/tests4_scene.py"
+    ["baselogic/fps.py"]="tests/tests1_baselogic/tests5_fps.py"
     ["field/field.py"]="tests/tests2_field/tests_field.py"
     ["gen/noise.py"]="tests/tests3_gen/tests_noise.py"
     ["items/items.py"]="tests/tests4_items/tests_items.py"

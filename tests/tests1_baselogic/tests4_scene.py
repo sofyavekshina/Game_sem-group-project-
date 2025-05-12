@@ -1,3 +1,5 @@
+"""Тестирование файла math.py"""
+
 import unittest
 
 from unittest.mock import patch
@@ -8,7 +10,11 @@ from baselogic.objects import *
 
 
 class Test1GameObjectList(unittest.TestCase):
+    """Тестирование класса Vector2"""
+
     def setUp(self):
+        """Код, выполняемый перед каждым тестом"""
+
         self.object1: GameObject = GameObject(
             name="test1",
             tags={"tag1", "tag2", "unique1"},
@@ -42,6 +48,8 @@ class Test1GameObjectList(unittest.TestCase):
         )
 
     def test01_init(self):
+        """Тестирование метода __init__"""
+
         self.objectlist: GameObjectList = GameObjectList()
         self.assertTrue(
             self.objectlist.objects == []
@@ -52,6 +60,8 @@ class Test1GameObjectList(unittest.TestCase):
         )
 
     def test02_init(self):
+        """Тестирование метода __init__"""
+
         self.assertTrue(
             [obj.id for obj in self.objectlist.objects] == [75, 76, 77]
             and self.objectlist.z_index_sorted == [0, 2, 1]
@@ -61,42 +71,56 @@ class Test1GameObjectList(unittest.TestCase):
         )
 
     def test03__binsearch_z_index(self):
+        """Тестирование метода __binsearch_z_index"""
+
         self.assertTrue(
             self.objectlist._GameObjectList__binsearch_z_index(self.object1) == 1,
             "Неправильный ответ на тесте 3, в методе __binsearch_z_index (GameObjectList)",
         )
 
     def test04__binsearch_z_index(self):
+        """Тестирование метода __binsearch_z_index"""
+
         self.assertTrue(
             self.objectlist._GameObjectList__binsearch_z_index(self.object2) == 3,
             "Неправильный ответ на тесте 4, в методе __binsearch_z_index (GameObjectList)",
         )
 
     def test05__binsearch_z_index(self):
+        """Тестирование метода __binsearch_z_index"""
+
         self.assertTrue(
             self.objectlist._GameObjectList__binsearch_z_index(self.object3) == 2,
             "Неправильный ответ на тесте 5, в методе __binsearch_z_index (GameObjectList)",
         )
 
     def test06__binsearch_collider(self):
+        """Тестирование метода __binsearch_collider"""
+
         self.assertTrue(
             self.objectlist._GameObjectList__binsearch_collider(self.object1) == 2,
             "Неправильный ответ на тесте 6, в методе __binsearch_collider (GameObjectList)",
         )
 
     def test07__binsearch_collider(self):
+        """Тестирование метода __binsearch_collider"""
+
         self.assertTrue(
             self.objectlist._GameObjectList__binsearch_collider(self.object2) == 3,
             "Неправильный ответ на тесте 7, в методе __binsearch_collider (GameObjectList)",
         )
 
     def test08__binsearch_collider(self):
+        """Тестирование метода __binsearch_collider"""
+
         self.assertTrue(
             self.objectlist._GameObjectList__binsearch_collider(self.object3) == 1,
             "Неправильный ответ на тесте 8, в методе __binsearch_collider (GameObjectList)",
         )
 
     def test09_add(self):
+        """Тестирование метода add"""
+
         object: GameObject = GameObject(
             name="test1",
             tags={"tag1", "tag2", "unique4"},
@@ -114,6 +138,8 @@ class Test1GameObjectList(unittest.TestCase):
         )
 
     def test10_add(self):
+        """Тестирование метода add"""
+
         object: GameObject = GameObject(
             name="test1",
             tags={"tag1", "tag2", "unique4"},
@@ -132,30 +158,40 @@ class Test1GameObjectList(unittest.TestCase):
         )
 
     def test11_get_by_id(self):
+        """Тестирование метода get_by_id"""
+
         self.assertTrue(
             self.objectlist.get_by_id(106).id == 106,
             "Неправильный ответ на тесте 11, в методе get_by_id (GameObjectList)",
         )
 
     def test12_get_by_id(self):
+        """Тестирование метода get_by_id"""
+
         self.assertTrue(
             self.objectlist.get_by_id(-1) == None,
             "Неправильный ответ на тесте 12, в методе get_by_id (GameObjectList)",
         )
 
     def test13_get_first_by_name(self):
+        """Тестирование метода get_first_by_name"""
+
         self.assertTrue(
             self.objectlist.get_first_by_name("test1").id == 111,
             "Неправильный ответ на тесте 13, в методе get_first_by_name (GameObjectList)",
         )
 
     def test14_get_first_by_name(self):
+        """Тестирование метода get_first_by_name"""
+
         self.assertTrue(
             self.objectlist.get_first_by_name("test3") == None,
             "Неправильный ответ на тесте 14, в методе get_first_by_name (GameObjectList)",
         )
 
     def test15_get_all_by_name(self):
+        """Тестирование метода get_all_by_name"""
+
         self.assertTrue(
             [obj.id for obj in self.objectlist.get_all_by_name("test1").objects]
             == [117, 119],
@@ -163,24 +199,32 @@ class Test1GameObjectList(unittest.TestCase):
         )
 
     def test16_get_all_by_name(self):
+        """Тестирование метода get_all_by_name"""
+
         self.assertTrue(
             self.objectlist.get_all_by_name("test3").objects == [],
             "Неправильный ответ на тесте 16, в методе get_all_by_name (GameObjectList)",
         )
 
     def test17_get_first_by_tag(self):
+        """Тестирование метода get_first_by_tag"""
+
         self.assertTrue(
             self.objectlist.get_first_by_tag("tag1").id == 123,
             "Неправильный ответ на тесте 17, в методе get_first_by_tag (GameObjectList)",
         )
 
     def test18_get_first_by_tag(self):
+        """Тестирование метода get_first_by_tag"""
+
         self.assertTrue(
             self.objectlist.get_first_by_tag("tag4") == None,
             "Неправильный ответ на тесте 18, в методе get_first_by_tag (GameObjectList)",
         )
 
     def test19_get_all_by_tag(self):
+        """Тестирование метода get_all_by_tag"""
+
         self.assertTrue(
             [obj.id for obj in self.objectlist.get_all_by_tag("tag1").objects]
             == [129, 131],
@@ -188,12 +232,16 @@ class Test1GameObjectList(unittest.TestCase):
         )
 
     def test20_get_all_by_tag(self):
+        """Тестирование метода get_all_by_tag"""
+
         self.assertTrue(
             [obj.id for obj in self.objectlist.get_all_by_tag("tag4").objects] == [],
             "Неправильный ответ на тесте 20, в методе get_all_by_tag (GameObjectList)",
         )
 
     def test21__remove_sorted(self):
+        """Тестирование метода remove_sorted"""
+
         index_list: list[int] = [0, 1, 2, 3]
         self.objectlist._GameObjectList__remove_sorted(2, index_list)
         self.assertTrue(
@@ -202,6 +250,8 @@ class Test1GameObjectList(unittest.TestCase):
         )
 
     def test22__remove_sorted(self):
+        """Тестирование метода remove_sorted"""
+
         index_list: list[int] = [0, 1, 2, 3]
         self.objectlist._GameObjectList__remove_sorted(2, index_list, False)
         self.assertTrue(
@@ -210,6 +260,8 @@ class Test1GameObjectList(unittest.TestCase):
         )
 
     def test23_remove_by_id(self):
+        """Тестирование метода remove_by_id"""
+
         self.objectlist.remove_by_id(141)
         self.assertTrue(
             [obj.id for obj in self.objectlist.objects] == [142, 143],
@@ -217,6 +269,8 @@ class Test1GameObjectList(unittest.TestCase):
         )
 
     def test24_remove_by_id(self):
+        """Тестирование метода remove_by_id"""
+
         self.objectlist.remove_by_id(-1)
         self.assertTrue(
             [obj.id for obj in self.objectlist.objects] == [144, 145, 146],
@@ -224,6 +278,8 @@ class Test1GameObjectList(unittest.TestCase):
         )
 
     def test25_remove_first_by_name(self):
+        """Тестирование метода remove_first_by_name"""
+
         self.objectlist.remove_first_by_name("test1")
         self.assertTrue(
             [obj.name for obj in self.objectlist.objects] == ["test2", "test1"],
@@ -231,6 +287,8 @@ class Test1GameObjectList(unittest.TestCase):
         )
 
     def test26_remove_first_by_name(self):
+        """Тестирование метода remove_first_by_name"""
+
         self.objectlist.remove_first_by_name("test4")
         self.assertTrue(
             [obj.name for obj in self.objectlist.objects]
@@ -239,6 +297,8 @@ class Test1GameObjectList(unittest.TestCase):
         )
 
     def test27_remove_all_by_name(self):
+        """Тестирование метода remove_all_by_name"""
+
         self.objectlist.remove_all_by_name("test1")
         self.assertTrue(
             [obj.name for obj in self.objectlist.objects] == ["test2"],
@@ -246,6 +306,8 @@ class Test1GameObjectList(unittest.TestCase):
         )
 
     def test28_remove_all_by_name(self):
+        """Тестирование метода remove_all_by_name"""
+
         self.objectlist.remove_all_by_name("test4")
         self.assertTrue(
             [obj.name for obj in self.objectlist.objects]
@@ -254,6 +316,8 @@ class Test1GameObjectList(unittest.TestCase):
         )
 
     def test29_remove_first_by_tag(self):
+        """Тестирование метода remove_first_by_tag"""
+
         self.objectlist.remove_first_by_tag("tag1")
         self.assertTrue(
             [obj.name for obj in self.objectlist.objects] == ["test2", "test1"],
@@ -261,6 +325,8 @@ class Test1GameObjectList(unittest.TestCase):
         )
 
     def test30_remove_first_by_tag(self):
+        """Тестирование метода remove_first_by_tag"""
+
         self.objectlist.remove_first_by_tag("tag4")
         self.assertTrue(
             [obj.name for obj in self.objectlist.objects]
@@ -269,6 +335,8 @@ class Test1GameObjectList(unittest.TestCase):
         )
 
     def test31_remove_all_by_tag(self):
+        """Тестирование метода remove_all_by_tag"""
+
         self.objectlist.remove_all_by_tag("tag1")
         self.assertTrue(
             [obj.name for obj in self.objectlist.objects] == ["test2"],
@@ -276,6 +344,8 @@ class Test1GameObjectList(unittest.TestCase):
         )
 
     def test32_remove_all_by_tag(self):
+        """Тестирование метода remove_all_by_tag"""
+
         self.objectlist.remove_all_by_tag("tag4")
         self.assertTrue(
             [obj.name for obj in self.objectlist.objects]
@@ -284,6 +354,8 @@ class Test1GameObjectList(unittest.TestCase):
         )
 
     def test33_change_z_index(self):
+        """Тестирование метода change_z_index"""
+
         self.objectlist.change_z_index(1, 0)
         self.assertTrue(
             self.objectlist.z_index_sorted == [1, 0, 2],
@@ -291,6 +363,8 @@ class Test1GameObjectList(unittest.TestCase):
         )
 
     def test34_change_z_index(self):
+        """Тестирование метода change_z_index"""
+
         self.objectlist.change_z_index(1, 3)
         self.assertTrue(
             self.objectlist.z_index_sorted == [0, 2, 1],
@@ -298,6 +372,8 @@ class Test1GameObjectList(unittest.TestCase):
         )
 
     def test35_change_collider_z_index(self):
+        """Тестирование метода change_collider_z_index"""
+
         self.objectlist.change_collider_z_index(1, 4)
         self.assertTrue(
             self.objectlist.collider_sorted == [1, 2, 0],
@@ -305,6 +381,8 @@ class Test1GameObjectList(unittest.TestCase):
         )
 
     def test36_change_collider_z_index(self):
+        """Тестирование метода change_collider_z_index"""
+
         self.objectlist.change_collider_z_index(1, 20)
         self.assertTrue(
             self.objectlist.collider_sorted == [2, 0, 1],
@@ -312,24 +390,32 @@ class Test1GameObjectList(unittest.TestCase):
         )
 
     def test37___getitem__(self):
+        """Тестирование метода __getitem__"""
+
         self.assertTrue(
             self.objectlist[0].id == 183,
             "Неправильный ответ на тесте 37, в методе __getitem__ (GameObjectList)",
         )
 
     def test38___getitem__(self):
+        """Тестирование метода __getitem__"""
+
         self.assertTrue(
             self.objectlist[-1].id == 188,
             "Неправильный ответ на тесте 38, в методе __getitem__ (GameObjectList)",
         )
 
     def test39___len__(self):
+        """Тестирование метода __len__"""
+
         self.assertTrue(
             len(self.objectlist) == 3,
             "Неправильный ответ на тесте 39, в методе __len__ (GameObjectList)",
         )
 
     def test40___len__(self):
+        """Тестирование метода __len__"""
+
         self.objectlist = GameObjectList()
         self.assertTrue(
             len(self.objectlist) == 0,
@@ -338,7 +424,11 @@ class Test1GameObjectList(unittest.TestCase):
 
 
 class Test2Scene(unittest.TestCase):
+    """Тестирование класса Scene"""
+
     def setUp(self):
+        """Код, выполняемый перед каждым тестом"""
+
         self.object1: GameObject = GameObject(
             name="test1",
             tags={"tag1", "tag2", "unique1", "no-hover"},
@@ -402,6 +492,8 @@ class Test2Scene(unittest.TestCase):
         self.scene.uiobjects = self.uiobjectlist
 
     def test01__init__(self):
+        """Тестирование метода __init__"""
+
         self.scene = Scene()
         self.assertTrue(
             self.scene.name == "scene"
@@ -412,6 +504,8 @@ class Test2Scene(unittest.TestCase):
         )
 
     def test02__init__(self):
+        """Тестирование метода __init__"""
+
         self.assertTrue(
             self.scene.name == "testscene"
             and type(self.scene.camera).__name__ == "Camera"
@@ -421,6 +515,8 @@ class Test2Scene(unittest.TestCase):
         )
 
     def test03_start(self):
+        """Тестирование метода start"""
+
         self.scene = Scene()
         self.assertTrue(
             not False in [obj.awakened for obj in self.scene.objects.objects]
@@ -429,6 +525,8 @@ class Test2Scene(unittest.TestCase):
         )
 
     def test04_start(self):
+        """Тестирование метода start"""
+
         self.scene.start()
         self.assertTrue(
             not False in [obj.awakened for obj in self.scene.objects.objects]
@@ -437,6 +535,8 @@ class Test2Scene(unittest.TestCase):
         )
 
     def test05_collision(self):
+        """Тестирование метода collision"""
+
         self.scene.collision(
             self.scene.objects.objects[0], self.scene.objects.objects[1]
         )
@@ -446,6 +546,8 @@ class Test2Scene(unittest.TestCase):
         )
 
     def test06_collision(self):
+        """Тестирование метода collision"""
+
         try:
             self.scene.objects.objects[0].collizions.add(154)
             self.scene.collision(
@@ -455,6 +557,8 @@ class Test2Scene(unittest.TestCase):
             self.fail("Неправильный ответ на тесте 6, в методе collision (Scene)")
 
     def test07_collision(self):
+        """Тестирование метода collision"""
+
         self.scene.objects.objects[0].collizions.add(233)
         self.scene.collision(
             self.scene.objects.objects[0], self.scene.objects.objects[2]
@@ -466,6 +570,8 @@ class Test2Scene(unittest.TestCase):
 
     @patch("pyray.get_mouse_position")
     def test08_update(self, mock_get_mouse_position):
+        """Тестирование метода update"""
+
         mock_get_mouse_position.return_value = Vector2(5, 5)
         self.scene.objects.objects[0].collizions.add(238)
         self.scene.update()
@@ -477,6 +583,8 @@ class Test2Scene(unittest.TestCase):
 
     @patch("pyray.get_mouse_position")
     def test09_update(self, mock_get_mouse_position):
+        """Тестирование метода update"""
+
         mock_get_mouse_position.return_value = Vector2(15, 15)
         self.scene.update()
         self.assertTrue(
@@ -487,7 +595,11 @@ class Test2Scene(unittest.TestCase):
 
 
 class Test3SceneManager(unittest.TestCase):
+    """Тестирование класса SceneManager"""
+
     def setUp(self):
+        """Код, выполняемый перед каждым тестом"""
+
         self.scene1: Scene = Scene(name="scene1")
         self.scene2: Scene = Scene(name="scene2")
         self.scene3: Scene = Scene(name="scene3")
@@ -495,6 +607,8 @@ class Test3SceneManager(unittest.TestCase):
         self.scene_manager.scenes = [self.scene1, self.scene2, self.scene3]
 
     def test1__init__(self):
+        """Тестирование метода __init__"""
+
         self.scene_manager = SceneManager()
         self.assertTrue(
             [scene.name for scene in self.scene_manager.scenes]
@@ -503,6 +617,8 @@ class Test3SceneManager(unittest.TestCase):
         )
 
     def test2__init__(self):
+        """Тестирование метода __init__"""
+
         self.assertTrue(
             [scene.name for scene in self.scene_manager.scenes]
             == ["scene1", "scene2", "scene3"],
@@ -510,6 +626,8 @@ class Test3SceneManager(unittest.TestCase):
         )
 
     def test3_add_scene(self):
+        """Тестирование метода add_scene"""
+
         self.scene_manager.add_scene(Scene())
         self.assertTrue(
             [scene.name for scene in self.scene_manager.scenes]
@@ -518,6 +636,8 @@ class Test3SceneManager(unittest.TestCase):
         )
 
     def test4_add_scene(self):
+        """Тестирование метода add_scene"""
+
         self.scene_manager.add_scene(Scene(name="scene3"))
         self.assertTrue(
             [scene.name for scene in self.scene_manager.scenes]
@@ -526,6 +646,8 @@ class Test3SceneManager(unittest.TestCase):
         )
 
     def test5_remove_scene(self):
+        """Тестирование метода remove_scene"""
+
         self.scene_manager.remove_scene("scene1")
         self.assertTrue(
             [scene.name for scene in self.scene_manager.scenes] == ["scene2", "scene3"],
@@ -533,6 +655,8 @@ class Test3SceneManager(unittest.TestCase):
         )
 
     def test6_remove_scene(self):
+        """Тестирование метода remove_scene"""
+
         with self.assertRaises(
             ValueError,
             msg="Неправильный ответ на тесте 6, в методе remove_scene (SceneManager)",
@@ -540,6 +664,8 @@ class Test3SceneManager(unittest.TestCase):
             self.scene_manager.remove_scene("scene")
 
     def test7_change_scene(self):
+        """Тестирование метода change_scene"""
+
         self.scene_manager.change_scene("scene1")
         self.assertTrue(
             self.scene_manager.current_scene.name == "scene1",
@@ -547,6 +673,8 @@ class Test3SceneManager(unittest.TestCase):
         )
 
     def test8_change_scene(self):
+        """Тестирование метода change_scene"""
+
         with self.assertRaises(
             ValueError,
             msg="Неправильный ответ на тесте 8, в методе change_scene (SceneManager)",

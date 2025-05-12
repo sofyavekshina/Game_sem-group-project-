@@ -1,13 +1,21 @@
+"""Тестирование файла noise.py"""
+
 import unittest
 
 from gen.noise import *
 
 
 class Test1AbstractGenerationRule(unittest.TestCase):
+    """Тестирование класса AbstractGenerationRule"""
+
     def setUp(self):
+        """Код, выполняемый перед каждым тестом"""
+
         self.noise: AbstractGenerationRule = Noise2D()
 
     def test1__and__(self):
+        """Тестирование метода __and__"""
+
         noise: AbstractGenerationRule = Noise2D()
         val = (self.noise[0, 15] + noise[0, 15]) / 2
         self.assertTrue(
@@ -16,6 +24,8 @@ class Test1AbstractGenerationRule(unittest.TestCase):
         )
 
     def test2__and__(self):
+        """Тестирование метода __and__"""
+
         noise1: AbstractGenerationRule = Noise2D()
         noise2: AbstractGenerationRule = Noise2D()
         noise3: AbstractGenerationRule = CombinedGenerationRule([noise1, noise2])
@@ -27,10 +37,16 @@ class Test1AbstractGenerationRule(unittest.TestCase):
 
 
 class Test2CombinedGenerationRule(unittest.TestCase):
+    """Тестирование класса CombinedGenerationRule"""
+
     def setUp(self):
+        """Код, выполняемый перед каждым тестом"""
+
         self.noise: AbstractGenerationRule = Noise2D()
 
     def test1__getitem__(self):
+        """Тестирование метода __getitem__"""
+
         noise: AbstractGenerationRule = Noise2D()
         combined: CombinedGenerationRule = CombinedGenerationRule([self.noise, noise])
         val = (noise[0, 15] + self.noise[0, 15]) / 2
@@ -40,6 +56,8 @@ class Test2CombinedGenerationRule(unittest.TestCase):
         )
 
     def test2__getitem__(self):
+        """Тестирование метода __getitem__"""
+
         noise1: AbstractGenerationRule = Noise2D()
         noise2: AbstractGenerationRule = Noise2D()
         combined: AbstractGenerationRule = CombinedGenerationRule(
@@ -53,16 +71,24 @@ class Test2CombinedGenerationRule(unittest.TestCase):
 
 
 class Test3Noise2D(unittest.TestCase):
+    """Тестирование класса Noise2D"""
+
     def setUp(self):
+        """Код, выполняемый перед каждым тестом"""
+
         self.noise: AbstractGenerationRule = Noise2D()
 
     def test1__getitem__(self):
+        """Тестирование метода __getitem__"""
+
         self.assertTrue(
             self.noise[0, 15] == self.noise._Noise2D__noise.noise(0, 15),
             "Неправильный ответ на тесте 1, в методе __getitem__ (Noise2D)",
         )
 
     def test2__getitem__(self):
+        """Тестирование метода __getitem__"""
+
         self.assertTrue(
             self.noise[15, 15] == self.noise._Noise2D__noise.noise(15, 15),
             "Неправильный ответ на тесте 2, в методе __getitem__ (Noise2D)",
@@ -70,10 +96,16 @@ class Test3Noise2D(unittest.TestCase):
 
 
 class Test4RandomNoise(unittest.TestCase):
+    """Тестирование класса RandomNoise"""
+
     def setUp(self):
+        """Код, выполняемый перед каждым тестом"""
+
         self.noise: AbstractGenerationRule
 
     def test1__getitem__(self):
+        """Тестирование метода __getitem__"""
+
         gen = Random(30102009)
         self.noise: AbstractGenerationRule = RandomNoise(30102009)
         self.assertTrue(
@@ -82,6 +114,8 @@ class Test4RandomNoise(unittest.TestCase):
         )
 
     def test2__getitem__(self):
+        """Тестирование метода __getitem__"""
+
         gen = Random(20242025)
         self.noise: AbstractGenerationRule = RandomNoise(20242025)
         self.assertTrue(

@@ -1,3 +1,5 @@
+"""Тестирование файла field.py"""
+
 import unittest
 
 from unittest.mock import patch
@@ -11,7 +13,11 @@ from field.field import *
 
 
 class Test1SelectionFrame(unittest.TestCase):
+    """Тестирование класса SelectionFrame"""
+
     def setUp(self):
+        """Код, выполняемый перед каждым тестом"""
+
         self.object1: GameObject = GameObject(
             name="test1",
             tags={"tag1", "tag2", "unique1", "selected"},
@@ -43,7 +49,7 @@ class Test1SelectionFrame(unittest.TestCase):
             do_copy=False,
             scene=self.scene,
         )
-        self.field : GameObject = Field()
+        self.field: GameObject = Field()
         self.field.selected_units = self.objectlist
         self.object: GameObject = SelectionFrame(
             name="test",
@@ -61,6 +67,8 @@ class Test1SelectionFrame(unittest.TestCase):
         self.object.start_position = Vector2(10, 10)
 
     def test01_init(self):
+        """Тестирование метода __init__"""
+
         self.object: GameObject = SelectionFrame()
         self.assertTrue(
             self.object.name == "select frame"
@@ -86,6 +94,8 @@ class Test1SelectionFrame(unittest.TestCase):
         )
 
     def test02_init(self):
+        """Тестирование метода __init__"""
+
         self.assertTrue(
             self.object.name == "test"
             and str(self.object.position) == "10.0 10.0"
@@ -110,7 +120,9 @@ class Test1SelectionFrame(unittest.TestCase):
         )
 
     def test03_start_selection(self):
-        position : Vector2 = Vector2(5, 5)
+        """Тестирование метода start_selection"""
+
+        position: Vector2 = Vector2(5, 5)
         self.object.start_selection(position, self.field)
         self.assertTrue(
             "selected" not in self.object1.tags
@@ -123,7 +135,9 @@ class Test1SelectionFrame(unittest.TestCase):
         )
 
     def test04_start_selection(self):
-        position : Vector2 = Vector2(0, 0)
+        """Тестирование метода start_selection"""
+
+        position: Vector2 = Vector2(0, 0)
         self.object.start_selection(position, self.field)
         self.assertTrue(
             "selected" not in self.object1.tags
@@ -136,6 +150,8 @@ class Test1SelectionFrame(unittest.TestCase):
         )
 
     def test05_end_selection(self):
+        """Тестирование метода end_selection"""
+
         self.object.is_active = True
         self.object.collizions.add(1)
         self.object1.collizions.add(self.object.id)
@@ -152,6 +168,8 @@ class Test1SelectionFrame(unittest.TestCase):
         )
 
     def test06_end_selection(self):
+        """Тестирование метода end_selection"""
+
         self.object1.collizions.add(self.object.id)
         self.object2.collizions.add(self.object.id)
         self.object3.collizions.add(self.object.id)
@@ -167,6 +185,8 @@ class Test1SelectionFrame(unittest.TestCase):
 
     @patch("pyray.get_mouse_position")
     def test07_update(self, mock_get_mouse_position):
+        """Тестирование метода update"""
+
         mock_get_mouse_position.return_value = Vector2(15, 15)
         self.object.update()
         self.assertTrue(
@@ -177,6 +197,8 @@ class Test1SelectionFrame(unittest.TestCase):
 
     @patch("pyray.get_mouse_position")
     def test08_update(self, mock_get_mouse_position):
+        """Тестирование метода update"""
+
         mock_get_mouse_position.return_value = Vector2(5, 5)
         self.object.update()
         self.assertTrue(
@@ -186,7 +208,9 @@ class Test1SelectionFrame(unittest.TestCase):
         )
 
     def test09_on_collision_enter(self):
-        object : GameObject = GameObject()
+        """Тестирование метода on_collision_enter"""
+
+        object: GameObject = GameObject()
         object.add_tag("unit", "movable")
         self.object.on_collision_enter(object)
         self.assertTrue(
@@ -196,7 +220,9 @@ class Test1SelectionFrame(unittest.TestCase):
         )
 
     def test10_on_collision_enter(self):
-        object : GameObject = GameObject()
+        """Тестирование метода on_collision_enter"""
+
+        object: GameObject = GameObject()
         self.object.on_collision_enter(object)
         self.assertTrue(
             not object.check_tag("selected")
@@ -205,7 +231,9 @@ class Test1SelectionFrame(unittest.TestCase):
         )
 
     def test09_on_collision_exit(self):
-        object : GameObject = GameObject()
+        """Тестирование метода on_collision_exit"""
+
+        object: GameObject = GameObject()
         object.add_tag("unit", "movable", "selected")
         self.object.on_collision_exit(object)
         self.assertTrue(
@@ -215,7 +243,9 @@ class Test1SelectionFrame(unittest.TestCase):
         )
 
     def test10_on_collision_exit(self):
-        object : GameObject = GameObject()
+        """Тестирование метода on_collision_exit"""
+
+        object: GameObject = GameObject()
         object.add_tag("selected")
         self.object.field.selected_units.add(object, False)
         self.object.on_collision_exit(object)
@@ -227,7 +257,11 @@ class Test1SelectionFrame(unittest.TestCase):
 
 
 class Test2Field(unittest.TestCase):
+    """Тестирование класса Field"""
+
     def setUp(self):
+        """Код, выполняемый перед каждым тестом"""
+
         self.object1: GameObject = GameObject(
             name="test1",
             tags={"tag1", "tag2", "unique1", "selected"},
@@ -259,17 +293,17 @@ class Test2Field(unittest.TestCase):
             do_copy=False,
             scene=self.scene,
         )
-        self.field : GameObject = Field(
-            name = "testfield",
-            position = Vector2(10, 10),
-            tile_size = Vector2(2, 2),
-            field_size = Vector2Int(2, 2),
-            tile_passability_map = [[2, 2], [2, 2]],
-            z_index = 10,
-            collider = Collider(Vector2(10, 0), Vector2(1, 1), 10),
-            is_active = False,
-            color = (255, 255, 255, 255),
-            tags = None,
+        self.field: GameObject = Field(
+            name="testfield",
+            position=Vector2(10, 10),
+            tile_size=Vector2(2, 2),
+            field_size=Vector2Int(2, 2),
+            tile_passability_map=[[2, 2], [2, 2]],
+            z_index=10,
+            collider=Collider(Vector2(10, 0), Vector2(1, 1), 10),
+            is_active=False,
+            color=(255, 255, 255, 255),
+            tags=None,
         )
         self.field.selected_units = self.objectlist
         self.object: GameObject = SelectionFrame(
@@ -291,6 +325,8 @@ class Test2Field(unittest.TestCase):
         self.field.move_button = None
 
     def test01_init(self):
+        """Тестирование метода __init__"""
+
         self.field: GameObject = Field()
         self.assertTrue(
             self.field.name == "field"
@@ -321,6 +357,8 @@ class Test2Field(unittest.TestCase):
         )
 
     def test02_init(self):
+        """Тестирование метода __init__"""
+
         self.assertTrue(
             self.field.name == "testfield"
             and str(self.field.position) == "10.0 10.0"
@@ -352,6 +390,8 @@ class Test2Field(unittest.TestCase):
     @patch("pyray.is_mouse_button_down")
     @patch("field.field.SelectionFrame.start_selection")
     def test03_on_hover(self, mock_is_mouse_button_down, mock_start_selection):
+        """Тестирование метода on_hover"""
+
         mock_is_mouse_button_down.return_value = True
         self.field.selection_frame.is_active = False
         self.field.on_hover(Vector2())
@@ -361,7 +401,11 @@ class Test2Field(unittest.TestCase):
     @patch("pyray.is_mouse_button_down")
     @patch("pyray.is_mouse_button_up")
     @patch("field.field.SelectionFrame.end_selection")
-    def test04_on_hover(self, mock_is_mouse_button_down, mock_is_mouse_button_up, mock_end_selection):
+    def test04_on_hover(
+        self, mock_is_mouse_button_down, mock_is_mouse_button_up, mock_end_selection
+    ):
+        """Тестирование метода on_hover"""
+
         mock_is_mouse_button_down.return_value = False
         mock_is_mouse_button_up.return_value = True
         self.field.on_hover(Vector2())
@@ -371,8 +415,16 @@ class Test2Field(unittest.TestCase):
     @patch("pyray.is_mouse_button_down")
     @patch("pyray.is_mouse_button_up")
     @patch("pyray.is_mouse_button_pressed")
-    @patch('units.action.AbstractAction.action')
-    def test05_on_hover(self, mock_is_mouse_button_down, mock_is_mouse_button_up, mock_is_mouse_button_pressed, mock_action):
+    @patch("units.action.AbstractAction.action")
+    def test05_on_hover(
+        self,
+        mock_is_mouse_button_down,
+        mock_is_mouse_button_up,
+        mock_is_mouse_button_pressed,
+        mock_action,
+    ):
+        """Тестирование метода on_hover"""
+
         mock_is_mouse_button_down.return_value = False
         mock_is_mouse_button_up.return_value = False
         self.field.selection_frame.is_active = False
@@ -384,6 +436,8 @@ class Test2Field(unittest.TestCase):
         self.assertTrue(1, "Неправильный ответ на тесте 5, в методе on_hover (Field)")
 
     def test06_get_tile(self):
+        """Тестирование метода get_tile"""
+
         self.field._tile_map[1][1] = Tile(name="a", passability=1, path="text")
         self.assertTrue(
             self.field.get_tile(Vector2(13, 13)).name == "a",
@@ -391,6 +445,8 @@ class Test2Field(unittest.TestCase):
         )
 
     def test07_get_tile(self):
+        """Тестирование метода get_tile"""
+
         self.field._tile_map[0][0] = Tile(name="a", passability=1, path="text")
         self.assertTrue(
             self.field.get_tile(Vector2(11, 11)).name == "a",
@@ -398,6 +454,8 @@ class Test2Field(unittest.TestCase):
         )
 
     def test08_change_passability(self):
+        """Тестирование метода change_passability"""
+
         self.field._tile_map[0][0] = Tile(name="a", passability=1, path="text")
         self.field._passability_map[0][0] = 1
         self.field.change_passability(Vector2Int(0, 0), 2)
@@ -408,6 +466,8 @@ class Test2Field(unittest.TestCase):
         )
 
     def test09_change_passability(self):
+        """Тестирование метода change_passability"""
+
         self.field._tile_map[0][0] = Tile(name="a", passability=1, path="text")
         self.field._passability_map[0][0] = 1
         self.field.change_passability(Vector2Int(0, 0), 1)
@@ -418,6 +478,8 @@ class Test2Field(unittest.TestCase):
         )
 
     def test10_get_map(self):
+        """Тестирование метода get_map"""
+
         self.field = Field()
         self.assertTrue(
             self.field.get_map() == [],
@@ -425,6 +487,8 @@ class Test2Field(unittest.TestCase):
         )
 
     def test11_get_map(self):
+        """Тестирование метода get_map"""
+
         self.assertTrue(
             self.field.get_map() == [[2, 2], [2, 2]],
             "Неправильный ответ на тесте 11, в методе get_map (Field)",

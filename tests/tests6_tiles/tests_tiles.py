@@ -1,3 +1,5 @@
+"""Тестирование файла tiles.py"""
+
 import unittest
 
 from tiles.tiles import *
@@ -5,26 +7,33 @@ from baselogic.objects import GameObject
 from baselogic.math import Vector2
 from baselogic.colliders import Collider
 
+
 class TestTile(unittest.TestCase):
+    """Тестирование класса Tile"""
+
     def setUp(self):
+        """Код, выполняемый перед каждым тестом"""
+
         self.object: Tile = Tile(
-            passability = 0.5,
-            path = "test",
-            name = "testtile",
-            position = Vector2(10, 10),
-            size = Vector2(10, 10),
-            origin_position = Vector2(10, 10),
-            origin_size = Vector2(10, 10),
-            rotation = 90,
-            z_index = 10,
-            collider = Collider(Vector2(10, 10), Vector2(10, 10), z_index=10),
-            display = PyrayRenderImagePro(),
-            is_active = False,
-            color = (0, 0, 0, 0),
-            tags ={"a", "b", "c"},
+            passability=0.5,
+            path="test",
+            name="testtile",
+            position=Vector2(10, 10),
+            size=Vector2(10, 10),
+            origin_position=Vector2(10, 10),
+            origin_size=Vector2(10, 10),
+            rotation=90,
+            z_index=10,
+            collider=Collider(Vector2(10, 10), Vector2(10, 10), z_index=10),
+            display=PyrayRenderImagePro(),
+            is_active=False,
+            color=(0, 0, 0, 0),
+            tags={"a", "b", "c"},
         )
 
     def test01__init__(self):
+        """Тестирование метода __init__"""
+
         self.assertTrue(
             self.object.path == "test"
             and self.object.name == "testtile"
@@ -51,10 +60,9 @@ class TestTile(unittest.TestCase):
         )
 
     def test02__init__(self):
-        self.object = Tile(
-            passability = 0.5,
-            path = "test"
-        )
+        """Тестирование метода __init__"""
+
+        self.object = Tile(passability=0.5, path="test")
         self.assertTrue(
             self.object.path == "test"
             and self.object.name == "image"
@@ -81,6 +89,8 @@ class TestTile(unittest.TestCase):
         )
 
     def test03_set_passability(self):
+        """Тестирование метода set_passability"""
+
         self.object.set_passability(1)
         self.assertTrue(
             self.object._Tile__passability == 1,
@@ -88,6 +98,8 @@ class TestTile(unittest.TestCase):
         )
 
     def test04_set_passability(self):
+        """Тестирование метода set_passability"""
+
         self.object.set_passability(1)
         self.object.set_passability(0.5)
         self.assertTrue(
@@ -96,12 +108,16 @@ class TestTile(unittest.TestCase):
         )
 
     def test05_get_passability(self):
+        """Тестирование метода get_passability"""
+
         self.assertTrue(
             self.object.get_passability() == 0.5,
             "Неправильный ответ на тесте 5, в методе get_passability (Tile)",
         )
 
     def test06_get_passability(self):
+        """Тестирование метода get_passability"""
+
         self.object.set_passability(1)
         self.assertTrue(
             self.object.get_passability() == 1,
@@ -109,6 +125,8 @@ class TestTile(unittest.TestCase):
         )
 
     def test07_set_textures(self):
+        """Тестирование метода set_textures"""
+
         self.object.set_textures("texture")
         self.assertTrue(
             self.object.path == "texture",
@@ -116,6 +134,8 @@ class TestTile(unittest.TestCase):
         )
 
     def test08_set_textures(self):
+        """Тестирование метода set_textures"""
+
         self.object.set_textures("texture")
         self.object.set_textures("test")
         self.assertTrue(
@@ -124,17 +144,22 @@ class TestTile(unittest.TestCase):
         )
 
     def test09_get_textures(self):
+        """Тестирование метода get_textures"""
+
         self.assertTrue(
             self.object.get_textures() == "test",
             "Неправильный ответ на тесте 9, в методе get_textures (Tile)",
         )
 
     def test10_get_textures(self):
+        """Тестирование метода get_textures"""
+
         self.object.set_textures("texture")
         self.assertTrue(
             self.object.get_textures() == "texture",
             "Неправильный ответ на тесте 10, в методе get_textures (Tile)",
         )
+
 
 if __name__ == "__main__":
     unittest.main()

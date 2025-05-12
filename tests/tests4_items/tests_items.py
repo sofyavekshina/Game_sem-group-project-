@@ -1,3 +1,5 @@
+"""Тестирование файла items.py"""
+
 import unittest
 
 from items.items import *
@@ -5,11 +7,18 @@ from baselogic.objects import GameObject
 from baselogic.math import Vector2
 from baselogic.colliders import Collider
 
+
 class TestAbstractIteme(unittest.TestCase):
+    """Тестирование класса AbstractIteme"""
+
     def setUp(self):
+        """Код, выполняемый перед каждым тестом"""
+
         self.object: GameObject
 
     def test1__init__(self):
+        """Тестирование метода __init__"""
+
         self.object = AbstractItem(
             mass=100,
             path=r"tests\tests1_baselogic\apple.png",
@@ -46,6 +55,8 @@ class TestAbstractIteme(unittest.TestCase):
         )
 
     def test2__init__(self):
+        """Тестирование метода __init__"""
+
         self.object: GameObject = AbstractItem(
             mass=50,
             path=r"tests\tests1_baselogic\apple.png",

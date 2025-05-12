@@ -12,6 +12,8 @@ class Test1Collider(unittest.TestCase):
     """Тестирование класса Collider"""
 
     def test1__init__(self):
+        """Тестирование метода __init__"""
+
         self.collider: Collider = Collider()
         self.assertTrue(
             (self.collider.position.x, self.collider.position.y) == (0, 0)
@@ -23,6 +25,8 @@ class Test1Collider(unittest.TestCase):
         )
 
     def test2__init__(self):
+        """Тестирование метода __init__"""
+
         gameobject: GameObject = GameObject()
         self.collider: Collider = Collider(
             Vector2(10, 10), Vector2(5, 5), 1, gameobject
@@ -37,6 +41,8 @@ class Test1Collider(unittest.TestCase):
         )
 
     def test3__deepopy__(self):
+        """Тестирование метода __deepcopy__"""
+
         collider1: Collider = Collider()
         self.collider: Collider = copy.deepcopy(collider1)
         self.assertTrue(
@@ -49,6 +55,8 @@ class Test1Collider(unittest.TestCase):
         )
 
     def test4__deepopy__(self):
+        """Тестирование метода __deepcopy__"""
+
         gameobject: GameObject = GameObject()
         collider2: Collider = Collider(Vector2(10, 10), Vector2(5, 5), 1, gameobject)
         self.collider: Collider = copy.deepcopy(collider2)
@@ -63,6 +71,8 @@ class Test1Collider(unittest.TestCase):
         )
 
     def test5_getattr__(self):
+        """Тестирование метода __getattr__"""
+
         self.collider: Collider = Collider()
         self.assertTrue(
             self.collider.z_index == 0,
@@ -70,6 +80,8 @@ class Test1Collider(unittest.TestCase):
         )
 
     def test6_getattr__(self):
+        """Тестирование метода __getattr__"""
+
         self.collider: Collider = Collider()
         self.assertTrue(
             (self.collider.position.x, self.collider.position.y) == (0, 0),
@@ -77,6 +89,8 @@ class Test1Collider(unittest.TestCase):
         )
 
     def test7_setattr__(self):
+        """Тестирование метода __setattr__"""
+
         self.collider: Collider = Collider()
         self.collider.position = Vector2(1, 1)
         self.assertTrue(
@@ -85,6 +99,8 @@ class Test1Collider(unittest.TestCase):
         )
 
     def test8_setattr__(self):
+        """Тестирование метода __setattr__"""
+
         self.collider: Collider = Collider()
         self.collider.z_index = 1
         self.assertTrue(
@@ -93,6 +109,8 @@ class Test1Collider(unittest.TestCase):
         )
 
     def test9_setattr__(self):
+        """Тестирование метода __setattr__"""
+
         gameobject: GameObject = GameObject()
         gameobjectlist: GameObjectList = GameObjectList(
             objects=[gameobject], do_copy=False
@@ -111,7 +129,11 @@ class Test1Collider(unittest.TestCase):
 
 
 class Test2CheckCollisionObjectsForce(unittest.TestCase):
+    """Тестирование функции check_collision_force"""
+
     def test1_check_collision_force(self):
+        """Тестирование функции check_collision_force"""
+
         object1: None = None
         object2: None = None
         self.assertFalse(
@@ -120,6 +142,8 @@ class Test2CheckCollisionObjectsForce(unittest.TestCase):
         )
 
     def test2_check_collision_force(self):
+        """Тестирование функции check_collision_force"""
+
         object1: Collider = Collider(position=Vector2(10, 10), size=Vector2(10, 10))
         object2: Collider = Collider(position=Vector2(5, 5), size=Vector2(10, 10))
         self.assertTrue(
@@ -128,6 +152,8 @@ class Test2CheckCollisionObjectsForce(unittest.TestCase):
         )
 
     def test3_check_collision_force(self):
+        """Тестирование функции check_collision_force"""
+
         object1: Collider = Collider(position=Vector2(10, 10), size=Vector2(10, 10))
         object2: Collider = Collider(position=Vector2(0, 0), size=Vector2(5, 5))
         self.assertFalse(
@@ -137,7 +163,11 @@ class Test2CheckCollisionObjectsForce(unittest.TestCase):
 
 
 class Test3CheckCollisionObjects(unittest.TestCase):
+    """Тестирование функции check_collision"""
+
     def test1_check_collision(self):
+        """Тестирование функции check_collision"""
+
         object1: None = None
         object2: None = None
         self.assertFalse(
@@ -146,6 +176,8 @@ class Test3CheckCollisionObjects(unittest.TestCase):
         )
 
     def test2_check_collision(self):
+        """Тестирование функции check_collision"""
+
         object1: Collider = Collider(position=Vector2(10, 10), size=Vector2(10, 10))
         object2: Collider = Collider(position=Vector2(5, 5), size=Vector2(10, 10))
         self.assertTrue(
@@ -154,6 +186,8 @@ class Test3CheckCollisionObjects(unittest.TestCase):
         )
 
     def test3_check_collision(self):
+        """Тестирование функции check_collision"""
+
         object1: Collider = Collider(position=Vector2(10, 10), size=Vector2(10, 10))
         object2: Collider = Collider(
             position=Vector2(5, 5), size=Vector2(10, 10), z_index=1
@@ -164,6 +198,8 @@ class Test3CheckCollisionObjects(unittest.TestCase):
         )
 
     def test4_check_collision(self):
+        """Тестирование функции check_collision"""
+
         object1: Collider = Collider(position=Vector2(10, 10), size=Vector2(10, 10))
         object2: Collider = Collider(position=Vector2(0, 0), size=Vector2(5, 5))
         self.assertFalse(
@@ -172,6 +208,8 @@ class Test3CheckCollisionObjects(unittest.TestCase):
         )
 
     def test5_check_collision(self):
+        """Тестирование функции check_collision"""
+
         object1: Collider = Collider(position=Vector2(10, 10), size=Vector2(10, 10))
         object2: Collider = Collider(
             position=Vector2(0, 0), size=Vector2(5, 5), z_index=1

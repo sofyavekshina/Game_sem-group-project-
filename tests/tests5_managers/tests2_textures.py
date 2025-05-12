@@ -1,3 +1,5 @@
+"""Тестирование файла textures.py"""
+
 import unittest
 import pyray
 
@@ -6,16 +8,24 @@ from managers.textures import *
 
 
 class Tests2TextureManager(unittest.TestCase):
+    """Тестирование класса TextureManager"""
+
     def setUp(self):
+        """Код, выполняемый перед каждым тестом"""
+
         pyray.set_trace_log_level(pyray.LOG_NONE)
         pyray.init_window(10, 10, "test window")
         self.object: TextureManager = TextureManager()
         self.object._TextureManager__textures = {}
 
     def tearDown(self):
+        """Код, выполняемый после каждого теста"""
+
         pyray.close_window()
 
     def test01__init__(self):
+        """Тестирование метода __init__"""
+
         self.object = TextureManager()
         self.assertTrue(
             self.object._TextureManager__textures == {},
@@ -23,24 +33,28 @@ class Tests2TextureManager(unittest.TestCase):
         )
 
     def test02__init__(self):
+        """Тестирование метода __init__"""
+
         image = pyray.load_image(r"tests\apple.png")
         texture = pyray.load_texture_from_image(image)
         self.object = TextureManager()
         image = pyray.load_image(r"tests\apple.png")
         texture = pyray.load_texture_from_image(image)
         pyray.unload_image(image)
-        self.object._TextureManager__textures = {r"tests\apple.png" : texture}
+        self.object._TextureManager__textures = {r"tests\apple.png": texture}
         self.assertTrue(
             self.object._TextureManager__textures[r"tests\apple.png"] != None,
             "Неправильный ответ на тесте 2, в методе __init__ (TextureManager)",
         )
 
     def test03__del__(self):
+        """Тестирование метода __del__"""
+
         self.object = TextureManager()
         image = pyray.load_image(r"tests\apple.png")
         texture = pyray.load_texture_from_image(image)
         pyray.unload_image(image)
-        self.object._TextureManager__textures = {r"tests\apple.png" : texture}
+        self.object._TextureManager__textures = {r"tests\apple.png": texture}
         del self.object
         self.assertFalse(
             hasattr(self, "object"),
@@ -48,6 +62,8 @@ class Tests2TextureManager(unittest.TestCase):
         )
 
     def test04__del__(self):
+        """Тестирование метода __del__"""
+
         self.object = TextureManager()
         del self.object
         self.assertFalse(
@@ -56,6 +72,8 @@ class Tests2TextureManager(unittest.TestCase):
         )
 
     def test05_load(self):
+        """Тестирование метода load"""
+
         self.object.load(r"tests\apple.png")
         self.assertTrue(
             self.object._TextureManager__textures[r"tests\apple.png"] != None,
@@ -63,6 +81,8 @@ class Tests2TextureManager(unittest.TestCase):
         )
 
     def test06_load(self):
+        """Тестирование метода load"""
+
         self.object.load(r"tests\apple.png")
         self.object.load(r"tests\apple.png")
         self.assertTrue(
@@ -71,6 +91,8 @@ class Tests2TextureManager(unittest.TestCase):
         )
 
     def test07__getitem__(self):
+        """Тестирование метода __getitem__"""
+
         self.object.load(r"tests\apple.png")
         self.assertTrue(
             self.object[r"tests\apple.png"] != None,
@@ -78,6 +100,8 @@ class Tests2TextureManager(unittest.TestCase):
         )
 
     def test08__getitem__(self):
+        """Тестирование метода __getitem__"""
+
         self.object.load(r"tests\apple.png")
         self.object.load(r"tests\apple.png")
         self.assertTrue(
@@ -86,6 +110,8 @@ class Tests2TextureManager(unittest.TestCase):
         )
 
     def test09__setitem__(self):
+        """Тестирование метода __setitem__"""
+
         image = pyray.load_image(r"tests\apple.png")
         texture = pyray.load_texture_from_image(image)
         self.object[r"tests\apple.png"] = texture
@@ -96,6 +122,8 @@ class Tests2TextureManager(unittest.TestCase):
         )
 
     def test10__setitem__(self):
+        """Тестирование метода __setitem__"""
+
         image = pyray.load_image(r"tests\apple.png")
         texture = pyray.load_texture_from_image(image)
         pyray.unload_image(image)
@@ -105,8 +133,6 @@ class Tests2TextureManager(unittest.TestCase):
             self.object[r"tests\apple.png"] != None,
             "Неправильный ответ на тесте 10, в методе __setitem__ (TextureManager)",
         )
-
-
 
 
 if __name__ == "__main__":

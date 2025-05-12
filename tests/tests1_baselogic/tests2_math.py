@@ -1,3 +1,5 @@
+"""Тестирование файла math.py"""
+
 import unittest
 
 from baselogic.math import Vector2, Vector2Int
@@ -5,11 +7,17 @@ from math import sqrt
 
 
 class Test1Vector2(unittest.TestCase):
+    """Тестирование класса Vector2"""
+
     def setUp(self):
+        """Код, выполняемый перед каждым тестом"""
+
         self.vector: Vector2 = Vector2(10, 10)
         self.eps: float = 1e-6
 
     def test01__add__(self):
+        """Тестирование метода __add__"""
+
         vector: Vector2 = Vector2(10, 10)
         result = self.vector + vector
         self.assertTrue(
@@ -18,6 +26,8 @@ class Test1Vector2(unittest.TestCase):
         )
 
     def test02__add__(self):
+        """Тестирование метода __add__"""
+
         vector: Vector2 = Vector2(-10, -10)
         result = self.vector + vector
         self.assertTrue(
@@ -26,6 +36,8 @@ class Test1Vector2(unittest.TestCase):
         )
 
     def test03_add__(self):
+        """Тестирование метода __add__"""
+
         vector: Vector2 = Vector2(10.5, 10.5)
         result = self.vector + vector
         self.assertTrue(
@@ -34,6 +46,8 @@ class Test1Vector2(unittest.TestCase):
         )
 
     def test04__sub__(self):
+        """Тестирование метода __sub__"""
+
         vector: Vector2 = Vector2(10, 10)
         result = self.vector - vector
         self.assertTrue(
@@ -42,6 +56,8 @@ class Test1Vector2(unittest.TestCase):
         )
 
     def test05__sub__(self):
+        """Тестирование метода __sub__"""
+
         vector: Vector2 = Vector2(-10, -10)
         result = self.vector - vector
         self.assertTrue(
@@ -50,6 +66,8 @@ class Test1Vector2(unittest.TestCase):
         )
 
     def test06__sub__(self):
+        """Тестирование метода __sub__"""
+
         vector: Vector2 = Vector2(10.5, 10.5)
         result = self.vector - vector
         self.assertTrue(
@@ -58,6 +76,8 @@ class Test1Vector2(unittest.TestCase):
         )
 
     def test07__truediv__(self):
+        """Тестирование метода __truediv__"""
+
         val: int = 1
         result = self.vector / val
         self.assertTrue(
@@ -66,6 +86,8 @@ class Test1Vector2(unittest.TestCase):
         )
 
     def test08__truediv__(self):
+        """Тестирование метода __truediv__"""
+
         val: int = -1
         result = self.vector / val
         self.assertTrue(
@@ -74,6 +96,8 @@ class Test1Vector2(unittest.TestCase):
         )
 
     def test09__truediv__(self):
+        """Тестирование метода __truediv__"""
+
         val: float = 0.5
         result = self.vector / val
         self.assertTrue(
@@ -82,6 +106,8 @@ class Test1Vector2(unittest.TestCase):
         )
 
     def test10__mul__(self):
+        """Тестирование метода __mul__"""
+
         val: int = 1
         result = self.vector * val
         self.assertTrue(
@@ -90,6 +116,8 @@ class Test1Vector2(unittest.TestCase):
         )
 
     def test11__mul__(self):
+        """Тестирование метода __mul__"""
+
         val: int = -1
         result = self.vector * val
         self.assertTrue(
@@ -98,6 +126,8 @@ class Test1Vector2(unittest.TestCase):
         )
 
     def test12__mul__(self):
+        """Тестирование метода __mul__"""
+
         val: float = 2
         result = self.vector * val
         self.assertTrue(
@@ -106,6 +136,8 @@ class Test1Vector2(unittest.TestCase):
         )
 
     def test13__str__(self):
+        """Тестирование метода __str__"""
+
         self.vector: Vector2 = Vector2(10, 10)
         self.assertTrue(
             str(self.vector) == "10.0 10.0",
@@ -113,6 +145,8 @@ class Test1Vector2(unittest.TestCase):
         )
 
     def test14__str__(self):
+        """Тестирование метода __str__"""
+
         self.vector: Vector2 = Vector2(-10, -10)
         self.assertTrue(
             str(self.vector) == "-10.0 -10.0",
@@ -120,6 +154,8 @@ class Test1Vector2(unittest.TestCase):
         )
 
     def test15__str__(self):
+        """Тестирование метода __str__"""
+
         self.vector: Vector2 = Vector2(10.5, 10.5)
         self.assertTrue(
             str(self.vector) == "10.5 10.5",
@@ -127,6 +163,8 @@ class Test1Vector2(unittest.TestCase):
         )
 
     def test16__rotate__(self):
+        """Тестирование метода __rotate__"""
+
         self.vector.rotate(0)
         self.assertTrue(
             abs(self.vector.x - 10) <= self.eps and (self.vector.y - 10) <= self.eps,
@@ -134,6 +172,8 @@ class Test1Vector2(unittest.TestCase):
         )
 
     def test17__rotate__(self):
+        """Тестирование метода __rotate__"""
+
         self.vector.rotate(90)
         self.assertTrue(
             abs(self.vector.x + 10) <= self.eps and (self.vector.y - 10) <= self.eps,
@@ -141,6 +181,8 @@ class Test1Vector2(unittest.TestCase):
         )
 
     def test18__rotate__(self):
+        """Тестирование метода __rotate__"""
+
         self.vector.rotate(-45)
         self.assertTrue(
             abs(self.vector.x - 10 * sqrt(2)) <= self.eps and self.vector.y <= self.eps,
@@ -149,10 +191,16 @@ class Test1Vector2(unittest.TestCase):
 
 
 class Test2Vector2Int(unittest.TestCase):
+    """Тестирование класса Vector2Int"""
+
     def setUp(self):
+        """Код, выполняемый перед каждым тестом"""
+
         self.vector: Vector2Int = Vector2Int(10, 10)
 
     def test01__add__(self):
+        """Тестирование метода __add__"""
+
         vector: Vector2Int = Vector2Int(10, 10)
         result = self.vector + vector
         self.assertTrue(
@@ -161,6 +209,8 @@ class Test2Vector2Int(unittest.TestCase):
         )
 
     def test02__add__(self):
+        """Тестирование метода __add__"""
+
         vector: Vector2Int = Vector2Int(-10, -10)
         result = self.vector + vector
         self.assertTrue(
@@ -169,6 +219,8 @@ class Test2Vector2Int(unittest.TestCase):
         )
 
     def test03__sub__(self):
+        """Тестирование метода __sub__"""
+
         vector: Vector2Int = Vector2Int(10, 10)
         result = self.vector - vector
         self.assertTrue(
@@ -177,6 +229,8 @@ class Test2Vector2Int(unittest.TestCase):
         )
 
     def test04__sub__(self):
+        """Тестирование метода __sub__"""
+
         vector: Vector2Int = Vector2Int(-10, -10)
         result = self.vector - vector
         self.assertTrue(
@@ -185,6 +239,8 @@ class Test2Vector2Int(unittest.TestCase):
         )
 
     def test05__floordiv__(self):
+        """Тестирование метода __floordiv__"""
+
         val: int = 1
         result = self.vector // val
         self.assertTrue(
@@ -193,6 +249,8 @@ class Test2Vector2Int(unittest.TestCase):
         )
 
     def test06__floordiv__(self):
+        """Тестирование метода __floordiv__"""
+
         val: int = -1
         result = self.vector // val
         self.assertTrue(
@@ -201,6 +259,8 @@ class Test2Vector2Int(unittest.TestCase):
         )
 
     def test07__floordiv__(self):
+        """Тестирование метода __floordiv__"""
+
         val: float = 3
         result = self.vector // val
         self.assertTrue(
@@ -209,6 +269,8 @@ class Test2Vector2Int(unittest.TestCase):
         )
 
     def test08__mul__(self):
+        """Тестирование метода __mul__"""
+
         val: int = 1
         result = self.vector * val
         self.assertTrue(
@@ -217,6 +279,8 @@ class Test2Vector2Int(unittest.TestCase):
         )
 
     def test09__mul__(self):
+        """Тестирование метода __mul__"""
+
         val: int = -1
         result = self.vector * val
         self.assertTrue(
@@ -225,6 +289,8 @@ class Test2Vector2Int(unittest.TestCase):
         )
 
     def test10__mul__(self):
+        """Тестирование метода __mul__"""
+
         val: float = 2
         result = self.vector * val
         self.assertTrue(
@@ -233,6 +299,8 @@ class Test2Vector2Int(unittest.TestCase):
         )
 
     def test11__str__(self):
+        """Тестирование метода __str__"""
+
         self.vector: Vector2Int = Vector2Int(10, 10)
         self.assertTrue(
             str(self.vector) == "10 10",
@@ -240,6 +308,8 @@ class Test2Vector2Int(unittest.TestCase):
         )
 
     def test12__str__(self):
+        """Тестирование метода __str__"""
+
         self.vector: Vector2Int = Vector2Int(-10, -10)
         self.assertTrue(
             str(self.vector) == "-10 -10",
@@ -247,6 +317,8 @@ class Test2Vector2Int(unittest.TestCase):
         )
 
     def test13__str__(self):
+        """Тестирование метода __str__"""
+
         self.vector: Vector2Int = Vector2Int(10.5, 10.5)
         self.assertTrue(
             str(self.vector) == "10 10",

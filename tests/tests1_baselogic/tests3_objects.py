@@ -1,3 +1,5 @@
+"""Тестирование файла objects.py"""
+
 import unittest
 import pyray
 
@@ -11,7 +13,10 @@ from managers.textures import TextureManager
 
 
 class Test1GameObject(unittest.TestCase):
+    """Тестирование класса Collider"""
+
     def setUp(self):
+        """Код, выполняемый перед каждым тестом"""
         self.object: GameObject = GameObject(
             name="test1",
             position=Vector2(10, 10),
@@ -23,6 +28,7 @@ class Test1GameObject(unittest.TestCase):
         )
 
     def test01_init(self):
+        """Тестирование метода __init__"""
         self.object: GameObject = GameObject()
         self.assertTrue(
             self.object.name == "object"
@@ -45,6 +51,7 @@ class Test1GameObject(unittest.TestCase):
         )
 
     def test02_init(self):
+        """Тестирование метода __init__"""
         self.assertTrue(
             self.object.name == "test1"
             and str(self.object.position) == "10.0 10.0"
@@ -66,6 +73,7 @@ class Test1GameObject(unittest.TestCase):
         )
 
     def test03_add_tag(self):
+        """Тестирование метода add_tag"""
         self.object.add_tag("a")
         self.assertTrue(
             "a" in self.object.tags,
@@ -73,6 +81,7 @@ class Test1GameObject(unittest.TestCase):
         )
 
     def test04_add_tag(self):
+        """Тестирование метода add_tag"""
         self.object.add_tag("d")
         self.assertTrue(
             "d" in self.object.tags,
@@ -80,6 +89,7 @@ class Test1GameObject(unittest.TestCase):
         )
 
     def test05_remove_tag(self):
+        """Тестирование метода remove_tag"""
         self.object.remove_tag("a")
         self.assertFalse(
             "a" in self.object.tags,
@@ -87,6 +97,7 @@ class Test1GameObject(unittest.TestCase):
         )
 
     def test06_remove_tag(self):
+        """Тестирование метода remove_tag"""
         self.object.remove_tag("d")
         self.assertFalse(
             "d" in self.object.tags,
@@ -94,18 +105,21 @@ class Test1GameObject(unittest.TestCase):
         )
 
     def test07_check_tag(self):
+        """Тестирование метода check_tag"""
         self.assertTrue(
             self.object.check_tag("a"),
             "Неправильный ответ на тесте 7, в методе check_tag (GameObject)",
         )
 
     def test08_check_tag(self):
+        """Тестирование метода check_tag"""
         self.assertFalse(
             self.object.check_tag("d"),
             "Неправильный ответ на тесте 8, в методе check_tag (GameObject)",
         )
 
     def test09_in_bound(self):
+        """Тестирование метода in_bound"""
         test_vector: Vector2 = Vector2(15, 15)
         self.assertTrue(
             self.object.in_bound(test_vector),
@@ -113,6 +127,7 @@ class Test1GameObject(unittest.TestCase):
         )
 
     def test10_in_bound(self):
+        """Тестирование метода in_bound"""
         test_vector: Vector2 = Vector2(-1, -1)
         self.assertFalse(
             self.object.in_bound(test_vector),
@@ -120,6 +135,7 @@ class Test1GameObject(unittest.TestCase):
         )
 
     def test11_in_bound(self):
+        """Тестирование метода in_bound"""
         test_vector: Vector2 = Vector2(0, 5)
         self.assertFalse(
             self.object.in_bound(test_vector),
@@ -127,6 +143,7 @@ class Test1GameObject(unittest.TestCase):
         )
 
     def test12_in_bound(self):
+        """Тестирование метода in_bound"""
         test_vector: Vector2 = Vector2(10, 10)
         self.assertFalse(
             self.object.in_bound(test_vector),
@@ -134,6 +151,7 @@ class Test1GameObject(unittest.TestCase):
         )
 
     def test13__deepcopy__(self):
+        """Тестирование метода __deepcopy__"""
         object: GameObject = GameObject()
         self.object = copy.deepcopy(object)
         object.name = "test"
@@ -143,6 +161,7 @@ class Test1GameObject(unittest.TestCase):
         )
 
     def test14__deepcopy__(self):
+        """Тестирование метода __deepcopy__"""
         object: GameObject = GameObject()
         self.object = copy.deepcopy(object)
         self.object.name = "test"
@@ -152,24 +171,28 @@ class Test1GameObject(unittest.TestCase):
         )
 
     def test15__getattr__(self):
+        """Тестирование метода __getattr__"""
         self.assertTrue(
             self.object.name == "test1",
             "Неправильный ответ на тесте 15, в методе __getattr__ (GameObject)",
         )
 
     def test16__getattr__(self):
+        """Тестирование метода __getattr__"""
         self.assertTrue(
             self.object.absolute_collider == None,
             "Неправильный ответ на тесте 16, в методе __getattr__ (GameObject)",
         )
 
     def test17__getattr__(self):
+        """Тестирование метода __getattr__"""
         self.assertTrue(
             self.object.z_index == 2,
             "Неправильный ответ на тесте 17, в методе __getattr__ (GameObject)",
         )
 
     def test18__setattr__(self):
+        """Тестирование метода __setattr__"""
         self.object.name = "test2"
         self.assertTrue(
             self.object.name == "test2",
@@ -177,6 +200,7 @@ class Test1GameObject(unittest.TestCase):
         )
 
     def test19__setattr__(self):
+        """Тестирование метода __setattr__"""
         self.object.FORCE_z_index = 3
         self.assertTrue(
             self.object._z_index == 3,
@@ -184,6 +208,7 @@ class Test1GameObject(unittest.TestCase):
         )
 
     def test20__setattr__(self):
+        """Тестирование метода __setattr__"""
         self.object.object_list = GameObjectList(objects=[self.object], do_copy=False)
         self.object.object_list_index = 0
         self.object.z_index = 3
@@ -193,6 +218,7 @@ class Test1GameObject(unittest.TestCase):
         )
 
     def test21__setattr__(self):
+        """Тестирование метода __setattr__"""
         self.object.z_index = 3
         self.assertTrue(
             self.object.z_index == 3,
@@ -201,7 +227,10 @@ class Test1GameObject(unittest.TestCase):
 
 
 class Test2RectObject(unittest.TestCase):
+    """Тестирование класса RectObject"""
+
     def setUp(self):
+        """Код, выполняемый перед каждым тестом"""
         self.object: GameObject = RectObject(
             name="test1",
             position=Vector2(10, 10),
@@ -214,6 +243,7 @@ class Test2RectObject(unittest.TestCase):
         )
 
     def test1_init(self):
+        """Тестирование метода __init__"""
         self.object: GameObject = RectObject()
         self.assertTrue(
             self.object.name == "rectangle"
@@ -238,6 +268,7 @@ class Test2RectObject(unittest.TestCase):
         )
 
     def test2_init(self):
+        """Тестирование метода __init__"""
         self.assertTrue(
             self.object.name == "test1"
             and str(self.object.position) == "10.0 10.0"
@@ -261,6 +292,7 @@ class Test2RectObject(unittest.TestCase):
         )
 
     def test3_update(self):
+        """Тестирование метода update"""
         self.object.update()
         self.assertTrue(
             str(self.object.absolute_collider.position) == "20.0 20.0"
@@ -269,6 +301,7 @@ class Test2RectObject(unittest.TestCase):
         )
 
     def test4_update(self):
+        """Тестирование метода update"""
         self.object.collider = None
         self.object.update()
         self.assertTrue(
@@ -278,6 +311,7 @@ class Test2RectObject(unittest.TestCase):
         )
 
     def test5_update(self):
+        """Тестирование метода update"""
         self.object.collider = Collider()
         self.object.update()
         self.assertTrue(
@@ -288,7 +322,10 @@ class Test2RectObject(unittest.TestCase):
 
 
 class Test3ImageObject(unittest.TestCase):
+    """Тестирование класса ImageObject"""
+
     def setUp(self):
+        """Код, выполняемый перед каждым тестом"""
         pyray.set_trace_log_level(pyray.LOG_NONE)
         pyray.init_window(10, 10, "test window")
         self.object: GameObject = ImageObject(
@@ -305,9 +342,11 @@ class Test3ImageObject(unittest.TestCase):
         )
 
     def tearDown(self):
+        """Код, выполняемый после каждого теста"""
         pyray.close_window()
 
     def test1_init(self):
+        """Тестирование метода __init__"""
         self.object: GameObject = ImageObject()
         self.assertTrue(
             self.object.path == ""
@@ -334,6 +373,7 @@ class Test3ImageObject(unittest.TestCase):
         )
 
     def test2_init(self):
+        """Тестирование метода __init__"""
         self.assertTrue(
             self.object.path == r"tests\apple.png"
             and self.object.name == "test1"
@@ -359,6 +399,7 @@ class Test3ImageObject(unittest.TestCase):
         )
 
     def test3_start(self):
+        """Тестирование метода start"""
         self.object.start()
         self.assertTrue(
             imageobject_textures[r"tests\apple.png"],
@@ -366,6 +407,7 @@ class Test3ImageObject(unittest.TestCase):
         )
 
     def test4_start(self):
+        """Тестирование метода start"""
         self.object.start()
         self.object.start()
         self.assertTrue(
@@ -374,6 +416,7 @@ class Test3ImageObject(unittest.TestCase):
         )
 
     def test5_update(self):
+        """Тестирование метода update"""
         self.object.start()
         self.object.scale = 10
         self.object.collider = None
@@ -386,6 +429,7 @@ class Test3ImageObject(unittest.TestCase):
         )
 
     def test6_update(self):
+        """Тестирование метода update"""
         self.object.start()
         self.object.update()
         self.assertTrue(
@@ -397,8 +441,11 @@ class Test3ImageObject(unittest.TestCase):
 
 
 class Test4ProImageObject(unittest.TestCase):
+    """Тестирование класса Vector2"""
+
     def setUp(self):
-        # pyray.set_trace_log_level(pyray.LOG_NONE)
+        """Код, выполняемый перед каждым тестом"""
+        pyray.set_trace_log_level(pyray.LOG_NONE)
         pyray.init_window(10, 10, "test window")
         self.object: GameObject = ProImageObject(
             path=r"tests\apple.png",
@@ -416,9 +463,11 @@ class Test4ProImageObject(unittest.TestCase):
         )
 
     def tearDown(self):
+        """Код, выполняемый после каждого теста"""
         pyray.close_window()
 
     def test1_init(self):
+        """Тестирование метода __init__"""
         self.object: GameObject = ProImageObject()
         self.assertTrue(
             self.object.path == ""
@@ -447,6 +496,7 @@ class Test4ProImageObject(unittest.TestCase):
         )
 
     def test2_init(self):
+        """Тестирование метода __init__"""
         self.assertTrue(
             self.object.path == r"tests\apple.png"
             and self.object.name == "test1"
@@ -474,6 +524,7 @@ class Test4ProImageObject(unittest.TestCase):
         )
 
     def test3_start(self):
+        """Тестирование метода start"""
         self.object.start()
         self.assertTrue(
             imageobject_textures[r"tests\apple.png"],
@@ -481,6 +532,7 @@ class Test4ProImageObject(unittest.TestCase):
         )
 
     def test4_start(self):
+        """Тестирование метода start"""
         self.object.start()
         self.object.start()
         self.assertTrue(
@@ -489,6 +541,7 @@ class Test4ProImageObject(unittest.TestCase):
         )
 
     def test5_update(self):
+        """Тестирование метода update"""
         self.object.start()
         self.object.collider = None
         self.object.update()
@@ -499,6 +552,7 @@ class Test4ProImageObject(unittest.TestCase):
         )
 
     def test6_update(self):
+        """Тестирование метода update"""
         self.object.start()
         self.object.update()
         self.assertTrue(
@@ -509,7 +563,10 @@ class Test4ProImageObject(unittest.TestCase):
 
 
 class Test5TextObject(unittest.TestCase):
+    """Тестирование класса Vector2"""
+
     def setUp(self):
+        """Код, выполняемый перед каждым тестом"""
         pyray.set_trace_log_level(pyray.LOG_NONE)
         pyray.init_window(10, 10, "test window")
         self.object: GameObject = TextObject(
@@ -528,9 +585,11 @@ class Test5TextObject(unittest.TestCase):
         )
 
     def tearDown(self):
+        """Код, выполняемый после каждого теста"""
         pyray.close_window()
 
     def test01_init(self):
+        """Тестирование метода __init__"""
         self.object: GameObject = TextObject()
         self.assertTrue(
             self.object.path == ""
@@ -557,6 +616,7 @@ class Test5TextObject(unittest.TestCase):
         )
 
     def test02_init(self):
+        """Тестирование метода __init__"""
         self.assertTrue(
             self.object.path == "tests\ascii.png"
             and self.object.name == "test1"
@@ -584,6 +644,7 @@ class Test5TextObject(unittest.TestCase):
         )
 
     def test03_load_font(self):
+        """Тестирование метода load_font"""
         self.object.load_font(10)
         self.assertTrue(
             10 in textobject_fonts[self.object.path],
@@ -591,6 +652,7 @@ class Test5TextObject(unittest.TestCase):
         )
 
     def test04_load_font(self):
+        """Тестирование метода load_font"""
         self.object.load_font(10)
         self.object.load_font(10)
         self.assertTrue(
@@ -599,6 +661,7 @@ class Test5TextObject(unittest.TestCase):
         )
 
     def test05_start(self):
+        """Тестирование метода start"""
         self.object = TextObject()
         self.object.start()
         self.assertTrue(
@@ -607,6 +670,7 @@ class Test5TextObject(unittest.TestCase):
         )
 
     def test06_start(self):
+        """Тестирование метода start"""
         self.object.start()
         self.assertTrue(
             16 in textobject_fonts[self.object.path],
@@ -614,6 +678,7 @@ class Test5TextObject(unittest.TestCase):
         )
 
     def test07_update(self):
+        """Тестирование метода update"""
         self.object = TextObject()
         self.object.start()
         self.object.update()
@@ -623,6 +688,7 @@ class Test5TextObject(unittest.TestCase):
         )
 
     def test08_update(self):
+        """Тестирование метода update"""
         self.object.start()
         self.object.update()
         self.assertTrue(
@@ -632,12 +698,14 @@ class Test5TextObject(unittest.TestCase):
         )
 
     def test09__getattr__(self):
+        """Тестирование метода __getattr__"""
         self.assertTrue(
             self.object.name == "test1",
             "Неправильный ответ на тесте 9, в методе __getattr__ (TextObject)",
         )
 
     def test10__getattr__(self):
+        """Тестирование метода __getattr__"""
         self.assertTrue(
             str(self.object._absolute_collider.position) == "10.0 10.0"
             and str(self.object._absolute_collider.size) == "10.0 10.0",
@@ -645,18 +713,21 @@ class Test5TextObject(unittest.TestCase):
         )
 
     def test11__getattr__(self):
+        """Тестирование метода __getattr__"""
         self.assertTrue(
             self.object.z_index == 2,
             "Неправильный ответ на тесте 11, в методе __getattr__ (TextObject)",
         )
 
     def test12__getattr__(self):
+        """Тестирование метода __getattr__"""
         self.assertTrue(
             self.object.font_size == 16,
             "Неправильный ответ на тесте 12, в методе __getattr__ (TextObject)",
         )
 
     def test13__setattr__(self):
+        """Тестирование метода __setattr__"""
         self.object.name = "test2"
         self.assertTrue(
             self.object.name == "test2",
@@ -664,6 +735,7 @@ class Test5TextObject(unittest.TestCase):
         )
 
     def test14__setattr__(self):
+        """Тестирование метода __setattr__"""
         self.object.FORCE_z_index = 3
         self.assertTrue(
             self.object._z_index == 3,
@@ -671,6 +743,7 @@ class Test5TextObject(unittest.TestCase):
         )
 
     def test15__setattr__(self):
+        """Тестирование метода __setattr__"""
         self.object.object_list = GameObjectList(objects=[self.object], do_copy=False)
         self.object.object_list_index = 0
         self.object.z_index = 3
@@ -680,6 +753,7 @@ class Test5TextObject(unittest.TestCase):
         )
 
     def test16__setattr__(self):
+        """Тестирование метода __setattr__"""
         self.object.z_index = 3
         self.assertTrue(
             self.object.z_index == 3,
@@ -687,6 +761,7 @@ class Test5TextObject(unittest.TestCase):
         )
 
     def test17__setattr__(self):
+        """Тестирование метода __setattr__"""
         self.object.font_size = 3
         self.assertTrue(
             self.object.font_size == 3 and 3 in textobject_fonts[self.object.path],
@@ -695,12 +770,16 @@ class Test5TextObject(unittest.TestCase):
 
 
 class Test6Camera(unittest.TestCase):
+    """Тестирование класса Vector2"""
+
     def setUp(self):
+        """Код, выполняемый перед каждым тестом"""
         self.camera: Camera = Camera(
             position=Vector2(10, 10), size=Vector2(10, 10), scale=2, is_active=False
         )
 
     def test01_init(self):
+        """Тестирование метода __init__"""
         self.camera: Camera = Camera()
         self.assertTrue(
             str(self.camera.position) == "0.0 0.0"
@@ -711,6 +790,7 @@ class Test6Camera(unittest.TestCase):
         )
 
     def test02_init(self):
+        """Тестирование метода __init__"""
         self.assertTrue(
             str(self.camera.position) == "10.0 10.0"
             and str(self.camera.size) == "10.0 10.0"
@@ -720,6 +800,7 @@ class Test6Camera(unittest.TestCase):
         )
 
     def test03_check_object(self):
+        """Тестирование метода check_object"""
         self.camera.scale = 1
         object: GameObject = GameObject(position=Vector2(15, 15), size=Vector2(1, 1))
         self.assertTrue(
@@ -728,6 +809,7 @@ class Test6Camera(unittest.TestCase):
         )
 
     def test04_check_object(self):
+        """Тестирование метода check_object"""
         self.camera.scale = 2
         object: GameObject = GameObject(position=Vector2(14, 14), size=Vector2(10, 10))
         self.assertTrue(
@@ -736,6 +818,7 @@ class Test6Camera(unittest.TestCase):
         )
 
     def test05_check_object(self):
+        """Тестирование метода check_object"""
         self.camera.scale = 2
         object: GameObject = GameObject(position=Vector2(15, 15), size=Vector2(10, 10))
         self.assertFalse(
@@ -744,6 +827,7 @@ class Test6Camera(unittest.TestCase):
         )
 
     def test06_world_to_screen_point(self):
+        """Тестирование метода world_to_screen_point"""
         self.camera.scale = 1
         vector: Vector2 = Vector2(15, 15)
         self.assertFalse(
@@ -752,6 +836,7 @@ class Test6Camera(unittest.TestCase):
         )
 
     def test07_world_to_screen_point(self):
+        """Тестирование метода world_to_screen_point"""
         self.camera.scale = 2
         vector: Vector2 = Vector2(12, 12)
         self.assertFalse(
@@ -760,6 +845,7 @@ class Test6Camera(unittest.TestCase):
         )
 
     def test08_world_to_screen_point(self):
+        """Тестирование метода world_to_screen_point"""
         self.camera.scale = 2
         vector: Vector2 = Vector2(10, 10)
         self.assertFalse(
@@ -768,6 +854,7 @@ class Test6Camera(unittest.TestCase):
         )
 
     def test09_screen_to_world_point(self):
+        """Тестирование метода screen_to_world_point"""
         self.camera.scale = 1
         vector: Vector2 = Vector2(5, 5)
         self.assertFalse(
@@ -776,6 +863,7 @@ class Test6Camera(unittest.TestCase):
         )
 
     def test10_screen_to_world_point(self):
+        """Тестирование метода screen_to_world_point"""
         self.camera.scale = 2
         vector: Vector2 = Vector2(4, 4)
         self.assertFalse(
@@ -784,6 +872,7 @@ class Test6Camera(unittest.TestCase):
         )
 
     def test11_screen_to_world_point(self):
+        """Тестирование метода screen_to_world_point"""
         self.camera.scale = 2
         vector: Vector2 = Vector2(0, 0)
         self.assertFalse(
@@ -792,6 +881,7 @@ class Test6Camera(unittest.TestCase):
         )
 
     def test12_world_to_screen_size(self):
+        """Тестирование метода world_to_screen_size"""
         self.camera.scale = 1
         vector: Vector2 = Vector2(5, 5)
         self.assertFalse(
@@ -800,6 +890,7 @@ class Test6Camera(unittest.TestCase):
         )
 
     def test13_world_to_screen_size(self):
+        """Тестирование метода world_to_screen_size"""
         self.camera.scale = 2
         vector: Vector2 = Vector2(2, 2)
         self.assertFalse(
@@ -808,6 +899,7 @@ class Test6Camera(unittest.TestCase):
         )
 
     def test14_world_to_screen_size(self):
+        """Тестирование метода world_to_screen_size"""
         self.camera.scale = 2
         vector: Vector2 = Vector2(0, 0)
         self.assertFalse(
@@ -816,6 +908,7 @@ class Test6Camera(unittest.TestCase):
         )
 
     def test15_screen_to_world_size(self):
+        """Тестирование метода screen_to_world_size"""
         self.camera.scale = 1
         vector: Vector2 = Vector2(5, 5)
         self.assertFalse(
@@ -824,6 +917,7 @@ class Test6Camera(unittest.TestCase):
         )
 
     def test16_screen_to_world_size(self):
+        """Тестирование метода screen_to_world_size"""
         self.camera.scale = 2
         vector: Vector2 = Vector2(4, 4)
         self.assertFalse(
@@ -832,6 +926,7 @@ class Test6Camera(unittest.TestCase):
         )
 
     def test17_screen_to_world_size(self):
+        """Тестирование метода screen_to_world_size"""
         self.camera.scale = 2
         vector: Vector2 = Vector2(0, 0)
         self.assertFalse(

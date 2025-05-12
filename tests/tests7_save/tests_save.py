@@ -1,3 +1,5 @@
+"""Тестирование файла save.py"""
+
 import unittest
 
 from baselogic.objects import GameObject, RectObject, Camera
@@ -6,8 +8,13 @@ from baselogic.colliders import Collider
 from baselogic.scene import Scene, GameObjectList
 from save.save import SaveManager
 
-class Tests2FontManager(unittest.TestCase):
+
+class TestsSaveManager(unittest.TestCase):
+    """Тестирование класса SaveManager"""
+
     def setUp(self):
+        """Код, выполняемый перед каждым тестом"""
+
         self.object1: GameObject = GameObject(
             name="test1",
             tags={"tag1", "tag2", "unique1", "no-hover"},
@@ -69,16 +76,19 @@ class Tests2FontManager(unittest.TestCase):
         )
         self.scene.objects = self.objectlist
         self.scene.uiobjects = self.uiobjectlist
-        self.savemanager : SaveManager = SaveManager(r"tests\tests7_save\save_scene.txt")
-
+        self.savemanager: SaveManager = SaveManager(r"tests\tests7_save\save_scene.txt")
 
     def test01__init__(self):
+        """Тестирование метода __init__"""
+
         self.assertTrue(
             self.savemanager.file == r"tests\tests7_save\save_scene.txt",
             "Неправильный ответ на тесте 1, в методе __init__ (SaveManager)",
         )
 
     def test02__init__(self):
+        """Тестирование метода __init__"""
+
         self.savemanager = SaveManager("test")
         self.assertTrue(
             self.savemanager.file == r"test",
@@ -86,6 +96,8 @@ class Tests2FontManager(unittest.TestCase):
         )
 
     def test03_save_scene(self):
+        """Тестирование метода save_scene"""
+
         self.savemanager.save_scene(self.scene)
         self.assertTrue(
             1,
@@ -93,13 +105,17 @@ class Tests2FontManager(unittest.TestCase):
         )
 
     def test04_save_scene(self):
+        """Тестирование метода save_scene"""
+
         self.savemanager = SaveManager("test")
         self.assertTrue(
             1,
             "Неправильный ответ на тесте 4, в методе save_scene (SaveManager)",
         )
 
-    def test05_save_scene(self):
+    def test05_load_scene(self):
+        """Тестирование метода load_scene"""
+
         self.savemanager.save_scene(self.scene)
         self.scene = self.savemanager.load_scene()
         self.assertTrue(
@@ -108,7 +124,9 @@ class Tests2FontManager(unittest.TestCase):
             "Неправильный ответ на тесте 5, в методе load_scene (SaveManager)",
         )
 
-    def test06_save_scene(self):
+    def test06_load_scene(self):
+        """Тестирование метода load_scene"""
+
         self.savemanager.save_scene(self.scene)
         self.scene = self.savemanager.load_scene()
         self.savemanager.save_scene(self.scene)
@@ -118,6 +136,7 @@ class Tests2FontManager(unittest.TestCase):
             and type(self.scene.camera).__name__ == "Camera",
             "Неправильный ответ на тесте 6, в методе load_scene (SaveManager)",
         )
+
 
 if __name__ == "__main__":
     unittest.main()
