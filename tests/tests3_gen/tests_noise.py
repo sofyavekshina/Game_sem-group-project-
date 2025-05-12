@@ -2,7 +2,13 @@
 
 import unittest
 
-from gen.noise import *
+from random import Random
+from gen.noise import (
+    AbstractGenerationRule,
+    Noise2D,
+    RandomNoise,
+    CombinedGenerationRule,
+)
 
 
 class Test1AbstractGenerationRule(unittest.TestCase):

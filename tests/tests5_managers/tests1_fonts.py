@@ -1,10 +1,11 @@
 """Тестирование файла fonts.py"""
 
 import unittest
+from unittest.mock import patch
+
 import pyray
 
-from unittest.mock import patch
-from managers.fonts import *
+from managers.fonts import FontManager, FontSizeCollection
 
 
 class Tests1FontSizeCollection(unittest.TestCase):
@@ -71,7 +72,7 @@ class Tests1FontSizeCollection(unittest.TestCase):
 
         self.object.load(r"tests\ascii.png", 10)
         self.assertTrue(
-            self.object._FontSizeCollection__fonts[10] != None,
+            self.object._FontSizeCollection__fonts[10] is not None,
             "Неправильный ответ на тесте 5, в методе load (FontSizeCollection)",
         )
 
@@ -81,7 +82,7 @@ class Tests1FontSizeCollection(unittest.TestCase):
         self.object.load(r"tests\ascii.png", 10)
         self.object.load(r"tests\ascii.png", 10)
         self.assertTrue(
-            self.object._FontSizeCollection__fonts[10] != None,
+            self.object._FontSizeCollection__fonts[10] is not None,
             "Неправильный ответ на тесте 6, в методе load (FontSizeCollection)",
         )
 
@@ -90,7 +91,7 @@ class Tests1FontSizeCollection(unittest.TestCase):
 
         self.object.load(r"tests\ascii.png", 10)
         self.assertTrue(
-            self.object[10] != None,
+            self.object[10] is not None,
             "Неправильный ответ на тесте 7, в методе __getitem__ (FontSizeCollection)",
         )
 
@@ -100,7 +101,7 @@ class Tests1FontSizeCollection(unittest.TestCase):
         self.object.load(r"tests\ascii.png", 10)
         self.object.load(r"tests\ascii.png", 10)
         self.assertTrue(
-            self.object[10] != None,
+            self.object[10] is not None,
             "Неправильный ответ на тесте 8, в методе __getitem__ (FontSizeCollection)",
         )
 
@@ -110,7 +111,7 @@ class Tests1FontSizeCollection(unittest.TestCase):
         font: pyray.Font = pyray.load_font_ex(r"tests\ascii.png", 10, None, 0)
         self.object[10] = font
         self.assertTrue(
-            self.object[10] != None,
+            self.object[10] is not None,
             "Неправильный ответ на тесте 9, в методе __setitem__ (FontSizeCollection)",
         )
 
@@ -121,7 +122,7 @@ class Tests1FontSizeCollection(unittest.TestCase):
         self.object[10] = font
         self.object[10] = font
         self.assertTrue(
-            self.object[10] != None,
+            self.object[10] is not None,
             "Неправильный ответ на тесте 10, в методе __setitem__ (FontSizeCollection)",
         )
 
@@ -178,7 +179,7 @@ class Tests2FontManager(unittest.TestCase):
             r"tests\ascii.png": FontSizeCollection({10: font})
         }
         self.assertTrue(
-            self.object._FontManager__fonts[r"tests\ascii.png"] != None,
+            self.object._FontManager__fonts[r"tests\ascii.png"] is not None,
             "Неправильный ответ на тесте 2, в методе __init__ (FontManager)",
         )
 
@@ -211,7 +212,7 @@ class Tests2FontManager(unittest.TestCase):
 
         self.object.load(r"tests\ascii.png", 10)
         self.assertTrue(
-            self.object._FontManager__fonts[r"tests\ascii.png"] != None,
+            self.object._FontManager__fonts[r"tests\ascii.png"] is not None,
             "Неправильный ответ на тесте 5, в методе load (FontManager)",
         )
 
@@ -221,7 +222,7 @@ class Tests2FontManager(unittest.TestCase):
         self.object.load(r"tests\ascii.png", 10)
         self.object.load(r"tests\ascii.png", 10)
         self.assertTrue(
-            self.object._FontManager__fonts[r"tests\ascii.png"] != None,
+            self.object._FontManager__fonts[r"tests\ascii.png"] is not None,
             "Неправильный ответ на тесте 6, в методе load (FontManager)",
         )
 
@@ -230,7 +231,7 @@ class Tests2FontManager(unittest.TestCase):
 
         self.object.load(r"tests\ascii.png", 10)
         self.assertTrue(
-            self.object[r"tests\ascii.png"] != None,
+            self.object[r"tests\ascii.png"] is not None,
             "Неправильный ответ на тесте 7, в методе __getitem__ (FontManager)",
         )
 
@@ -240,7 +241,7 @@ class Tests2FontManager(unittest.TestCase):
         self.object.load(r"tests\ascii.png", 10)
         self.object.load(r"tests\ascii.png", 10)
         self.assertTrue(
-            self.object[r"tests\ascii.png"] != None,
+            self.object[r"tests\ascii.png"] is not None,
             "Неправильный ответ на тесте 8, в методе __getitem__ (FontManager)",
         )
 
@@ -250,7 +251,7 @@ class Tests2FontManager(unittest.TestCase):
         font: pyray.Font = pyray.load_font_ex(r"tests\ascii.png", 10, None, 0)
         self.object[r"tests\ascii.png"] = font
         self.assertTrue(
-            self.object[r"tests\ascii.png"] != None,
+            self.object[r"tests\ascii.png"] is not None,
             "Неправильный ответ на тесте 9, в методе __setitem__ (FontManager)",
         )
 
@@ -261,7 +262,7 @@ class Tests2FontManager(unittest.TestCase):
         self.object[r"tests\ascii.png"] = FontSizeCollection({10: font})
         self.object[r"tests\ascii.png"] = FontSizeCollection({10: font})
         self.assertTrue(
-            self.object[r"tests\ascii.png"] != None,
+            self.object[r"tests\ascii.png"] is not None,
             "Неправильный ответ на тесте 10, в методе __setitem__ (FontManager)",
         )
 

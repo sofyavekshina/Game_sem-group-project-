@@ -5,8 +5,8 @@ import unittest
 from unittest.mock import patch
 from baselogic.math import Vector2
 from baselogic.colliders import Collider
-from baselogic.scene import *
-from baselogic.objects import *
+from baselogic.scene import GameObjectList, Scene, SceneManager
+from baselogic.objects import GameObject, RectObject, Camera
 
 
 class Test1GameObjectList(unittest.TestCase):
@@ -55,7 +55,7 @@ class Test1GameObjectList(unittest.TestCase):
             self.objectlist.objects == []
             and self.objectlist.z_index_sorted == []
             and self.objectlist.collider_sorted == []
-            and self.objectlist.scene == None,
+            and self.objectlist.scene is None,
             "Неправильный ответ на тесте 1, в методе __init__ (GameObjectList)",
         )
 
@@ -169,7 +169,7 @@ class Test1GameObjectList(unittest.TestCase):
         """Тестирование метода get_by_id"""
 
         self.assertTrue(
-            self.objectlist.get_by_id(-1) == None,
+            self.objectlist.get_by_id(-1) is None,
             "Неправильный ответ на тесте 12, в методе get_by_id (GameObjectList)",
         )
 
@@ -185,7 +185,7 @@ class Test1GameObjectList(unittest.TestCase):
         """Тестирование метода get_first_by_name"""
 
         self.assertTrue(
-            self.objectlist.get_first_by_name("test3") == None,
+            self.objectlist.get_first_by_name("test3") is None,
             "Неправильный ответ на тесте 14, в методе get_first_by_name (GameObjectList)",
         )
 
@@ -218,7 +218,7 @@ class Test1GameObjectList(unittest.TestCase):
         """Тестирование метода get_first_by_tag"""
 
         self.assertTrue(
-            self.objectlist.get_first_by_tag("tag4") == None,
+            self.objectlist.get_first_by_tag("tag4") is None,
             "Неправильный ответ на тесте 18, в методе get_first_by_tag (GameObjectList)",
         )
 

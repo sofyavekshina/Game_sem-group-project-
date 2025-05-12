@@ -1,8 +1,9 @@
 """Тестирование файла colliders.py"""
 
 import unittest
+import copy
 
-from baselogic.colliders import *
+from baselogic.colliders import Collider, check_collision, check_collision_force
 from baselogic.objects import GameObject
 from baselogic.scene import GameObjectList
 from baselogic.math import Vector2
@@ -10,6 +11,11 @@ from baselogic.math import Vector2
 
 class Test1Collider(unittest.TestCase):
     """Тестирование класса Collider"""
+
+    def setUp(self):
+        """Код, выполняемый перед каждым тестом"""
+
+        self.collider: Collider
 
     def test1__init__(self):
         """Тестирование метода __init__"""
@@ -19,7 +25,7 @@ class Test1Collider(unittest.TestCase):
             (self.collider.position.x, self.collider.position.y) == (0, 0)
             and (self.collider.size.x, self.collider.size.y) == (0, 0)
             and self.collider._z_index == 0
-            and self.collider.gameobject == None
+            and self.collider.gameobject is None
             and self.collider.no_copy == ["gameobject"],
             "Неправильный ответ на тесте 1, в методе __init__ (Collider)",
         )
@@ -49,7 +55,7 @@ class Test1Collider(unittest.TestCase):
             (self.collider.position.x, self.collider.position.y) == (0, 0)
             and (self.collider.size.x, self.collider.size.y) == (0, 0)
             and self.collider._z_index == 0
-            and self.collider.gameobject == None
+            and self.collider.gameobject is None
             and self.collider.no_copy == ["gameobject"],
             "Неправильный ответ на тесте 3, в методе __deepcopy__ (Collider)",
         )
@@ -65,7 +71,7 @@ class Test1Collider(unittest.TestCase):
             (self.collider.position.x, self.collider.position.y) == (10, 10)
             and (self.collider.size.x, self.collider.size.y) == (5, 5)
             and self.collider._z_index == 1
-            and self.collider.gameobject == None
+            and self.collider.gameobject is None
             and self.collider.no_copy == ["gameobject"],
             "Неправильный ответ на тесте 4, в методе __deepcopy__ (Collider)",
         )

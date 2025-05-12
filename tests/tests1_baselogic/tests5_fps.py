@@ -3,8 +3,8 @@
 import unittest
 import time
 
-from baselogic.fps import *
 from unittest.mock import patch
+from baselogic.fps import FPSmanager
 
 
 class TestsFPSManager(unittest.TestCase):
@@ -19,11 +19,11 @@ class TestsFPSManager(unittest.TestCase):
         """Тестирование метода __init__"""
 
         self.assertTrue(
-            self.object._FPSmanager__fps == 60
+            self.object.get_fps() == 60
             and abs(self.object._FPSmanager__last_frame_time - time.time()) < 5
-            and self.object._FPSmanager__deltatime == 1 / 60
-            and self.object._FPSmanager__frames_passed == 0
-            and self.object._FPSmanager__frames_passed_second == 0,
+            and self.object.get_deltatime() == 1 / 60
+            and self.object.get_frame() == 0
+            and self.object.get_second_frame() == 0,
             "Неправильный ответ на тесте 1, в методе __init__ (FPSmanager)",
         )
 
@@ -33,11 +33,11 @@ class TestsFPSManager(unittest.TestCase):
         manager: FPSmanager = FPSmanager()
         manager._FPSmanager__fps = 30
         self.assertTrue(
-            self.object._FPSmanager__fps == 30
+            self.object.get_fps() == 30
             and abs(self.object._FPSmanager__last_frame_time - time.time()) < 5
-            and self.object._FPSmanager__deltatime == 1 / 60
-            and self.object._FPSmanager__frames_passed == 0
-            and self.object._FPSmanager__frames_passed_second == 0,
+            and self.object.get_deltatime() == 1 / 60
+            and self.object.get_frame() == 0
+            and self.object.get_second_frame() == 0,
             "Неправильный ответ на тесте 2, в методе __init__ (FPSmanager)",
         )
 

@@ -3,13 +3,14 @@
 import unittest
 
 from unittest.mock import patch
-from baselogic.objects import *
+from baselogic.objects import GameObject, RectObject, Camera
 from baselogic.colliders import Collider
 from baselogic.scene import GameObjectList, Scene
-from baselogic.render import Render, PyrayRenderRect
-from baselogic.math import Vector2
-from managers.fonts import FontManager
-from field.field import *
+from baselogic.render import PyrayRenderRect
+from baselogic.math import Vector2, Vector2Int
+from field.field import SelectionFrame, Field
+from tiles.tiles import Tile
+from units.units import MovingBehaviour
 
 
 class Test1SelectionFrame(unittest.TestCase):
@@ -74,20 +75,20 @@ class Test1SelectionFrame(unittest.TestCase):
             self.object.name == "select frame"
             and str(self.object.position) == "0.0 0.0"
             and str(self.object.size) == "0.0 0.0"
-            and self.object._z_index == 9
+            and self.object.z_index == 9
             and str(self.object.collider.position) == "0.0 0.0"
             and str(self.object.collider.size) == "1.0 1.0"
-            and self.object.collider._z_index == 0
+            and self.object.collider.z_index == 0
             and self.object.display.__name__ == "PyrayRenderRect"
-            and self.object.is_active == True
+            and self.object.is_active is True
             and self.object.color == (40, 60, 180, 100)
             and self.object.tags == {"no-hover", "select-frame"}
-            and str(self.object._absolute_collider.position) == "0.0 0.0"
-            and str(self.object._absolute_collider.size) == "1.0 1.0"
+            and str(self.object.absolute_collider.position) == "0.0 0.0"
+            and str(self.object.absolute_collider.size) == "1.0 1.0"
             and self.object.collizions == set()
-            and self.object.awakened == False
-            and self.object.object_list == None
-            and self.object.object_list_index == None
+            and self.object.awakened is False
+            and self.object.object_list is None
+            and self.object.object_list_index is None
             and self.object.no_copy == ["object_list", "object_list_index", "id"]
             and self.object.id == 254,
             "Неправильный ответ на тесте 1, в методе __init__ (SelectionFrame)",
@@ -100,20 +101,20 @@ class Test1SelectionFrame(unittest.TestCase):
             self.object.name == "test"
             and str(self.object.position) == "10.0 10.0"
             and str(self.object.size) == "10.0 10.0"
-            and self.object._z_index == 10
+            and self.object.z_index == 10
             and str(self.object.collider.position) == "10.0 10.0"
             and str(self.object.collider.size) == "10.0 10.0"
-            and self.object.collider._z_index == 5
+            and self.object.collider.z_index == 5
             and self.object.display.__name__ == "PyrayRenderRect"
-            and self.object.is_active == True
+            and self.object.is_active is True
             and self.object.color == (10, 10, 10, 10)
             and self.object.tags == {"a", "b", "c", "no-hover", "select-frame"}
-            and str(self.object._absolute_collider.position) == "10.0 10.0"
-            and str(self.object._absolute_collider.size) == "10.0 10.0"
+            and str(self.object.absolute_collider.position) == "10.0 10.0"
+            and str(self.object.absolute_collider.size) == "10.0 10.0"
             and self.object.collizions == set()
-            and self.object.awakened == False
-            and self.object.object_list == None
-            and self.object.object_list_index == None
+            and self.object.awakened is False
+            and self.object.object_list is None
+            and self.object.object_list_index is None
             and self.object.no_copy == ["object_list", "object_list_index", "id"]
             and self.object.id == 259,
             "Неправильный ответ на тесте 2, в методе __init__ (SelectionFrame)",
@@ -210,48 +211,50 @@ class Test1SelectionFrame(unittest.TestCase):
     def test09_on_collision_enter(self):
         """Тестирование метода on_collision_enter"""
 
-        object: GameObject = GameObject()
-        object.add_tag("unit", "movable")
-        self.object.on_collision_enter(object)
+        newobject: GameObject = GameObject()
+        newobject.add_tag("unit", "movable")
+        self.object.on_collision_enter(newobject)
         self.assertTrue(
-            object.check_tag("selected")
-            and object.id in [obj.id for obj in self.object.field.selected_units],
+            newobject.check_tag("selected")
+            and newobject.id in [obj.id for obj in self.object.field.selected_units],
             "Неправильный ответ на тесте 9, в методе on_collision_enter (SelectionFrame)",
         )
 
     def test10_on_collision_enter(self):
         """Тестирование метода on_collision_enter"""
 
-        object: GameObject = GameObject()
-        self.object.on_collision_enter(object)
+        newobject: GameObject = GameObject()
+        self.object.on_collision_enter(newobject)
         self.assertTrue(
-            not object.check_tag("selected")
-            and not object.id in [obj.id for obj in self.object.field.selected_units],
+            not newobject.check_tag("selected")
+            and not newobject.id
+            in [obj.id for obj in self.object.field.selected_units],
             "Неправильный ответ на тесте 10, в методе on_collision_enter (SelectionFrame)",
         )
 
     def test09_on_collision_exit(self):
         """Тестирование метода on_collision_exit"""
 
-        object: GameObject = GameObject()
-        object.add_tag("unit", "movable", "selected")
-        self.object.on_collision_exit(object)
+        newobject: GameObject = GameObject()
+        newobject.add_tag("unit", "movable", "selected")
+        self.object.on_collision_exit(newobject)
         self.assertTrue(
-            not object.check_tag("selected")
-            and not object.id in [obj.id for obj in self.object.field.selected_units],
+            not newobject.check_tag("selected")
+            and not newobject.id
+            in [obj.id for obj in self.object.field.selected_units],
             "Неправильный ответ на тесте 9, в методе on_collision_exit (SelectionFrame)",
         )
 
     def test10_on_collision_exit(self):
         """Тестирование метода on_collision_exit"""
 
-        object: GameObject = GameObject()
-        object.add_tag("selected")
-        self.object.field.selected_units.add(object, False)
-        self.object.on_collision_exit(object)
+        newobject: GameObject = GameObject()
+        newobject.add_tag("selected")
+        self.object.field.selected_units.add(newobject, False)
+        self.object.on_collision_exit(newobject)
         self.assertTrue(
-            object.check_tag("selected")
-            and object.id in [obj.id for obj in self.object.field.selected_units],
+            newobject.check_tag("selected")
+            and newobject.id in [obj.id for obj in self.object.field.selected_units],
             "Неправильный ответ на тесте 10, в методе on_collision_exit (SelectionFrame)",
         )
 
@@ -338,19 +341,19 @@ class Test2Field(unittest.TestCase):
             and str(self.field.collider.size) == "1.0 1.0"
             and self.field._passability_map == []
             and self.field._tile_map == []
-            and self.field.passability_changed == True
+            and self.field.passability_changed is True
             and self.field._z_index == 10
             and self.field.collider._z_index == 0
-            and self.field.display == None
-            and self.field.is_active == True
+            and self.field.display is None
+            and self.field.is_active is True
             and self.field.color == (255, 255, 255, 255)
             and self.field.tags == {"no-hover", "field"}
             and str(self.field._absolute_collider.position) == "0.0 0.0"
             and str(self.field._absolute_collider.size) == "1.0 1.0"
             and self.field.collizions == set()
-            and self.field.awakened == False
-            and self.field.object_list == None
-            and self.field.object_list_index == None
+            and self.field.awakened is False
+            and self.field.object_list is None
+            and self.field.object_list_index is None
             and self.field.no_copy == ["object_list", "object_list_index", "id"]
             and self.field.id == 319,
             "Неправильный ответ на тесте 1, в методе __init__ (Field)",
@@ -369,19 +372,19 @@ class Test2Field(unittest.TestCase):
             and str(self.field.collider.size) == "1.0 1.0"
             and self.field._passability_map == [[2.0, 2.0], [2.0, 2.0]]
             and self.field._tile_map == [[None, None], [None, None]]
-            and self.field.passability_changed == True
+            and self.field.passability_changed is True
             and self.field._z_index == 10
             and self.field.collider._z_index == 10
-            and self.field.display == None
-            and self.field.is_active == False
+            and self.field.display is None
+            and self.field.is_active is False
             and self.field.color == (255, 255, 255, 255)
             and self.field.tags == {"no-hover", "field"}
             and str(self.field._absolute_collider.position) == "10.0 0.0"
             and str(self.field._absolute_collider.size) == "1.0 1.0"
             and self.field.collizions == set()
-            and self.field.awakened == False
-            and self.field.object_list == None
-            and self.field.object_list_index == None
+            and self.field.awakened is False
+            and self.field.object_list is None
+            and self.field.object_list_index is None
             and self.field.no_copy == ["object_list", "object_list_index", "id"]
             and self.field.id == 323,
             "Неправильный ответ на тесте 2, в методе __init__ (Field)",
@@ -396,7 +399,6 @@ class Test2Field(unittest.TestCase):
         self.field.selection_frame.is_active = False
         self.field.on_hover(Vector2())
         mock_start_selection.assert_called_once()
-        self.assertTrue(1, "Неправильный ответ на тесте 3, в методе on_hover (Field)")
 
     @patch("pyray.is_mouse_button_down")
     @patch("pyray.is_mouse_button_up")
@@ -410,7 +412,6 @@ class Test2Field(unittest.TestCase):
         mock_is_mouse_button_up.return_value = True
         self.field.on_hover(Vector2())
         mock_end_selection.assert_called_once()
-        self.assertTrue(1, "Неправильный ответ на тесте 4, в методе on_hover (Field)")
 
     @patch("pyray.is_mouse_button_down")
     @patch("pyray.is_mouse_button_up")
@@ -433,7 +434,6 @@ class Test2Field(unittest.TestCase):
         self.field.selected_units[0].actions = [MovingBehaviour()]
         self.field.on_hover(Vector2())
         mock_action.assert_called_once()
-        self.assertTrue(1, "Неправильный ответ на тесте 5, в методе on_hover (Field)")
 
     def test06_get_tile(self):
         """Тестирование метода get_tile"""

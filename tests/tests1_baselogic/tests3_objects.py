@@ -2,15 +2,26 @@
 
 import unittest
 import pyray
+import copy
 
-from baselogic.objects import *
+from baselogic.objects import (
+    GameObject,
+    RectObject,
+    ImageObject,
+    ProImageObject,
+    TextObject,
+    Camera,
+)
 from baselogic.colliders import Collider
 from baselogic.math import Vector2
 from baselogic.scene import GameObjectList
-from baselogic.render import Render, PyrayRenderRect
-from managers.fonts import FontManager
 from managers.textures import TextureManager
+from managers.fonts import FontManager
 
+
+imageobject_textures = TextureManager()
+
+textobject_fonts = FontManager()
 
 class Test1GameObject(unittest.TestCase):
     """Тестирование класса Collider"""
@@ -35,16 +46,16 @@ class Test1GameObject(unittest.TestCase):
             and str(self.object.position) == "0.0 0.0"
             and str(self.object.size) == "0.0 0.0"
             and self.object._z_index == 0
-            and self.object.collider == None
-            and self.object.display == None
-            and self.object.is_active == True
+            and self.object.collider is None
+            and self.object.display is None
+            and self.object.is_active is True
             and self.object.color == (255, 255, 255, 255)
             and self.object.tags == set()
-            and self.object._absolute_collider == None
+            and self.object._absolute_collider is None
             and self.object.collizions == set()
-            and self.object.awakened == False
-            and self.object.object_list == None
-            and self.object.object_list_index == None
+            and self.object.awakened is False
+            and self.object.object_list is None
+            and self.object.object_list_index is None
             and self.object.no_copy == ["object_list", "object_list_index", "id"]
             and self.object.id == 4,
             "Неправильный ответ на тесте 1, в методе __init__ (GameObject)",
@@ -57,16 +68,16 @@ class Test1GameObject(unittest.TestCase):
             and str(self.object.position) == "10.0 10.0"
             and str(self.object.size) == "10.0 10.0"
             and self.object._z_index == 2
-            and self.object.collider == None
-            and self.object.display == None
-            and self.object.is_active == False
+            and self.object.collider is None
+            and self.object.display is None
+            and self.object.is_active is False
             and self.object.color == (0, 0, 0, 0)
             and self.object.tags == {"a", "b", "c"}
-            and self.object._absolute_collider == None
+            and self.object._absolute_collider is None
             and self.object.collizions == set()
-            and self.object.awakened == False
-            and self.object.object_list == None
-            and self.object.object_list_index == None
+            and self.object.awakened is False
+            and self.object.object_list is None
+            and self.object.object_list_index is None
             and self.object.no_copy == ["object_list", "object_list_index", "id"]
             and self.object.id == 5,
             "Неправильный ответ на тесте 2, в методе __init__ (GameObject)",
@@ -152,9 +163,9 @@ class Test1GameObject(unittest.TestCase):
 
     def test13__deepcopy__(self):
         """Тестирование метода __deepcopy__"""
-        object: GameObject = GameObject()
-        self.object = copy.deepcopy(object)
-        object.name = "test"
+        newobject: GameObject = GameObject()
+        self.object = copy.deepcopy(newobject)
+        newobject.name = "test"
         self.assertTrue(
             self.object.id == 18 and self.object.name == "object",
             "Неправильный ответ на тесте 13, в методе __deepcopy__ (GameObject)",
@@ -162,11 +173,11 @@ class Test1GameObject(unittest.TestCase):
 
     def test14__deepcopy__(self):
         """Тестирование метода __deepcopy__"""
-        object: GameObject = GameObject()
-        self.object = copy.deepcopy(object)
+        newobject: GameObject = GameObject()
+        self.object = copy.deepcopy(newobject)
         self.object.name = "test"
         self.assertTrue(
-            self.object.id == 21 and object.name == "object",
+            self.object.id == 21 and newobject.name == "object",
             "Неправильный ответ на тесте 14, в методе __deepcopy__ (GameObject)",
         )
 
@@ -180,7 +191,7 @@ class Test1GameObject(unittest.TestCase):
     def test16__getattr__(self):
         """Тестирование метода __getattr__"""
         self.assertTrue(
-            self.object.absolute_collider == None,
+            self.object.absolute_collider is None,
             "Неправильный ответ на тесте 16, в методе __getattr__ (GameObject)",
         )
 
@@ -253,15 +264,15 @@ class Test2RectObject(unittest.TestCase):
             and str(self.object.collider.position) == "0.0 0.0"
             and str(self.object.collider.size) == "1.0 1.0"
             and self.object.display.__name__ == "PyrayRenderRect"
-            and self.object.is_active == True
+            and self.object.is_active is True
             and self.object.color == (255, 255, 255, 255)
             and self.object.tags == set()
             and str(self.object._absolute_collider.position) == "0.0 0.0"
             and str(self.object._absolute_collider.size) == "1.0 1.0"
             and self.object.collizions == set()
-            and self.object.awakened == False
-            and self.object.object_list == None
-            and self.object.object_list_index == None
+            and self.object.awakened is False
+            and self.object.object_list is None
+            and self.object.object_list_index is None
             and self.object.no_copy == ["object_list", "object_list_index", "id"]
             and self.object.id == 30,
             "Неправильный ответ на тесте 1, в методе __init__ (RectObject)",
@@ -277,15 +288,15 @@ class Test2RectObject(unittest.TestCase):
             and str(self.object.collider.position) == "10.0 10.0"
             and str(self.object.collider.size) == "10.0 10.0"
             and self.object.display.__name__ == "PyrayRenderRect"
-            and self.object.is_active == False
+            and self.object.is_active is False
             and self.object.color == (0, 0, 0, 0)
             and self.object.tags == {"a", "b", "c"}
             and str(self.object._absolute_collider.position) == "10.0 10.0"
             and str(self.object._absolute_collider.size) == "10.0 10.0"
             and self.object.collizions == set()
-            and self.object.awakened == False
-            and self.object.object_list == None
-            and self.object.object_list_index == None
+            and self.object.awakened is False
+            and self.object.object_list is None
+            and self.object.object_list_index is None
             and self.object.no_copy == ["object_list", "object_list_index", "id"]
             and self.object.id == 31,
             "Неправильный ответ на тесте 2, в методе __init__ (RectObject)",
@@ -358,15 +369,15 @@ class Test3ImageObject(unittest.TestCase):
             and str(self.object.collider.position) == "0.0 0.0"
             and str(self.object.collider.size) == "1.0 1.0"
             and self.object.display.__name__ == "PyrayRenderImage"
-            and self.object.is_active == True
+            and self.object.is_active is True
             and self.object.color == (255, 255, 255, 255)
             and self.object.tags == set()
             and str(self.object._absolute_collider.position) == "0.0 0.0"
             and str(self.object._absolute_collider.size) == "1.0 1.0"
             and self.object.collizions == set()
-            and self.object.awakened == False
-            and self.object.object_list == None
-            and self.object.object_list_index == None
+            and self.object.awakened is False
+            and self.object.object_list is None
+            and self.object.object_list_index is None
             and self.object.no_copy == ["object_list", "object_list_index", "id"]
             and self.object.id == 36,
             "Неправильный ответ на тесте 1, в методе __init__ (ImageObject)",
@@ -384,15 +395,15 @@ class Test3ImageObject(unittest.TestCase):
             and str(self.object.collider.position) == "10.0 10.0"
             and str(self.object.collider.size) == "10.0 10.0"
             and self.object.display.__name__ == "PyrayRenderImage"
-            and self.object.is_active == False
+            and self.object.is_active is False
             and self.object.color == (0, 0, 0, 0)
             and self.object.tags == {"a", "b", "c"}
             and str(self.object._absolute_collider.position) == "10.0 10.0"
             and str(self.object._absolute_collider.size) == "10.0 10.0"
             and self.object.collizions == set()
-            and self.object.awakened == False
-            and self.object.object_list == None
-            and self.object.object_list_index == None
+            and self.object.awakened is False
+            and self.object.object_list is None
+            and self.object.object_list_index is None
             and self.object.no_copy == ["object_list", "object_list_index", "id"]
             and self.object.id == 37,
             "Неправильный ответ на тесте 2, в методе __init__ (ImageObject)",
@@ -481,15 +492,15 @@ class Test4ProImageObject(unittest.TestCase):
             and str(self.object.collider.position) == "0.0 0.0"
             and str(self.object.collider.size) == "1.0 1.0"
             and self.object.display.__name__ == "PyrayRenderImagePro"
-            and self.object.is_active == True
+            and self.object.is_active is True
             and self.object.color == (255, 255, 255, 255)
             and self.object.tags == set()
             and str(self.object._absolute_collider.position) == "0.0 0.0"
             and str(self.object._absolute_collider.size) == "1.0 1.0"
             and self.object.collizions == set()
-            and self.object.awakened == False
-            and self.object.object_list == None
-            and self.object.object_list_index == None
+            and self.object.awakened is False
+            and self.object.object_list is None
+            and self.object.object_list_index is None
             and self.object.no_copy == ["object_list", "object_list_index", "id"]
             and self.object.id == 43,
             "Неправильный ответ на тесте 1, в методе __init__ (ProImageObject)",
@@ -509,15 +520,15 @@ class Test4ProImageObject(unittest.TestCase):
             and str(self.object.collider.position) == "10.0 10.0"
             and str(self.object.collider.size) == "10.0 10.0"
             and self.object.display.__name__ == "PyrayRenderImagePro"
-            and self.object.is_active == False
+            and self.object.is_active is False
             and self.object.color == (0, 0, 0, 0)
             and self.object.tags == {"a", "b", "c"}
             and str(self.object._absolute_collider.position) == "10.0 10.0"
             and str(self.object._absolute_collider.size) == "10.0 10.0"
             and self.object.collizions == set()
-            and self.object.awakened == False
-            and self.object.object_list == None
-            and self.object.object_list_index == None
+            and self.object.awakened is False
+            and self.object.object_list is None
+            and self.object.object_list_index is None
             and self.object.no_copy == ["object_list", "object_list_index", "id"]
             and self.object.id == 44,
             "Неправильный ответ на тесте 2, в методе __init__ (ProImageObject)",
@@ -600,16 +611,16 @@ class Test5TextObject(unittest.TestCase):
             and str(self.object.position) == "0.0 0.0"
             and str(self.object.size) == "0.0 0.0"
             and self.object._z_index == 0
-            and self.object.collider == None
+            and self.object.collider is None
             and self.object.display.__name__ == "PyrayRenderText"
-            and self.object.is_active == True
+            and self.object.is_active is True
             and self.object.color == (255, 255, 255, 255)
             and self.object.tags == set()
-            and self.object._absolute_collider == None
+            and self.object._absolute_collider is None
             and self.object.collizions == set()
-            and self.object.awakened == False
-            and self.object.object_list == None
-            and self.object.object_list_index == None
+            and self.object.awakened is False
+            and self.object.object_list is None
+            and self.object.object_list_index is None
             and self.object.no_copy == ["object_list", "object_list_index", "id"]
             and self.object.id == 50,
             "Неправильный ответ на тесте 1, в методе __init__ (TextObject)",
@@ -629,15 +640,15 @@ class Test5TextObject(unittest.TestCase):
             and str(self.object.collider.position) == "10.0 10.0"
             and str(self.object.collider.size) == "10.0 10.0"
             and self.object.display.__name__ == "PyrayRenderText"
-            and self.object.is_active == False
+            and self.object.is_active is False
             and self.object.color == (0, 0, 0, 0)
             and self.object.tags == {"a", "b", "c"}
             and str(self.object._absolute_collider.position) == "10.0 10.0"
             and str(self.object._absolute_collider.size) == "10.0 10.0"
             and self.object.collizions == set()
-            and self.object.awakened == False
-            and self.object.object_list == None
-            and self.object.object_list_index == None
+            and self.object.awakened is False
+            and self.object.object_list is None
+            and self.object.object_list_index is None
             and self.object.no_copy == ["object_list", "object_list_index", "id"]
             and self.object.id == 51,
             "Неправильный ответ на тесте 2, в методе __init__ (TextObject)",
@@ -683,7 +694,7 @@ class Test5TextObject(unittest.TestCase):
         self.object.start()
         self.object.update()
         self.assertTrue(
-            self.object._absolute_collider == None,
+            self.object._absolute_collider is None,
             "Неправильный ответ на тесте 7, в методе update (TextObject)",
         )
 
@@ -785,7 +796,7 @@ class Test6Camera(unittest.TestCase):
             str(self.camera.position) == "0.0 0.0"
             and str(self.camera.size) == "0.0 0.0"
             and self.camera.scale == 1.0
-            and self.camera.is_active == True,
+            and self.camera.is_active is True,
             "Неправильный ответ на тесте 1, в методе __init__ (Camera)",
         )
 
@@ -795,34 +806,34 @@ class Test6Camera(unittest.TestCase):
             str(self.camera.position) == "10.0 10.0"
             and str(self.camera.size) == "10.0 10.0"
             and self.camera.scale == 2
-            and self.camera.is_active == False,
+            and self.camera.is_active is False,
             "Неправильный ответ на тесте 2, в методе __init__ (Camera)",
         )
 
     def test03_check_object(self):
         """Тестирование метода check_object"""
         self.camera.scale = 1
-        object: GameObject = GameObject(position=Vector2(15, 15), size=Vector2(1, 1))
+        newobject: GameObject = GameObject(position=Vector2(15, 15), size=Vector2(1, 1))
         self.assertTrue(
-            self.camera.check_object(object),
+            self.camera.check_object(newobject),
             "Неправильный ответ на тесте 3, в методе check_object (CameraObject)",
         )
 
     def test04_check_object(self):
         """Тестирование метода check_object"""
         self.camera.scale = 2
-        object: GameObject = GameObject(position=Vector2(14, 14), size=Vector2(10, 10))
+        newobject: GameObject = GameObject(position=Vector2(14, 14), size=Vector2(10, 10))
         self.assertTrue(
-            self.camera.check_object(object),
+            self.camera.check_object(newobject),
             "Неправильный ответ на тесте 4, в методе check_object (CameraObject)",
         )
 
     def test05_check_object(self):
         """Тестирование метода check_object"""
         self.camera.scale = 2
-        object: GameObject = GameObject(position=Vector2(15, 15), size=Vector2(10, 10))
+        newobject: GameObject = GameObject(position=Vector2(15, 15), size=Vector2(10, 10))
         self.assertFalse(
-            self.camera.check_object(object),
+            self.camera.check_object(newobject),
             "Неправильный ответ на тесте 5, в методе check_object (CameraObject)",
         )
 
