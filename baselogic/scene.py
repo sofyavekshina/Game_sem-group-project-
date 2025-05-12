@@ -4,13 +4,17 @@ import copy
 from typing import Any, Self
 import pyray
 from baselogic.colliders import check_collision_force
+from baselogic.fps import FPSmanager
 from baselogic.math import Vector2
 from baselogic.objects import Camera, GameObject
 
 
 class GameObjectList:
     """Класс списка объектов.
-    Отвечает за хранение объектов, поиск объектов, сортировку z_indexов объектов и коллайдеров
+    Отвечает за хранение объектов, поиск объектов, сортировку z_indexов объектов и коллайдеров.
+    objects - список объектов
+    z_index_sorted - список отсортированных по возрастанию поля z_index индексов объектов в изначальном массиве
+    collider_sorted - список отсортированных по возрастанию поля collider.z_index индексов объектов в изначальном массиве
     """
 
     def __init__(
@@ -333,11 +337,16 @@ class GameObjectList:
 
 
 class Scene:
-    """Класс сцены. Хранит в себе камеру, список игровых объектов и список объектов интерфейса"""
+    """Класс сцены. Хранит в себе камеру, список игровых объектов и список объектов интерфейса
+    objects - объекты игрового поля (юниты, поле, здания, все объекты которые двигаются при движении камеры)
+    uiobjects - объекты интерфейса (главное меню, инвентарь, текст, кнопки, все объекты которые остаются на месте при движении камеры)
+    collision_check_frequency - раз в сколько кадров проверяются коллизии объектов
+    """
 
-    def __init__(self, name: str = "scene", camera: Camera = Camera()):
+    def __init__(self, name: str = "scene", camera: Camera = Camera(), collision_check_frequency: int = 5):
         self.name: str = name
         self.camera = copy.deepcopy(camera)
+        self.collision_check_frequency: int = collision_check_frequency
 
         self.objects: GameObjectList = GameObjectList()
         self.objects.scene = self
@@ -374,7 +383,7 @@ class Scene:
             if uiobject.is_active:
                 uiobject.end()
 
-    def collizion(self, object1: GameObject, object2: GameObject) -> None:
+    def collision(self, object1: GameObject, object2: GameObject) -> None:
         """Проверяет коллизии и запускает функции коллизий объектов
 
         :param object1: Первый объект
@@ -408,29 +417,30 @@ class Scene:
             if obj.is_active:
                 obj.update()
 
-        for i, obj in enumerate(self.objects.collider_sorted):
+        if FPSmanager().get_frame() % self.collision_check_frequency == 0:
+            for i, obj in enumerate(self.objects.collider_sorted):
 
-            if (
-                not self.objects[self.objects.collider_sorted[i]].collider is None
-                and self.objects[self.objects.collider_sorted[i]].is_active
-            ):
-                j = i + 1
-                while (
-                    j < len(self.objects.collider_sorted)
-                    and self.objects[self.objects.collider_sorted[j]].collider.z_index
-                    == self.objects[self.objects.collider_sorted[i]].collider.z_index
+                if (
+                    not self.objects[self.objects.collider_sorted[i]].collider is None
+                    and self.objects[self.objects.collider_sorted[i]].is_active
                 ):
-                    if self.objects[self.objects.collider_sorted[j]].is_active:
-                        self.collizion(
-                            self.objects[self.objects.collider_sorted[i]],
-                            self.objects[self.objects.collider_sorted[j]],
-                        )
-                        self.collizion(
-                            self.objects[self.objects.collider_sorted[j]],
-                            self.objects[self.objects.collider_sorted[i]],
-                        )
+                    j = i + 1
+                    while (
+                        j < len(self.objects.collider_sorted)
+                        and self.objects[self.objects.collider_sorted[j]].collider.z_index
+                        == self.objects[self.objects.collider_sorted[i]].collider.z_index
+                    ):
+                        if self.objects[self.objects.collider_sorted[j]].is_active:
+                            self.collision(
+                                self.objects[self.objects.collider_sorted[i]],
+                                self.objects[self.objects.collider_sorted[j]],
+                            )
+                            self.collision(
+                                self.objects[self.objects.collider_sorted[j]],
+                                self.objects[self.objects.collider_sorted[i]],
+                            )
 
-                    j += 1
+                        j += 1
 
         for uiobject in self.uiobjects:
             if uiobject.is_active:
@@ -462,18 +472,23 @@ class Scene:
     def draw(self) -> None:
         """Функция, которая вызывается каждый кадр сцены. Отрисовывает сцену"""
 
-        for i in self.objects.z_index_sorted:
-            if self.objects[i].is_active and self.camera.check_object(self.objects[i]):
-                self.camera.draw_gameobject(self.objects[i])
+        if self.camera.is_active:
+            for i in self.objects.z_index_sorted:
+                if self.objects[i].is_active and self.camera.check_object(
+                    self.objects[i]
+                ):
+                    self.camera.draw_gameobject(self.objects[i])
 
-        for i in self.uiobjects.z_index_sorted:
-            if self.uiobjects[i].is_active:
-                self.camera.draw_uiobject(self.uiobjects[i])
+            for i in self.uiobjects.z_index_sorted:
+                if self.uiobjects[i].is_active:
+                    self.camera.draw_uiobject(self.uiobjects[i])
 
 
 class SceneManager:
     """Класс-singleton для работы со сценами. Получить экземпляр можно через "SceneManager()"
-    Поддерживает добавление, удаление и переключение сцен"""
+    Поддерживает добавление, удаление и переключение сцен.
+    scenes - список сцен
+    current_scene - текущая сцена"""
 
     __instance: Self | None = None
 

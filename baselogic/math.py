@@ -3,8 +3,6 @@
 from typing import Self
 import math
 
-deltatime: int = 0
-
 
 class Vector2:
     """Класс точки/вектора/размера на плоскости с вещественными значениями"""
@@ -28,11 +26,11 @@ class Vector2:
     def __str__(self):
         return f"{self.x} {self.y}"
 
-    def rotate(self, degrees : int | float):
+    def rotate(self, degrees: int | float):
         angle_radians = math.radians(degrees)
         x_new = self.x * math.cos(angle_radians) - self.y * math.sin(angle_radians)
         y_new = self.x * math.sin(angle_radians) + self.y * math.cos(angle_radians)
-        
+
         self.x, self.y = x_new, y_new
 
 
@@ -57,3 +55,15 @@ class Vector2Int:
 
     def __str__(self):
         return f"{self.x} {self.y}"
+
+
+def vector_min(
+    vec1: Vector2 | Vector2Int, vec2: Vector2 | Vector2Int
+) -> Vector2 | Vector2Int:
+    return type(vec1)(min(vec1.x, vec2.x), min(vec1.y, vec2.y))
+
+
+def vector_max(
+    vec1: Vector2 | Vector2Int, vec2: Vector2 | Vector2Int
+) -> Vector2 | Vector2Int:
+    return type(vec1)(max(vec1.x, vec2.x), max(vec1.y, vec2.y))
