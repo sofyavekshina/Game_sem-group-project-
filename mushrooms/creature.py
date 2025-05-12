@@ -1,46 +1,64 @@
+'''Классы существ (особей)'''
 import sys
 import os
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-
-from units import units
-from abc import ABC, abstractmethod
-from copy import deepcopy
-from dataclasses import dataclass
-import pyray
-from raylib import colors
-from baselogic.objects import ImageObject
-from baselogic.math import Vector2
-from baselogic.scene import *
-from math import sqrt
-from random import randint
+from abc import abstractmethod
 from random import random as rand
-from units.action import AbstractAction
-from items.items import AbstractItem
-from get_coefficient import request, probability_per_frame
+from units import units
+from baselogic.objects import ImageObject
+from get_coefficient import probability_per_frame
 
-class Creature(units.AbstractUnit):
+class Creature(units.AbstractUnit, ImageObject):
+    '''абстрактный класс существа'''
+
     def __init__(self, **kwargs):
+        '''конструктор
+
+        Args:
+            max_hp (int): максимальное кол-во здоровья
+            speed (int): скорость передвижения (кл/с)
+            restoring_speed (int): скорость восстановления (с/ед.)
+            для всех остальных см. AbstractUnit и ImageObject
+        '''
+        super().__init__(kwargs["pos"])
+        ImageObject.__init__(
+            self,
+            kwargs["path"],
+            kwargs["pos"],
+            kwargs["scale"],
+            kwargs["z_index"],
+            kwargs["collider"],
+            kwargs["is_active"],
+            kwargs["color"],
+        )
+        self.hp : int
         self.max_hp = kwargs["max_hp"]
         self.speed = kwargs["speed"]
         self.restoring_speed = kwargs["restoring_speed"]
-    
-    @abstractmethod
+
     def start(self):
+        '''запуск'''
+        ImageObject.start(self)
         self.hp = self.max_hp
 
     @abstractmethod
     def update(self):
-        pass
+        '''обновление'''
 
     @abstractmethod
     def check(self):
-        pass
+        '''проверка/тик'''
 
-    @abstractmethod
     def end(self):
-        pass
-        
-    def change_hp(self, delta_hp) -> None:
+        '''завершение'''
+        ImageObject.end()
+
+    def change_hp(self, delta_hp : int) -> None:
+        '''изменение хп
+
+        Args:
+            delta_hp (int): на сколько единиц меняем хп
+        '''
         self.hp += delta_hp
         if self.hp > self.max_hp:
             self.hp = self.max_hp
@@ -48,109 +66,133 @@ class Creature(units.AbstractUnit):
             self.hp = 0
 
     def get_hp(self) -> int:
+        '''Получить хп
+
+        Returns:
+            int: хп сущности
+        '''
         return self.hp
-    
+
     def is_alive(self) -> bool:
-        if self.get_hp() == 0: 
+        '''проверка, что существо живо
+
+        Returns:
+            bool: живо ли существо
+        '''
+        if self.get_hp() == 0:
             return False
         return True
 
 class Mushroom(Creature):
+    '''абстрактный класс грибов'''
     coefficient_a : float
-    def __init__(self, restoring_speed, max_hp, speed):
-        '''
+    def __init__(self, **kwargs):
+        '''конструктор
+
         Args:
-            restoring_speed (int): восстановление 1 хп за X секунд
+            см. Creature.__init__()
         '''
-        super().__init__(max_hp = max_hp, speed = speed, restoring_speed = restoring_speed)
+        super().__init__(**kwargs)
         self.is_aggresive : bool
         self.aggresive_probability : float
         self.actions.append(units.MushroomAi)
 
     def start(self):
+        '''запуск'''
         super().start()
         self.is_aggresive = False
-        self.x = randint(0, 750)
-        self.y = randint(0, 550)
 
-    def update(self, aggresive_probability):
+    def update(self, aggresive_probability : float):
+        '''обновление
+
+        Args:
+            aggresive_probability (float): вероятность особи стать агрессивным (см. документацию)
+        '''
         self.aggresive_probability = aggresive_probability
-    
+
     def check(self):
+        '''проверка/тик'''
         if rand() < probability_per_frame(1, self.restoring_speed):
-                self.change_hp(1)
+            self.change_hp(1)
         if self.is_aggresive:
             return
         if rand() < probability_per_frame(self.aggresive_probability, 180):
-                self.is_aggresive = True
-
-    def end(self) -> dict[Creature : list[Creature]]:
-        return {}
+            self.is_aggresive = True
 
 class Slider(Mushroom):
+    '''гриб Ползун'''
     coefficient_a : float = 0.5
-    def __init__(self, restoring_speed):
+    def __init__(self, **kwargs):
         '''
+        конструктор
         Args:
-            restoring_speed (int): восстановление 1 хп за X секунд
+            см. Mushroom.__init__()
         '''
-        super().__init__(restoring_speed = restoring_speed, max_hp = 1, speed = 3)
+        kwargs["max_hp"] = 1
+        kwargs["speed"] = 3
+        super().__init__(**kwargs)
 
 class Longlegger(Mushroom):
+    '''гриб Долгоножка'''
     coefficient_a : float = 0.6
-    def __init__(self, restoring_speed):
+    def __init__(self, **kwargs):
         '''
+        конструктор
         Args:
-            restoring_speed (int): восстановление 1 хп за X секунд
+            см. Mushroom.__init__()
         '''
-        super().__init__(restoring_speed = restoring_speed, max_hp = 20, speed = 7)
+        kwargs["max_hp"] = 20
+        kwargs["speed"] = 7
+        super().__init__(**kwargs)
 
 class Walker(Mushroom):
+    '''гриб Ходок'''
     coefficient_a : float = 0.4
-    def __init__(self, restoring_speed):
+    def __init__(self, **kwargs):
         '''
+        конструктор
         Args:
-            restoring_speed (int): восстановление 1 хп за X секунд
+            см. Mushroom.__init__()
         '''
-        super().__init__(restoring_speed = restoring_speed, max_hp = 15, speed = 4)
+        kwargs["max_hp"] = 15
+        kwargs["speed"] = 4
+        super().__init__(**kwargs)
 
 class Smallcolony(Mushroom):
+    '''гриб Малая-Колония'''
     coefficient_a : float = 0
-    def __init__(self, restoring_speed):
+    def __init__(self, **kwargs):
         '''
+        конструктор
         Args:
-            restoring_speed (int): восстановление 1 хп за X секунд
+            см. Mushroom.__init__()
         '''
-        super().__init__(restoring_speed = restoring_speed, max_hp = 5, speed = 3)
+        kwargs["max_hp"] = 5
+        kwargs["speed"] = 3
+        super().__init__(**kwargs)
 
 class Middlecolony(Mushroom):
+    '''гриб Средняя-Колония'''
     coefficient_a : float = 0.1
-    def __init__(self, restoring_speed):
+    def __init__(self, **kwargs):
         '''
+        конструктор
         Args:
-            restoring_speed (int): восстановление 1 хп за X секунд
+            см. Mushroom.__init__()
         '''
-        super().__init__(restoring_speed = restoring_speed, max_hp = 10, speed = 3)
-
-    def end(self) -> dict[Creature : list[Creature]]:
-        count = randint(2, 3)
-        creatures = []
-        for _ in range(count):
-            creatures.append(Smallcolony(3))
-        return {Smallcolony : creatures}
+        kwargs["max_hp"] = 10
+        kwargs["speed"] = 3
+        super().__init__(**kwargs)
 
 class Largecolony(Mushroom):
+    '''гриб Большая-Колония'''
     coefficient_a : float = 0.2
-    def __init__(self, restoring_speed):
+    def __init__(self, **kwargs):
         '''
+        конструктор
         Args:
-            restoring_speed (int): восстановление 1 хп за X секунд
+            см. Mushroom.__init__()
         '''
-        super().__init__(restoring_speed = restoring_speed, max_hp = 30, speed = 3)
-
-    def end(self) -> dict[Creature : list[Creature]]:
-        count = randint(2, 3)
-        creatures = []
-        for _ in range(count):
-            creatures.append(Middlecolony(3))
-        return {Middlecolony : creatures}
+        kwargs["max_hp"] = 30
+        kwargs["speed"] = 3
+        super().__init__(**kwargs)
