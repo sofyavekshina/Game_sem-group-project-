@@ -25,7 +25,6 @@ class TextureManager:
     def __del__(self):
         for i in self.__textures.values():
             pyray.unload_texture(i)
-        print("Texture manager unloaded!")
 
     def load(self, path: str):
         if path in self.__textures:
