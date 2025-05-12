@@ -125,8 +125,9 @@ int get_random_finish(int start) {
     int ind = get_random_int(can_get.size());
     if (ind != -1) {
         return can_get[ind];
-    } else
+    } else {
         return ind;
+    }
 }
 
 int main() {
@@ -167,7 +168,9 @@ int main() {
                     std::pair<int, int> decoded_el = decode(f);
                     ofile << decoded_el.first << ' ';
                     ofile << decoded_el.second << std::endl;
-                } else ofile << -1 << std::endl;
+                } else {
+                    ofile << -1 << std::endl;
+                }
                 ofile.close();
             }
         }
