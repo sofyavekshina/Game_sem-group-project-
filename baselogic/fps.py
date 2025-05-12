@@ -13,6 +13,7 @@ class FPSmanager:
             cls.__instance.__deltatime = 1 / 60
             cls.__instance.__frames_passed = 0
             cls.__instance.__frames_passed_second = 0
+            cls.__instance.rare_event_frames = 5
         return cls.__instance
 
     def __init__(self) -> None:
@@ -21,6 +22,7 @@ class FPSmanager:
         self.__deltatime: float
         self.__frames_passed: int
         self.__frames_passed_second: int
+        self.rare_event_frames: int
 
     def set_fps(self, fps: int) -> None:
         """Устанавливает значение fps
@@ -69,7 +71,7 @@ class FPSmanager:
         return self.__frames_passed_second
 
     def tick(self) -> bool:
-        """Проверяет время, прошедшее с предыдущего кадра и говорит, можно ли выполнять следующий
+        """Попытка выполнить следующий кадр
 
         :return: True, если можно выполнять новый кард, иначе False
         :rtype: bool
@@ -77,8 +79,20 @@ class FPSmanager:
 
         if time.time() - self.__last_frame_time >= 1 / self.__fps:
             self.__frames_passed += 1
-            self.__frames_passed_second += -self.__fps + 1 if self.__frames_passed_second == self.__fps else 1
+            self.__frames_passed_second += (
+                -self.__fps + 1 if self.__frames_passed_second == self.__fps else 1
+            )
             self.__deltatime = time.time() - self.__last_frame_time
             self.__last_frame_time = time.time()
             return True
         return False
+
+    def rare_tick(self) -> bool:
+        """Попытка выполнить событие, которое занимает много времени.
+        Выполняется раз в FPSmanager().rare_event_frames кадров
+
+        :return: True, если можно выполнять событие, иначе False
+        :rtype: bool
+        """
+
+        return self.__frames_passed % self.rare_event_frames == 0

@@ -7,7 +7,7 @@ import pyray
 
 
 # Добавляем папку с проектом в список директорий для поиска импортов (Иначе ничего не работает)
-sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
+sys.path.append(os.getcwd())
 
 from baselogic import math
 from baselogic.colliders import Collider
@@ -33,7 +33,7 @@ class MovableImage(ImageObject):
         collider: Collider | None = Collider(Vector2(0, 0), Vector2(1, 1)),
         display: type[RenderImage] | None = PyrayRenderImage,
         is_active: bool = True,
-        color: tuple[int] = (255, 255, 255, 255),
+        color: list[int] = [255, 255, 255, 255],
         tags: set[str] = None,
     ) -> None:
         super().__init__(
@@ -152,7 +152,7 @@ class MoveToCenterButton(RectObject):
         collider: Collider | None = Collider(Vector2(0, 0), Vector2(1, 1)),
         display: type[RenderRect] | None = PyrayRenderRect,
         is_active: bool = True,
-        color: tuple[int] = (255, 255, 255, 255),
+        color: list[int] = [255, 255, 255, 255],
         tags: set[str] = None,
     ) -> None:
         super().__init__(
@@ -253,7 +253,7 @@ def main() -> None:
 
     while not pyray.window_should_close():
         # Проверяем, можно ли начинать следующий кадр
-        if fpsmanager.tick(): # Если можно, то
+        if fpsmanager.tick():  # Если можно, то
             # Обновляем все объекты в текущей сцене
             manager.current_scene.update()
 

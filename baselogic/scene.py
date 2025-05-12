@@ -35,8 +35,8 @@ class GameObjectList:
 
         if not self.scene is None:
             for i, obj in enumerate(self.objects):
-                obj.objects = self
-                obj.objects_index = i
+                obj.object_list = self
+                obj.object_list_index = i
 
         if do_sort:
             i = 0
@@ -133,8 +133,8 @@ class GameObjectList:
         self.collider_sorted.insert(rc, len(self.collider_sorted))
 
         if not self.scene is None:
-            self.objects[-1].objects = self
-            self.objects[-1].objects_index = len(self.objects) - 1
+            self.objects[-1].object_list = self
+            self.objects[-1].object_list_index = len(self.objects) - 1
 
     def get_by_id(self, object_id: int) -> GameObject | None:
         """Находит объект с указанным id
@@ -310,7 +310,7 @@ class GameObjectList:
         :type value: int
         """
 
-        self.objects[i].FORCE_z_index = value
+        self.objects[i]._z_index = value
         self.__remove_sorted(i, self.z_index_sorted, False)
         r = self.__binsearch_z_index(self.objects[i])
         self.z_index_sorted.insert(r, i)
@@ -324,7 +324,7 @@ class GameObjectList:
         :type value: int
         """
 
-        self.objects[i].collider.FORCE_z_index = value
+        self.objects[i].collider._z_index = value
         self.__remove_sorted(i, self.collider_sorted, False)
         r = self.__binsearch_collider(self.objects[i])
         self.collider_sorted.insert(r, i)
@@ -340,13 +340,11 @@ class Scene:
     """Класс сцены. Хранит в себе камеру, список игровых объектов и список объектов интерфейса
     objects - объекты игрового поля (юниты, поле, здания, все объекты которые двигаются при движении камеры)
     uiobjects - объекты интерфейса (главное меню, инвентарь, текст, кнопки, все объекты которые остаются на месте при движении камеры)
-    collision_check_frequency - раз в сколько кадров проверяются коллизии объектов
     """
 
-    def __init__(self, name: str = "scene", camera: Camera = Camera(), collision_check_frequency: int = 5):
+    def __init__(self, name: str = "scene", camera: Camera = Camera()):
         self.name: str = name
         self.camera = copy.deepcopy(camera)
-        self.collision_check_frequency: int = collision_check_frequency
 
         self.objects: GameObjectList = GameObjectList()
         self.objects.scene = self
@@ -392,9 +390,7 @@ class Scene:
         :type object2: GameObject
         """
 
-        is_collision = check_collision_force(
-            object1.absolute_collider, object2.absolute_collider
-        )
+        is_collision = check_collision_force(object1.collider, object2.collider)
 
         if is_collision and not object2.id in object1.collizions:
             object1.collizions.add(object2.id)
@@ -417,7 +413,7 @@ class Scene:
             if obj.is_active:
                 obj.update()
 
-        if FPSmanager().get_frame() % self.collision_check_frequency == 0:
+        if FPSmanager().rare_tick():
             for i, obj in enumerate(self.objects.collider_sorted):
 
                 if (
@@ -427,8 +423,12 @@ class Scene:
                     j = i + 1
                     while (
                         j < len(self.objects.collider_sorted)
-                        and self.objects[self.objects.collider_sorted[j]].collider.z_index
-                        == self.objects[self.objects.collider_sorted[i]].collider.z_index
+                        and self.objects[
+                            self.objects.collider_sorted[j]
+                        ].collider.z_index
+                        == self.objects[
+                            self.objects.collider_sorted[i]
+                        ].collider.z_index
                     ):
                         if self.objects[self.objects.collider_sorted[j]].is_active:
                             self.collision(

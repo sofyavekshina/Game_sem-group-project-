@@ -17,10 +17,14 @@ class Vector2:
     def __sub__(self, obj: Self) -> Self:
         return Vector2(self.x - obj.x, self.y - obj.y)
 
-    def __truediv__(self, val: float | int) -> Self:
+    def __truediv__(self, val: float | int | Self) -> Self:
+        if isinstance(val, Vector2):
+            return Vector2(self.x / val.x, self.y / val.y)
         return Vector2(self.x / val, self.y / val)
 
-    def __mul__(self, val: float | int) -> Self:
+    def __mul__(self, val: float | int | Self) -> Self:
+        if isinstance(val, Vector2):
+            return Vector2(self.x * val.x, self.y * val.y)
         return Vector2(self.x * val, self.y * val)
 
     def __str__(self):
@@ -47,10 +51,14 @@ class Vector2Int:
     def __sub__(self, obj: Self) -> Self:
         return Vector2Int(self.x - obj.x, self.y - obj.y)
 
-    def __floordiv__(self, val: int) -> Self:
+    def __floordiv__(self, val: int | Self) -> Self:
+        if isinstance(val, Vector2Int):
+            return Vector2Int(self.x // val.x, self.y // val.y)
         return Vector2Int(self.x // val, self.y // val)
 
-    def __mul__(self, val: int) -> Self:
+    def __mul__(self, val: int | Self) -> Self:
+        if isinstance(val, Vector2Int):
+            return Vector2Int(self.x * val.x, self.y * val.y)
         return Vector2Int(self.x * val, self.y * val)
 
     def __str__(self):
