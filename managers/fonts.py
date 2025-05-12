@@ -50,7 +50,6 @@ class FontManager:
 
     def __del__(self):
         self.__fonts.clear()
-        print("Font manager unloaded!")
 
     def load(self, path: str, fontsize: int):
         if path not in self.__fonts:
