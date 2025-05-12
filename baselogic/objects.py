@@ -2,6 +2,7 @@
 
 import copy
 from typing import Any, Self
+from baselogic.fps import FPSmanager
 from managers.fonts import FontManager
 from managers.textures import TextureManager
 from baselogic.colliders import Collider
@@ -20,7 +21,17 @@ from baselogic.render import (
 
 
 class GameObject:
-    """Класс игрового объекта и объекта интерфейса"""
+    """Класс игрового объекта и объекта интерфейса
+    name - имя объекта
+    position - местоположение объекта
+    size - размер объекта
+    z_index - порядок отображения объекта (Объект с бóльшим z_index будет отображаться поверх объекта с меньшим z_index)
+    collider - коллайдер объекта
+    display - класс отображения объекта
+    is_active - активен ли объект. Если он неактивен, он не будет обновляться и отображаться
+    color - цвет отображения объекта
+    tags - теги объекта. По ним можно будет находить объекты, определять тип и состояние объекта
+    """
 
     id_counter: int = 0
 
@@ -33,12 +44,12 @@ class GameObject:
         collider: Collider | None = None,
         display: type[Render] | None = None,
         is_active: bool = True,
-        color: tuple[int] = (255, 255, 255, 255),
+        color: list[int] = [255, 255, 255, 255],
         tags: set[str] | None = None,
     ) -> None:
         self.name: str = name
-        self.position: Vector2 = copy.copy(position)
-        self.size: Vector2 = copy.copy(size)
+        self._position: Vector2 = copy.copy(position)
+        self._size: Vector2 = copy.copy(size)
         self._z_index: int = z_index
         self.collider: Collider | None = copy.deepcopy(
             collider
@@ -46,10 +57,9 @@ class GameObject:
         # То есть, если коллайдер находится в той же точке, что и объект,
         # у него должны быть координаты (0, 0). А если размер у коллайдера
         # такой же, как и у объекта, то у него должен быть размер (1, 1)
-        self._absolute_collider: Collider | None = copy.deepcopy(collider)
         self.display: type[Render] | None = display
         self.is_active: bool = is_active
-        self.color: tuple[int] = copy.copy(color)
+        self.color: list[int] = copy.copy(color)
         self.tags: set[str] = set() if tags is None else copy.copy(tags)
         self.collizions: set[int] = set()
         self.awakened: bool = False
@@ -61,6 +71,8 @@ class GameObject:
 
         if not self.collider is None:
             self.collider.gameobject = self
+            self.collider.update_absolute_position()
+            self.collider.update_absolute_size()
 
     def add_tag(self, *tags: str) -> None:
         """Добавляет теги в список тегов
@@ -160,29 +172,54 @@ class GameObject:
         for key, val in self.__dict__.items():
             if not key in self.no_copy:
                 obj.__dict__[key] = copy.deepcopy(val)
+                if key == "collider" and not obj.__dict__[key] is None:
+                    obj.__dict__[key].gameobject = obj
         return obj
 
-    def __getattr__(self, name):
-        if name == "z_index":
-            return self._z_index
-        if name == "absolute_collider":
-            return self._absolute_collider
-        return self.__getattribute__(name)
+    @property
+    def position(self) -> Vector2:
+        return self._position
 
-    def __setattr__(self, name, value):
-        if name == "FORCE_z_index":
-            self._z_index = value
-        elif name == "z_index":
-            if not self.object_list is None:
-                self.object_list.change_z_index(self.object_list_index, value)
-            else:
-                self._z_index = value
+    @position.setter
+    def position(self, val: Vector2) -> None:
+        self._position = val
+        if not self.collider is None:
+            self.collider.update_absolute_position()
+
+    @property
+    def size(self) -> Vector2:
+        return self._size
+
+    @size.setter
+    def size(self, val: Vector2) -> None:
+        self._size = val
+        if not self.collider is None:
+            self.collider.update_absolute_size()
+
+    @property
+    def z_index(self) -> float:
+        return self._z_index
+
+    @z_index.setter
+    def z_index(self, val: float) -> None:
+        if not self.object_list is None:
+            self.object_list.change_z_index(self.object_list_index, val)
         else:
-            self.__dict__[name] = value
+            self._z_index = val
 
 
 class RectObject(GameObject):
-    """Класс объекта прямоугольника"""
+    """Класс объекта прямоугольника
+    name - имя объекта
+    position - местоположение объекта
+    size - размер объекта
+    z_index - порядок отображения объекта (Объект с бóльшим z_index, будет отображаться поверх объекта с меньшим z_index)
+    collider - коллайдер объекта
+    display - класс отображения объекта
+    is_active - активен ли объект. Если он неактивен, он не будет обновляться и отображаться
+    color - цвет отображения объекта
+    tags - теги объекта. По ним можно будет находить объекта, определять тип и состояние объекта
+    """
 
     def __init__(
         self,
@@ -193,7 +230,7 @@ class RectObject(GameObject):
         collider: Collider | None = Collider(Vector2(0, 0), Vector2(1, 1)),
         display: type[RenderRect] | None = PyrayRenderRect,
         is_active: bool = True,
-        color: tuple[int] = (255, 255, 255, 255),
+        color: list[int] = [255, 255, 255, 255],
         tags: set[str] = None,
     ) -> None:
         super().__init__(
@@ -202,19 +239,24 @@ class RectObject(GameObject):
 
         self.display: type[RenderRect] | None
 
-    def update(self):
-        if not self.collider is None:
-            self._absolute_collider.position = self.position + self.collider.position
-            self._absolute_collider.size = Vector2(
-                self.size.x * self.collider.size.x, self.size.y * self.collider.size.y
-            )
-
 
 imageobject_textures = TextureManager()
 
 
 class ImageObject(GameObject):
-    """Класс объекта изображения"""
+    """Класс объекта изображения
+    path - путь к файлу, в котором храниться отображение
+    name - имя объекта
+    position - местоположение объекта
+    size - размер объекта
+    scale - масштаб изображения, относительно исходного отображения
+    z_index - порядок отображения объекта (Объект с бóльшим z_index, будет отображаться поверх объекта с меньшим z_index)
+    collider - коллайдер объекта
+    display - класс отображения объекта
+    is_active - активен ли объект. Если он неактивен, он не будет обновляться и отображаться
+    color - цвет отображения объекта
+    tags - теги объекта. По ним можно будет находить объекта, определять тип и состояние объекта
+    """
 
     def __init__(
         self,
@@ -227,7 +269,7 @@ class ImageObject(GameObject):
         collider: Collider | None = Collider(Vector2(0, 0), Vector2(1, 1)),
         display: type[RenderImage] | None = PyrayRenderImage,
         is_active: bool = True,
-        color: tuple[int] = (255, 255, 255, 255),
+        color: list[int] = [255, 255, 255, 255],
         tags: set[str] = None,
     ) -> None:
         super().__init__(
@@ -235,24 +277,41 @@ class ImageObject(GameObject):
         )
 
         self.path: str = path
-        self.scale: float = float(scale)
+        self._scale: float = float(scale)
         self.display: type[RenderImage] | None
 
     def start(self):
         imageobject_textures.load(self.path)
 
-    def update(self):
-        self.size.x = imageobject_textures[self.path].width * self.scale
-        self.size.y = imageobject_textures[self.path].height * self.scale
+    @property
+    def scale(self) -> float:
+        return self._scale
+
+    @scale.setter
+    def scale(self, val: float) -> None:
+        self._scale = val
+        self.size.x = imageobject_textures[self.path].width * self._scale
+        self.size.y = imageobject_textures[self.path].height * self._scale
         if not self.collider is None:
-            self._absolute_collider.position = self.position + self.collider.position
-            self._absolute_collider.size = Vector2(
-                self.size.x * self.collider.size.x, self.size.y * self.collider.size.y
-            )
+            self.collider.update_absolute_size()
 
 
 class ProImageObject(GameObject):
-    """Класс объекта изображения с расширенными параметрами отображения"""
+    """Класс объекта изображения с расширенными параметрами отображения
+    path - путь к файлу, в котором храниться отображение
+    name - имя объекта
+    position - местоположение объекта
+    size - размер объекта
+    origin_position - позиция части исходного изображения, которая будет натягиваться на объект
+    origin_size - размер части исходного изображения, которая будет натягиваться на объект
+    rotation - поворот изображения в градусах
+    z_index - порядок отображения объекта (Объект с бóльшим z_index, будет отображаться поверх объекта с меньшим z_index)
+    collider - коллайдер объекта
+    display - класс отображения объекта
+    is_active - активен ли объект. Если он неактивен, он не будет обновляться и отображаться
+    color - цвет отображения объекта
+    tags - теги объекта. По ним можно будет находить объекта, определять тип и состояние объекта
+    """
 
     def __init__(
         self,
@@ -267,7 +326,7 @@ class ProImageObject(GameObject):
         collider: Collider | None = Collider(Vector2(0, 0), Vector2(1, 1)),
         display: type[RenderImagePro] | None = PyrayRenderImagePro,
         is_active: bool = True,
-        color: tuple[int] = (255, 255, 255, 255),
+        color: list[int] = [255, 255, 255, 255],
         tags: set[str] = None,
     ) -> None:
         super().__init__(
@@ -283,19 +342,26 @@ class ProImageObject(GameObject):
     def start(self):
         imageobject_textures.load(self.path)
 
-    def update(self):
-        if not self.collider is None:
-            self._absolute_collider.position = self.position + self.collider.position
-            self._absolute_collider.size = Vector2(
-                self.size.x * self.collider.size.x, self.size.y * self.collider.size.y
-            )
-
 
 textobject_fonts = FontManager()
 
 
 class TextObject(GameObject):
-    """Класс объекта текста"""
+    """Класс объекта текста
+    font_path - путь к файлу шрифта
+    name - имя объекта
+    text - текст объекта
+    font_size - размер шрифта
+    spacing - размер между соседними символами
+    position - местоположение объекта
+    size - размер объекта
+    z_index - порядок отображения объекта (Объект с бóльшим z_index, будет отображаться поверх объекта с меньшим z_index)
+    collider - коллайдер объекта
+    display - класс отображения объекта
+    is_active - активен ли объект. Если он неактивен, он не будет обновляться и отображаться
+    color - цвет отображения объекта
+    tags - теги объекта. По ним можно будет находить объекта, определять тип и состояние объекта
+    """
 
     def __init__(
         self,
@@ -310,7 +376,7 @@ class TextObject(GameObject):
         collider: Collider | None = None,
         display: type[RenderText] | None = PyrayRenderText,
         is_active: bool = True,
-        color: tuple[int] = (255, 255, 255, 255),
+        color: list[int] = [255, 255, 255, 255],
         tags: set[str] = None,
     ) -> None:
         super().__init__(
@@ -335,39 +401,22 @@ class TextObject(GameObject):
     def start(self):
         self.load_font(self._font_size)
 
-    def update(self):
-        if not self.collider is None:
-            self._absolute_collider.position = self.position + self.collider.position
-            self._absolute_collider.size = Vector2(
-                self.size.x * self.collider.size.x, self.size.y * self.collider.size.y
-            )
+    @property
+    def font_size(self) -> int:
+        return self._font_size
 
-    def __getattr__(self, name):
-        if name == "z_index":
-            return self._z_index
-        if name == "absolute_collider":
-            return self._absolute_collider
-        if name == "font_size":
-            return self._font_size
-        return self.__getattribute__(name)
-
-    def __setattr__(self, name, value):
-        if name == "FORCE_z_index":
-            self._z_index = value
-        elif name == "z_index":
-            if not self.object_list is None:
-                self.object_list.change_z_index(self.object_list_index, value)
-            else:
-                self._z_index = value
-        elif name == "font_size":
-            self._font_size = int(value)
-            self.load_font(self._font_size)
-        else:
-            self.__dict__[name] = value
+    @font_size.setter
+    def font_size(self, val: int) -> None:
+        self._font_size = val
+        self.load_font(self._font_size)
 
 
 class Camera:
-    """Класс камеры. Отвечает за отображение игровых объектов и объектов интерфейса на экран."""
+    """Класс камеры. Отвечает за отображение игровых объектов и объектов интерфейса на экран.
+    position - позиция камеры
+    size - размер экрана, на который отображается камера
+    scale - приближение камеры
+    is_active - отображается ли камера"""
 
     def __init__(
         self,

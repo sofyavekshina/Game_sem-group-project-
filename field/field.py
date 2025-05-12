@@ -57,6 +57,7 @@ class SelectionFrame(RectObject):
         """Закончить выделение"""
 
         self.is_active = False
+        self.size = Vector2(0, 0)
         for unit in self.field.selected_units:
             unit.collizions.remove(self.id)
         self.collizions = set()
@@ -77,14 +78,14 @@ class SelectionFrame(RectObject):
         )
 
     def on_collision_enter(self, gameobject: GameObject):
-        if gameobject.check_tag("unit", "movable") and not gameobject.check_tag(
+        if gameobject.check_tag("unit", "selectable") and not gameobject.check_tag(
             "selected"
         ):
             gameobject.add_tag("selected")
             self.field.selected_units.add(gameobject, False)
 
     def on_collision_exit(self, gameobject: GameObject):
-        if gameobject.check_tag("unit", "movable", "selected"):
+        if gameobject.check_tag("selected"):
             gameobject.remove_tag("selected")
             self.field.selected_units.remove_by_id(gameobject.id)
 
@@ -94,15 +95,16 @@ class Field(GameObject):
 
     def __init__(
         self,
+        tile_folder: str = "images/",
         name: str = "field",
         position: Vector2 = Vector2(0, 0),
-        tile_size: Vector2 = Vector2(0, 0),
-        field_size: Vector2Int = Vector2Int(0, 0),
+        tile_size: Vector2 = Vector2(16, 16),
+        field_size: Vector2Int = Vector2Int(100, 100),
         tile_passability_map: list[list[float | int]] = None,
         z_index: int = 10,
         collider: Collider | None = Collider(Vector2(0, 0), Vector2(1, 1), 0),
         is_active: bool = True,
-        color: tuple[int] = (255, 255, 255, 255),
+        color: list[int] = [255, 255, 255, 255],
         tags: set[str] = None,
     ) -> None:
         super().__init__(
@@ -117,6 +119,7 @@ class Field(GameObject):
             tags,
         )
 
+        self.tile_folder: str = tile_folder
         self.tile_size: Vector2 = copy.copy(tile_size)
         self.field_size: Vector2Int = copy.copy(field_size)
         self._passability_map: list[list[float]] = [
@@ -129,9 +132,10 @@ class Field(GameObject):
         self.selected_units: GameObjectList
         self.selection_button: pyray.MouseButton
         self.move_button: pyray.MouseButton
-        for i in range(int(field_size.x)):
-            for j in range(int(field_size.y)):
-                self._passability_map[i][j] = float(tile_passability_map[i][j])
+        if not tile_passability_map is None:
+            for i in range(int(field_size.x)):
+                for j in range(int(field_size.y)):
+                    self._passability_map[i][j] = float(tile_passability_map[i][j])
         self.passability_changed: bool = True
         self.add_tag("no-hover", "field")
 
@@ -140,7 +144,7 @@ class Field(GameObject):
             for j in range(int(self.field_size.y)):
                 self._tile_map[i][j] = Tile(
                     float(self._passability_map[i][j]),
-                    f"images/tile_{float(self._passability_map[i][j])}.png",
+                    f"{self.tile_folder}tile_{float(self._passability_map[i][j])}.png",
                     f"tile_{float(self._passability_map[i][j])}",
                     Vector2(self.tile_size.x * i, self.tile_size.y * j),
                     Vector2(self.tile_size.x, self.tile_size.y),
@@ -160,13 +164,18 @@ class Field(GameObject):
         self.selection_button = pyray.MouseButton.MOUSE_BUTTON_LEFT
         self.move_button = pyray.MouseButton.MOUSE_BUTTON_RIGHT
 
-    def on_hover(self, cursor_position):
+    def update(self):
 
         if (
             pyray.is_mouse_button_down(self.selection_button)
             and not self.selection_frame.is_active
         ):
-            self.selection_frame.start_selection(cursor_position, self)
+            self.selection_frame.start_selection(
+                SceneManager().current_scene.camera.screen_to_world_point(
+                    Vector2(pyray.get_mouse_position().x, pyray.get_mouse_position().y)
+                ),
+                self,
+            )
 
         elif (
             pyray.is_mouse_button_up(self.selection_button)
@@ -174,11 +183,13 @@ class Field(GameObject):
         ):
             self.selection_frame.end_selection()
 
-        elif pyray.is_mouse_button_pressed(self.move_button):
+    def on_hover(self, cursor_position):
+
+        if pyray.is_mouse_button_pressed(self.move_button):
             for unit in self.selected_units:
                 for action in unit.actions:
                     if isinstance(action, MovingBehaviour):
-                        action.action(unit, copy.copy(cursor_position))
+                        action.action(unit, cursor_position)
 
     def get_tile(self, position: Vector2) -> Tile:
         """Возвращает тайл, который находится в указанной позиции

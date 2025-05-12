@@ -29,8 +29,6 @@ class AbstractGenerationRule:
     def __init__(self, *args): ...
     def __getitem__(self, pos: tuple[float, float]) -> float: ...
     def __and__(self, other: "AbstractGenerationRule") -> "CombinedGenerationRule":
-        if isinstance(self, CombinedGenerationRule):
-            return CombinedGenerationRule(self.__l + other)
         return CombinedGenerationRule([self, other])
 
 
