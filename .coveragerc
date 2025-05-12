@@ -2,6 +2,7 @@
 source = .
 
 omit =
+    */tests_run.py
     */tests/*
     */migrations/*
     */venv/*

@@ -437,7 +437,7 @@ class Test2Scene(unittest.TestCase):
         )
 
     def test05_collision(self):
-        self.scene.collizion(
+        self.scene.collision(
             self.scene.objects.objects[0], self.scene.objects.objects[1]
         )
         self.assertTrue(
@@ -448,7 +448,7 @@ class Test2Scene(unittest.TestCase):
     def test06_collision(self):
         try:
             self.scene.objects.objects[0].collizions.add(154)
-            self.scene.collizion(
+            self.scene.collision(
                 self.scene.objects.objects[0], self.scene.objects.objects[1]
             )
         except Exception as e:
@@ -456,7 +456,7 @@ class Test2Scene(unittest.TestCase):
 
     def test07_collision(self):
         self.scene.objects.objects[0].collizions.add(233)
-        self.scene.collizion(
+        self.scene.collision(
             self.scene.objects.objects[0], self.scene.objects.objects[2]
         )
         self.assertTrue(

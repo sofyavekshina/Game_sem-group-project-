@@ -11,6 +11,7 @@ declare -A dict_tests=(
     ["managers/fonts.py"]="tests/tests5_managers/tests1_fonts.py"
     ["managers/textures.py"]="tests/tests5_managers/tests2_textures.py"
     ["tiles/tiles.py"]="tests/tests6_tiles/tests_tiles.py"
+    ["save/save.py"]="tests/tests7_save/tests_save.py"
 )
 
 file_tests=$(cat filenow.txt)
