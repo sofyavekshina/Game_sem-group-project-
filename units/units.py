@@ -4,14 +4,16 @@ from dataclasses import dataclass
 
 import pyray
 from baselogic.objects import ImageObject
-from baselogic.math import Vector2
+from baselogic.math import Vector2, Vector2Int, vector2_to_vector2int
 from baselogic.scene import *
 from baselogic.colliders import Collider
 from math import sqrt
 from random import random, randint
 from units.action import AbstractAction
 from items.items import AbstractItem
+from datetime import datetime, timedelta
 
+FPS = 30
 
 class AbstractProjectile(abc.ABC):
 
@@ -205,16 +207,108 @@ class ShootingBehaviour(AbstractAction):
         pass  # ждать до AbstractWeapon
 
 
-class MovingBehaviour(AbstractAction):
+class MovingBehaviour(AbstractAction):  # НЕ ТРОТЕСТИРОВАНО
     def __init__(self):
-        self.moveto = Vector2()
+        self.moveto : dict[AbstractUnit : Vector2Int] = {}
+        self.path : dict[AbstractUnit : list] = {}
+        self.step_id : dict[AbstractUnit : int] = {}
+        self.last_move : dict[AbstractUnit : datetime] = {}
 
-    def action(self, unit: AbstractUnit, to: Vector2):
-        self.moveto = to
+    def action(self, unit: AbstractUnit, to: Vector2Int):
+        from moving.get import request
+        self.moveto[unit] = to
+        self.path[unit] = request("path", start = vector2_to_vector2int(unit.position), finish = self.moveto[unit])
+        self.step_id[unit] = 0
+        if unit not in self.last_move:
+            self.last_move[unit] = datetime.now()
+        if self.path[unit][0] == -1:
+            return "error"
+        return "ok"
 
-    def tick(self, unit: AbstractUnit):
-        """сюда паффайндинг"""
+    def tick(self, unit: AbstractUnit) -> str:
+        from moving.get import request
+        from moving import g_field  # <- ЗАМЕНИТЬ ЗДЕСЬ НА ОСНОВНОЕ ПОЛЕ, КОГДА ПОЯВИТСЯ
+        if g_field.passability_changed:
+            g_field.passability_changed = False
+            request("new")
+            return self.action(unit, self.moveto[unit])
 
+        if self.step_id[unit] == len(self.path[unit]) - 1: 
+            return "finish"
+        if self.last_move[unit] + timedelta(seconds = 1 / unit.speed) >= datetime.now():
+            self.step_id[unit] += 1
+            new_coordinate = self.path[unit][self.step_id[unit]]
+            unit.position = Vector2(new_coordinate.x, new_coordinate.y)
+            self.last_move[unit] = datetime.now()
+        return "ok"
+
+class AbstractAi(AbstractAction):  # НЕ ТРОТЕСТИРОВАНО
+    def __init__(self):
+        self.mood : dict[AbstractUnit : str] = {}
+
+    @abc.abstractmethod
+    def action(self, unit: AbstractUnit):
+        pass
+
+    @abc.abstractmethod
+    def tick(self, unit: AbstractUnit) -> None | str:
+        pass
+
+def check_passability_to(to : Vector2Int, radius : int, moving : MovingBehaviour, unit : AbstractUnit) -> bool:
+    for x in range(radius + 1):
+        for y in range(radius + 1):
+            if moving.action(unit, to + Vector2Int(x, y)) != -1:
+                return True
+    return False
+
+class MushroomAi(AbstractAi):  # НЕ ПРОТЕСТИРОВАНО; 
+    # обратите внимание, сюда УЖЕ включен MovingBehaviour и ShootingBehaviour
+    # поэтому в грибы их добавлять не нужно
+    def __init__(self):
+        super().__init__()
+        self.attacked_unit = dict[AbstractUnit : AbstractUnit] 
+        self.moving = MovingBehaviour()
+
+    def action(self, unit: AbstractUnit, scene : Scene):
+        if unit.is_aggresive:
+            attacked_units : GameObjectList = scene.objects.get_all_by_tag("can_capture")
+            for u in attacked_units:
+                if check_passability_to(u.position, 1, self.moving, unit):
+                    self.attacked_unit[unit] = u
+                    self.mood[unit] = "walking"
+                    break
+        else: 
+            if random() < 1 - (1 - 0,3) ** (1 / (FPS * 2)):
+                self.mood[unit] = "standing"
+            else:
+                from moving.get import request
+                to = request("finish", start = vector2_to_vector2int(unit.position))
+                if to == -1:
+                    self.mood[unit] = "standing"
+                else:
+                    self.moving.action(unit, to)
+    
+    def tick(self, unit: AbstractUnit, scene : Scene) -> None | str:
+        if self.mood[unit] == "shooting":
+            # ВСТАВИТЬ СЮДА ShootingBehaviour КОГДА БУДЕТ ГОТОВ
+            if self.attacked_unit[unit].get_hp() == 0:
+                self.mood[unit] = "standing"
+
+        elif self.mood[unit] == "walking":
+            result = self.moving.tick(unit)
+            if result == "finish":
+                if unit.is_aggresive:
+                    self.mood[unit] = "shooting"
+                else:
+                    self.mood[unit] = "standing"
+            elif result == "error":
+                self.mood[unit] = "standing"
+            elif result == "ok":
+                pass
+        
+        elif self.mood[unit] == "standing":
+            self.action(unit, scene)
+            
 
 def dist(a: Vector2, b: Vector2):
     return ((a.x - b.x) ** 2 + (a.y - b.y) ** 2) ** 0.5
