@@ -1,3 +1,4 @@
+'''Тайлы'''
 import abc
 from baselogic.math import Vector2
 from baselogic.colliders import Collider
@@ -6,7 +7,7 @@ from baselogic.objects import ProImageObject
 
 
 class AbstractTile(abc.ABC):
-
+    '''абстракция тайла'''
     @abc.abstractmethod
     def __init__(
         self,
@@ -22,28 +23,29 @@ class AbstractTile(abc.ABC):
         display: type[RenderImagePro] | None = PyrayRenderImagePro,
         is_active: bool = True,
         color: tuple[int] = (255, 255, 255, 255),
-        tags: set[str] = set(),
+        tags: set[str] = None,
     ):
         pass
 
     @abc.abstractmethod
     def set_passability(self, new_value):
-        pass
+        '''установить проходимость тайла'''
 
     @abc.abstractmethod
     def get_passability(self):
-        pass
+        '''получить проходимость тайла'''
 
     @abc.abstractmethod
     def set_textures(self, new_textures):
-        pass
+        '''установить текстуру для тайла'''
 
     @abc.abstractmethod
     def get_textures(self):
-        pass
+        '''получить текстуру тайла'''
 
 
 class Tile(ProImageObject, AbstractTile):
+    '''класс тайла'''
     def __init__(
         self,
         passability: float,
@@ -59,7 +61,7 @@ class Tile(ProImageObject, AbstractTile):
         display: type[RenderImagePro] | None = PyrayRenderImagePro,
         is_active: bool = True,
         color: tuple[int] = (255, 255, 255, 255),
-        tags: set[str] = set(),
+        tags: set[str] = None,
     ) -> None:
         super().__init__(
             path,
