@@ -280,8 +280,15 @@ class ImageObject(GameObject):
         self._scale: float = float(scale)
         self.display: type[RenderImage] | None
 
+    def update_size(self) -> None:
+        self.size.x = imageobject_textures[self.path].width * self._scale
+        self.size.y = imageobject_textures[self.path].height * self._scale
+        if not self.collider is None:
+            self.collider.update_absolute_size()
+
     def start(self):
         imageobject_textures.load(self.path)
+        self.update_size()
 
     @property
     def scale(self) -> float:
@@ -290,10 +297,7 @@ class ImageObject(GameObject):
     @scale.setter
     def scale(self, val: float) -> None:
         self._scale = val
-        self.size.x = imageobject_textures[self.path].width * self._scale
-        self.size.y = imageobject_textures[self.path].height * self._scale
-        if not self.collider is None:
-            self.collider.update_absolute_size()
+        self.update_size()
 
 
 class ProImageObject(GameObject):
