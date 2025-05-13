@@ -27,7 +27,7 @@ pylint_check:
           if grep -q "1" result.txt; then
             echo "OK"
           else
-            echo "Tests failed!"
+            echo "Pylint failed!"
             exit 1
           fi
         done
@@ -53,7 +53,7 @@ cpplint_check:
           if grep -q "1" result.txt; then
             echo "OK"
           else
-            echo "Tests failed!"
+            echo "Cpplint failed!"
             exit 1
           fi
         done
