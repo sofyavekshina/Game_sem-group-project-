@@ -174,11 +174,11 @@ int main() {
                 ofile.close();
             }
         }
-        if (ifile.eof()) 
-            ifile.clear();  // Сбрасываем EOF-флаг
-    }
-    ifile.close();
-    return 0;
-}
-
+        if (ifile.eof())     
+            ifile.clear();  // Сбрасываем EOF-флаг    
+    }    
+    ifile.close();    
+    return 0;    
+}    
+    
 
