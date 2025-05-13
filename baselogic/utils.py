@@ -11,8 +11,8 @@ from baselogic.scene import SceneManager
 
 class CameraMover(GameObject):
     """Класс, который отвечает за взаимодействиде пользователя с камерой
-    keyboard_events - словарь кнопок и функций,
-            которые вызываются с заданными аргументами при нажатии на кнопку
+    keyboard_events - словарь кнопок и функций, которые вызываются с
+            заданными аргументами при нажатии на кнопку
     speed - скорость перемещения камеры в секунду
     min_bound - нижняя граница позиции камеры
     max_bound - верхняя граница позиции камеры
@@ -104,4 +104,6 @@ class CameraMover(GameObject):
         for key, (func, args) in self.keyboard_events.items():
             if pyray.is_key_down(key):
                 func(*args)
-        self.change_scale(pyray.get_mouse_wheel_move())
+        wheel_move = pyray.get_mouse_wheel_move()
+        if wheel_move != 0:
+            self.change_scale(wheel_move)
