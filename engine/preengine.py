@@ -1,5 +1,5 @@
+'''Абстрактный адаптер'''
 from abc import ABC, abstractmethod
-import pyray
 
 class PREngine(ABC):
     '''Абстрактный адаптер'''

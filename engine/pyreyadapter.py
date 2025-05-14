@@ -1,5 +1,7 @@
-
-from preengine import *
+'''Адаптер pyray'''
+#from preengine import * <- Олег?! кто так делает????
+import pyray
+from preengine import PREngine
 
 class PyRayAdapter(PREngine):
     '''Адаптер pyray'''
