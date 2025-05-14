@@ -209,12 +209,14 @@ class UIContainer(UI):
                 z_index = len(self.elements) * 10
                 
                 try:
-                    # Сначала пробуем с флагом do_copy=False
+                    # Сначала пробуем с флагом do_copy=False, чтобы избежать рекурсии
                     game_obj = element.to_game_object(z_index=z_index, name=element_name)
                     self.game_objects.add(game_obj, do_copy=False)
-                except RecursionError as e:
-                    # Если возникла ошибка рекурсии, обрабатываем более примитивным способом:
-                    # создаем простой GameObject и связываем его с текущим UI-элементом
+                except Exception as e:
+                    # Улучшенная обработка ошибок для любой проблемы, не только рекурсии
+                    print(f"Ошибка при создании GameObject из UI элемента: {e}")
+                    
+                    # Создаем простой GameObject и связываем его с текущим UI-элементом
                     from baselogic.objects import GameObject
                     from baselogic.colliders import Collider
                     
@@ -222,29 +224,41 @@ class UIContainer(UI):
                     size = Vector2(element.width, element.height)
                     
                     # Создаем базовый GameObject без сложных копирований
-                    game_obj = GameObject(
-                        name=element_name,
-                        position=position,
-                        size=size,
-                        z_index=z_index,
-                        is_active=True
-                    )
+                    # Используем try-except для обработки возможных проблем с обновленным GameObject API
+                    try:
+                        game_obj = GameObject(
+                            name=element_name,
+                            position=position,
+                            size=size,
+                            z_index=z_index,
+                            is_active=True
+                        )
                     
-                    # Добавляем простой коллайдер напрямую
-                    game_obj.collider = Collider(position, size, z_index)
-                    if game_obj.collider:
-                        game_obj.collider.gameobject = game_obj
-                    
-                    # Добавляем тег для идентификации
-                    game_obj.add_tag("ui_element")
-                    
-                    # Сохраняем ссылку на UI элемент напрямую
-                    game_obj.__dict__['ui_element'] = element
-                    
-                    # Безопасно добавляем в список
-                    self.game_objects.add(game_obj, do_copy=False)
-                    
-                    print(f"Упрощенное добавление для {element_name} (обход ошибки рекурсии)")
+                        # Добавляем простой коллайдер
+                        game_obj.collider = Collider(
+                            position=Vector2(0, 0),  # Относительные координаты
+                            size=Vector2(1, 1),      # Относительный размер (1x1 = 100% объекта)
+                            z_index=z_index,
+                            gameobject=game_obj
+                        )
+                        
+                        # Обновляем абсолютные координаты коллайдера в соответствии с объектом
+                        if game_obj.collider:
+                            game_obj.collider.update_absolute_position()
+                            game_obj.collider.update_absolute_size()
+                        
+                        # Добавляем тег для идентификации
+                        game_obj.add_tag("ui_element")
+                        
+                        # Сохраняем ссылку на UI элемент напрямую
+                        game_obj.__dict__['ui_element'] = element
+                        
+                        # Безопасно добавляем в список
+                        self.game_objects.add(game_obj, do_copy=False)
+                        
+                        print(f"Упрощенное добавление для {element_name}")
+                    except Exception as e:
+                        print(f"Ошибка при создании упрощенного GameObject: {e}")
                 
         except Exception as e:
             # Если произошла ошибка, значит элемент нельзя преобразовать в GameObject
@@ -289,10 +303,26 @@ class UIContainer(UI):
                             
                             try:
                                 if hasattr(obj, 'collider') and obj.collider:
-                                    cursor_collider = Collider(pos, Vector2(1, 1))
+                                    # Создаем одноточечный коллайдер для позиции курсора
+                                    # Убедимся, что размер не 0, чтобы избежать проблем с обновленным colliders.py
+                                    cursor_collider = Collider(
+                                        position=pos,
+                                        size=Vector2(1, 1),
+                                        z_index=obj.collider.z_index  # Используем тот же z_index для совместимости
+                                    )
+                                    
+                                    # Используем check_collision_force, который игнорирует проверку z_index
                                     in_bounds = check_collision_force(obj.collider, cursor_collider)
                                 elif hasattr(obj, 'in_bound') and callable(obj.in_bound):
+                                    # Запасной вариант, если у объекта есть метод in_bound
                                     in_bounds = obj.in_bound(pos)
+                                else:
+                                    # Проверяем вручную, если никакие другие методы недоступны
+                                    if hasattr(obj, 'position') and hasattr(obj, 'size'):
+                                        in_bounds = (pos.x >= obj.position.x and 
+                                                    pos.x <= obj.position.x + obj.size.x and
+                                                    pos.y >= obj.position.y and 
+                                                    pos.y <= obj.position.y + obj.size.y)
                             except Exception as e:
                                 print(f"Ошибка при проверке коллизии для {obj.name}: {e}")
                                 continue

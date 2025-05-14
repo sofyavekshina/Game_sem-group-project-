@@ -16,10 +16,14 @@ def main():
         
         # Создаем менеджер UI
         try:
+            # Расширенная трассировка для отладки
+            print("Начинаем создание UIManager...")
             ui_manager = UIManager(screen_width, screen_height)
+            print("UIManager успешно создан")
         except Exception as e:
             # Обработка ошибок при создании UI Manager
             print(f"Критическая ошибка при создании UIManager: {e}")
+            traceback.print_exc()  # Полная трассировка стека ошибки
             try:
                 pr.begin_drawing()
                 pr.clear_background(pr.BLACK)

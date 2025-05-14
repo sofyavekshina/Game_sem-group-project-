@@ -168,25 +168,30 @@ class UIManager:
     
     def process_input(self):
         """
-        Обрабатывает пользовательский ввод.
+        Обрабатывает пользовательский ввод с расширенной отладочной информацией.
         """
-        # Получаем текущую позицию мыши
-        mouse_x = pr.get_mouse_x()
-        mouse_y = pr.get_mouse_y()
-        mouse_pos = Vector2(mouse_x, mouse_y)
-        
-        # Обновляем активный UI с текущей позицией мыши только если не в переходе
-        if not self.transitioning:
-            try:
-                if self.active_ui is not None and hasattr(self.active_ui, 'update') and callable(self.active_ui.update):
-                    self.active_ui.update(mouse_pos)
-                
-                # Обрабатываем клик мыши
-                if pr.is_mouse_button_pressed(pr.MOUSE_LEFT_BUTTON):
-                    if self.active_ui is not None and hasattr(self.active_ui, 'on_click') and callable(self.active_ui.on_click):
-                        self.active_ui.on_click(mouse_pos)
-            except Exception as e:
-                print(f"Ошибка при обработке ввода: {e}")
+        try:
+            # Получаем текущую позицию мыши
+            mouse_x = pr.get_mouse_x()
+            mouse_y = pr.get_mouse_y()
+            mouse_pos = Vector2(mouse_x, mouse_y)
+            
+
+            
+            # Обновляем активный UI с текущей позицией мыши только если не в переходе
+            if not self.transitioning:
+                try:
+                    if self.active_ui is not None and hasattr(self.active_ui, 'update') and callable(self.active_ui.update):
+                        self.active_ui.update(mouse_pos)
+                    
+                    # Обрабатываем клик мыши
+                    if pr.is_mouse_button_pressed(pr.MOUSE_LEFT_BUTTON):
+                        if self.active_ui is not None and hasattr(self.active_ui, 'on_click') and callable(self.active_ui.on_click):
+                            result = self.active_ui.on_click(mouse_pos)
+                except Exception as e:
+                    print(f"Ошибка при обработке ввода в активном UI: {e}")
+        except Exception as e:
+            print(f"Критическая ошибка при обработке ввода: {e}")
     
     def update(self):
         """

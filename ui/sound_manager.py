@@ -193,8 +193,7 @@ class SoundManager:
             
             # Если временный файл успешно создан, переименовываем его в целевой файл
             os.replace(temp_file, self.settings_file)
-            
-            print(f"Настройки звука успешно сохранены в {self.settings_file}")
+        
         except IOError as io_error:
             print(f"Ошибка ввода-вывода при сохранении настроек звука: {io_error}")
         except json.JSONDecodeError as json_error:
