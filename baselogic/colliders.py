@@ -62,7 +62,7 @@ class Collider:
 
     @property
     def size(self) -> Vector2:
-        return self._position
+        return self._size
 
     @size.setter
     def size(self, val: Vector2) -> None:
