@@ -61,7 +61,7 @@ def main() -> None:
 
     scene1 = Scene(name="scene1", camera=Camera(size=window_size))
 
-    scene1.objects.add(Field(tile_folder="field/", field_size=Vector2Int(x, y)))
+    scene1.objects.add(Field(field_size=Vector2Int(x, y)))
     for _ in range((x + y) // 2 + 1):
         scene1.objects.add(
             Selectable(

@@ -95,7 +95,7 @@ class Field(GameObject):
 
     def __init__(
         self,
-        tile_folder: str = "images/",
+        tile_folder: str = "textures/",
         name: str = "field",
         position: Vector2 = Vector2(0, 0),
         tile_size: Vector2 = Vector2(16, 16),
