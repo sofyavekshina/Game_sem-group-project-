@@ -1,17 +1,17 @@
+'''Абстрактный юнит и action'ы'''
 import abc
 from copy import deepcopy
-from dataclasses import dataclass
-
+#from dataclasses import dataclass <- не используется
+from math import sqrt
+from random import random, randint
+from datetime import datetime, timedelta
 import pyray
 from baselogic.objects import ImageObject
 from baselogic.math import Vector2, Vector2Int, vector2_to_vector2int
-from baselogic.scene import *
+from baselogic.scene import Scene, SceneManager, GameObjectList, GameObject
 from baselogic.colliders import Collider
-from math import sqrt
-from random import random, randint
-from units.action import AbstractAction
 from items.items import AbstractItem
-from datetime import datetime, timedelta
+from units.action import AbstractAction
 
 FPS = 30
 
@@ -23,15 +23,15 @@ class AbstractProjectile(abc.ABC):
 
     @abc.abstractmethod
     def start(self):
-        pass
+        '''запуск'''
 
     @abc.abstractmethod
     def update(self, aim: Vector2):
-        pass
+        '''обновление'''
 
     @abc.abstractmethod
     def end(self):
-        pass
+        '''завершение'''
 
     @abc.abstractmethod
     def hit(self):
@@ -39,42 +39,45 @@ class AbstractProjectile(abc.ABC):
 
 
 class AbstractUnit(abc.ABC):
+    '''абстрактный юнит'''
     actions: list[AbstractAction]
 
     def __init__(self, pos: Vector2):
         self.position: Vector2 = pos
 
     def tick_actions(self, **kwargs):
+        '''проверка action'ов каждый тик'''
         for i in self.actions:
             i.tick(self, kwargs)
 
     def run_actions(self, **kwargs):
+        '''запуск action'ов'''
         for i in self.actions:
             i.action(self, kwargs)
 
-    @abc.abstractmethod
-    def __init__(self, **kwargs):
-        pass
+#    @abc.abstractmethod
+#    def __init__(self, **kwargs):   <- уже объявлен выше
+#        pass
 
     @abc.abstractmethod
     def start(self):
-        pass
+        '''запуск'''
 
     @abc.abstractmethod
     def update(self):
-        pass
+        '''обновление'''
 
     @abc.abstractmethod
     def end(self):
-        pass
+        '''завершение'''
 
     @abc.abstractmethod
     def change_hp(self, delta_hp):
-        pass
+        '''изменение hp'''
 
     @abc.abstractmethod
     def get_hp(self):
-        pass
+        '''получение hp'''
 
 
 # class AbstractAttackingBehaviour(AbstractAction):  # вдруг понадобится, но вроде не нужен
@@ -200,6 +203,7 @@ class BaseWeapon(AbstractWeapon):
 
 
 class ShootingBehaviour(AbstractAction):
+    '''Действие стреляния'''
     def __init__(self):
         self.weapons = list["AbstractWeapon"]
 
@@ -208,6 +212,7 @@ class ShootingBehaviour(AbstractAction):
 
 
 class MovingBehaviour(AbstractAction):  # НЕ ТРОТЕСТИРОВАНО
+    '''действие передвижения'''
     def __init__(self):
         self.moveto : dict[AbstractUnit : Vector2Int] = {}
         self.path : dict[AbstractUnit : list] = {}
@@ -217,7 +222,9 @@ class MovingBehaviour(AbstractAction):  # НЕ ТРОТЕСТИРОВАНО
     def action(self, unit: AbstractUnit, to: Vector2Int):
         from moving.get import request
         self.moveto[unit] = to
-        self.path[unit] = request("path", start = vector2_to_vector2int(unit.position), finish = self.moveto[unit])
+        self.path[unit] = request("path",
+                                start = vector2_to_vector2int(unit.position),
+                                finish = self.moveto[unit])
         self.step_id[unit] = 0
         if unit not in self.last_move:
             self.last_move[unit] = datetime.now()
@@ -233,7 +240,7 @@ class MovingBehaviour(AbstractAction):  # НЕ ТРОТЕСТИРОВАНО
             request("new")
             return self.action(unit, self.moveto[unit])
 
-        if self.step_id[unit] == len(self.path[unit]) - 1: 
+        if self.step_id[unit] == len(self.path[unit]) - 1:
             return "finish"
         if self.last_move[unit] + timedelta(seconds = 1 / unit.speed) >= datetime.now():
             self.step_id[unit] += 1
@@ -243,6 +250,7 @@ class MovingBehaviour(AbstractAction):  # НЕ ТРОТЕСТИРОВАНО
         return "ok"
 
 class AbstractAi(AbstractAction):  # НЕ ТРОТЕСТИРОВАНО
+    '''абстрактный ИИ'''
     def __init__(self):
         self.mood : dict[AbstractUnit : str] = {}
 
@@ -254,19 +262,24 @@ class AbstractAi(AbstractAction):  # НЕ ТРОТЕСТИРОВАНО
     def tick(self, unit: AbstractUnit) -> None | str:
         pass
 
-def check_passability_to(to : Vector2Int, radius : int, moving : MovingBehaviour, unit : AbstractUnit) -> bool:
+def check_passability_to(to : Vector2Int,
+                        radius : int,
+                        moving : MovingBehaviour,
+                        unit : AbstractUnit) -> bool:
+    '''проверка, что к этой клеточке можно подойти'''
     for x in range(radius + 1):
         for y in range(radius + 1):
             if moving.action(unit, to + Vector2Int(x, y)) != -1:
                 return True
     return False
 
-class MushroomAi(AbstractAi):  # НЕ ПРОТЕСТИРОВАНО; 
+class MushroomAi(AbstractAi):  # НЕ ПРОТЕСТИРОВАНО;
+    '''ИИ для грибов'''
     # обратите внимание, сюда УЖЕ включен MovingBehaviour и ShootingBehaviour
     # поэтому в грибы их добавлять не нужно
     def __init__(self):
         super().__init__()
-        self.attacked_unit = dict[AbstractUnit : AbstractUnit] 
+        self.attacked_unit = dict[AbstractUnit : AbstractUnit]
         self.moving = MovingBehaviour()
 
     def action(self, unit: AbstractUnit, scene : Scene):
@@ -277,7 +290,7 @@ class MushroomAi(AbstractAi):  # НЕ ПРОТЕСТИРОВАНО;
                     self.attacked_unit[unit] = u
                     self.mood[unit] = "walking"
                     break
-        else: 
+        else:
             if random() < 1 - (1 - 0,3) ** (1 / (FPS * 2)):
                 self.mood[unit] = "standing"
             else:
@@ -287,7 +300,7 @@ class MushroomAi(AbstractAi):  # НЕ ПРОТЕСТИРОВАНО;
                     self.mood[unit] = "standing"
                 else:
                     self.moving.action(unit, to)
-    
+
     def tick(self, unit: AbstractUnit, scene : Scene) -> None | str:
         if self.mood[unit] == "shooting":
             # ВСТАВИТЬ СЮДА ShootingBehaviour КОГДА БУДЕТ ГОТОВ
@@ -305,16 +318,18 @@ class MushroomAi(AbstractAi):  # НЕ ПРОТЕСТИРОВАНО;
                 self.mood[unit] = "standing"
             elif result == "ok":
                 pass
-        
+
         elif self.mood[unit] == "standing":
             self.action(unit, scene)
-            
+
 
 def dist(a: Vector2, b: Vector2):
+    '''Рассчитать дистанцию'''
     return ((a.x - b.x) ** 2 + (a.y - b.y) ** 2) ** 0.5
 
 
 class ProducingBehaviour(AbstractAction):
+    '''действие изготовления'''
     def __init__(
         self, input_item_name: dict[str, int], result_item: AbstractItem, time=30
     ):
@@ -355,6 +370,16 @@ class ProducingBehaviour(AbstractAction):
 
 
 def try_get_key(d: dict, n: str):
+    '''получить данные из словаря
+
+    Args:
+        d (dict): словарь
+        n (str): ключ
+
+    Returns:
+        None | Any: если данный ключ присутсвует - возвращает содержимое
+                    иначе - None
+    '''
     if n in d.keys():
         return d[n]
     return None
@@ -419,12 +444,15 @@ class Projectile(AbstractProjectile, ImageObject):
         if "unit" not in gameobject.tags:
             return
 
-        if "bad" in gameobject.tags and "good" in self.tags or "good" in gameobject.tags and "bad" in self.tags:
+        if ("bad" in gameobject.tags and
+            "good" in self.tags or "good" in gameobject.tags and
+            "bad" in self.tags):
             self.hit(gameobject)
 
 
 
 class BaseUnit(AbstractUnit, ImageObject):
+    '''базовый юнит'''
     def __init__(self, **kwargs):
         ImageObject.__init__(
             self,
@@ -460,7 +488,7 @@ class BaseUnit(AbstractUnit, ImageObject):
 #         BaseUnit.__init__(**kwargs)
 #         self._speed = kwargs["speed"]
 
-#     def move(self, aim: tuple[float, float]): # TODO: сюда pathfinding
+#     def move(self, aim: tuple[float, float]): # сюда pathfinding
 #         x_distance = aim.x - self.position.x
 #         y_distance = aim.y - self.position.y
 #         distance = sqrt(x_distance ** 2 + y_distance ** 2)
