@@ -47,7 +47,8 @@ class Selectable(RectObject):
 def main() -> None:
     """Главная функция, в которой создаются сущности сцен, игровых объектов и объектов интерфейса"""
 
-    x, y = map(int, input().split())
+    x = 63
+    y = 63
 
     window_size = Vector2(800, 600)
 
@@ -76,20 +77,14 @@ def main() -> None:
         CameraMover(max_scale=4, min_scale=1.5, max_bound=Vector2(16 * x, 16 * y))
     )
     manager.add_scene(scene1)
-
     manager.change_scene("scene1")
 
     while not pyray.window_should_close():
         if fpsmanager.tick():
-
             manager.current_scene.update()
-
             pyray.begin_drawing()
-
             pyray.clear_background((0, 0, 0, 255))
-
             manager.current_scene.draw()
-
             pyray.end_drawing()
 
 
