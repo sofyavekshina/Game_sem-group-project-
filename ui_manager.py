@@ -4,8 +4,10 @@ from baselogic.math import Vector2
 from ui.main_menu import MainMenu
 from ui.continue_menu import ContinueMenu
 from ui.settings_menu import SettingsMenu
+from ui.new_game_menu import NewGameMenu
 from ui.sound_manager import SoundManager
 from ui.transitions import FadeTransition
+from ui.game_starter import GameStarter
 from baselogic.scene import GameObjectList
 
 class MenuState(Enum):
@@ -15,7 +17,8 @@ class MenuState(Enum):
     MAIN_MENU = 0
     CONTINUE_MENU = 1
     SETTINGS = 2
-    GAME = 3
+    NEW_GAME = 3
+    GAME = 4
 
 class UIManager:
     """
@@ -53,7 +56,7 @@ class UIManager:
         # Инициализируем все экраны UI
         self.main_menu = MainMenu(
             screen_width, screen_height,
-            self.start_game, self.show_continue_menu, self.show_settings
+            self.show_new_game_menu, self.show_continue_menu, self.show_settings
         )
         
         self.continue_menu = ContinueMenu(
@@ -65,6 +68,14 @@ class UIManager:
             screen_width, screen_height,
             self.sound_manager, self.show_main_menu
         )
+        
+        self.new_game_menu = NewGameMenu(
+            screen_width, screen_height,
+            self.show_main_menu, self.start_game_with_save
+        )
+        
+        # Инициализируем запускатель игры
+        self.game_starter = GameStarter(screen_width, screen_height)
         
         # Текущий активный UI
         self.active_ui = self.main_menu
@@ -111,16 +122,31 @@ class UIManager:
         self.transitioning = False
         self.next_ui = None
     
-    def start_game(self):
+    def show_new_game_menu(self):
         """
-        Запускает новую игру.
+        Показывает меню создания новой игры.
         """
-        print("Запуск новой игры...")
+        print("Открытие меню новой игры...")
         # Воспроизводим звук нажатия (в реальной игре)
         # self.sound_manager.play_sound("ui_click")
         
-        # В реальной игре здесь был бы код для запуска новой игры
-        # self._transition_to(MenuState.GAME, game_ui)
+        # Запускаем переход к меню новой игры
+        self._transition_to(MenuState.NEW_GAME, self.new_game_menu)
+    
+    def start_game_with_save(self, save_data):
+        """
+        Запускает новую игру с данными сохранения.
+        
+        Args:
+            save_data (dict): Данные сохранения.
+        """
+        print(f"Запуск новой игры с сохранением: {save_data.get('player_name', 'Без имени')}")
+        # Воспроизводим звук нажатия (в реальной игре)
+        # self.sound_manager.play_sound("ui_click")
+        
+        # Запускаем игру через game_starter
+        self.game_starter.start_game(save_data)
+        self._transition_to(MenuState.GAME, None)  # None, так как игровой UI будет запущен в demomain.py
     
     def show_continue_menu(self):
         """
@@ -185,9 +211,11 @@ class UIManager:
                         self.active_ui.update(mouse_pos)
                     
                     # Обрабатываем клик мыши
-                    if pr.is_mouse_button_pressed(pr.MOUSE_LEFT_BUTTON):
+                    if pr.is_mouse_button_pressed(getattr(pr, 'MOUSE_BUTTON_LEFT', 0)):
+                        print(f"Обнаружен клик мыши в позиции: ({mouse_x}, {mouse_y})")
                         if self.active_ui is not None and hasattr(self.active_ui, 'on_click') and callable(self.active_ui.on_click):
                             result = self.active_ui.on_click(mouse_pos)
+                            print(f"Результат обработки клика: {result}")
                 except Exception as e:
                     print(f"Ошибка при обработке ввода в активном UI: {e}")
         except Exception as e:
@@ -199,6 +227,33 @@ class UIManager:
         """
         # Обновляем звуки (в реальной игре)
         # self.sound_manager.update_music()
+        
+        # Получаем дельта-время для анимаций
+        delta_time = pr.get_frame_time()
+        
+        # Проверяем, запускается ли игра
+        if self.current_state == MenuState.GAME:
+            # Проверяем, находимся ли мы в стадии перехода
+            if self.transitioning:
+                self.game_starter.update()
+            else:
+                # Если переход завершен, проверяем, запущена ли уже демо-сцена
+                if not hasattr(self.game_starter, 'demo_scene_manager') or not self.game_starter.demo_scene_manager:
+                    # Если сцена еще не запущена, запускаем ее
+                    if self.game_starter.launch_demo_scene():
+                        print("Игра успешно запущена!")
+                    else:
+                        print("Ошибка при запуске игры, возвращаемся в главное меню")
+                        self.show_main_menu()
+                else:
+                    # Если сцена уже запущена, обновляем ее
+                    if hasattr(self.game_starter, 'demo_fpsmanager') and self.game_starter.demo_fpsmanager.tick():
+                        self.game_starter.demo_scene_manager.current_scene.update()
+                    
+                    # Проверяем нажатие Esc для возврата в меню
+                    if pr.is_key_pressed(256):  # 256 = KEY_ESCAPE в pyray
+                        print("Выход из игры по нажатию Esc")
+                        self.show_main_menu()
         
         # Обновляем анимацию перехода
         delta_time = pr.get_frame_time()
@@ -217,8 +272,42 @@ class UIManager:
         Отрисовывает текущий активный UI.
         """
         try:
-            # Рисуем активный UI если он существует
-            if self.active_ui is not None and hasattr(self.active_ui, 'draw') and callable(self.active_ui.draw):
+            # Если в состоянии игры
+            if self.current_state == MenuState.GAME:
+                # Рисуем черный фон
+                pr.clear_background(pr.BLACK)
+                
+                # Если в процессе перехода, рисуем анимацию перехода
+                if self.transitioning:
+                    self.game_starter.draw()
+                    
+                    # Добавляем сообщение о запуске игры
+                    pr.draw_text(
+                        "Запуск игры...", 
+                        self.screen_width // 2 - 100, 
+                        self.screen_height // 2, 
+                        30, (255, 255, 255, 255)
+                    )
+                else:
+                    # Если игра запущена, рисуем игровую сцену
+                    if hasattr(self.game_starter, 'demo_scene_manager') and self.game_starter.demo_scene_manager:
+                        # Рисуем текущую игровую сцену
+                        self.game_starter.demo_scene_manager.current_scene.draw()
+                        
+                        # Отображаем имя игрока в углу экрана
+                        if hasattr(self.game_starter, 'player_name') and self.game_starter.player_name:
+                            pr.draw_text(
+                                f"Игрок: {self.game_starter.player_name}", 
+                                10, 10, 20, (255, 255, 255, 255)
+                            )
+                        
+                        # Отображаем подсказку про Esc
+                        pr.draw_text(
+                            "Нажмите ESC для возврата в меню", 
+                            self.screen_width - 300, 10, 16, (255, 255, 255, 255)
+                        )
+            # Иначе рисуем активный UI меню
+            elif self.active_ui is not None and hasattr(self.active_ui, 'draw') and callable(self.active_ui.draw):
                 self.active_ui.draw()
             else:
                 # Если нет активного UI, просто рисуем черный фон
