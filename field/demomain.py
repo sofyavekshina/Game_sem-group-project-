@@ -28,7 +28,7 @@ class Selectable(RectObject):
         collider=Collider(Vector2(0, 0), Vector2(1, 1), 0),
         display=PyrayRenderRect,
         is_active=True,
-        color=[255, 255, 255, 255],
+        color=None,
         tags=None,
     ):
         super().__init__(
@@ -47,7 +47,8 @@ class Selectable(RectObject):
 def main() -> None:
     """Главная функция, в которой создаются сущности сцен, игровых объектов и объектов интерфейса"""
 
-    x, y = map(int, input().split())
+    x = 63
+    y = 63
 
     window_size = Vector2(800, 600)
 
@@ -60,7 +61,7 @@ def main() -> None:
 
     scene1 = Scene(name="scene1", camera=Camera(size=window_size))
 
-    scene1.objects.add(Field(tile_folder="field/", field_size=Vector2Int(x, y)))
+    scene1.objects.add(Field(field_size=Vector2Int(x, y)))
     for _ in range((x + y) // 2 + 1):
         scene1.objects.add(
             Selectable(
@@ -76,20 +77,14 @@ def main() -> None:
         CameraMover(max_scale=4, min_scale=1.5, max_bound=Vector2(16 * x, 16 * y))
     )
     manager.add_scene(scene1)
-
     manager.change_scene("scene1")
 
     while not pyray.window_should_close():
         if fpsmanager.tick():
-
             manager.current_scene.update()
-
             pyray.begin_drawing()
-
             pyray.clear_background((0, 0, 0, 255))
-
             manager.current_scene.draw()
-
             pyray.end_drawing()
 
 

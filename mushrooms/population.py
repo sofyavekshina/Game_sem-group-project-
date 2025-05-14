@@ -69,8 +69,16 @@ class MushroomPopulation(AbstractPopulation):
         self.update()
 
     def add(self, **kwargs):
-        '''добавление новой особи'''
+        '''добавление новой особи
+        
+        Args:
+            pos
+            z_index
+            collider
+            tags
+        '''
         chance = rand()
+        kwargs["restoring_speed"] = 3
         if chance < 0.15:
             creature = Slider(**kwargs)
             super().add(Slider(), creature)
@@ -97,10 +105,8 @@ class MushroomPopulation(AbstractPopulation):
             species (Creature): вид особи (экземпляр какого класса)
             creature (Creature): сама особь
         '''
-        for self.creatures[species] in creature:
-            self.creatures.remove(creature)
-            for type, list in creature.end().items():
-                self.creatures[type].append(*list)
+        index = self.creatures[species].index(creature)
+        self.creatures[species][index].end()
         self.update()
 
     def update(self):
@@ -112,10 +118,13 @@ class MushroomPopulation(AbstractPopulation):
             for creature in creatures:
                 creature.update(aggresive_probability)
 
-    def check(self):
-        '''проверка/тик'''
+    def check(self, **kwargs):
+        '''проверка/тик
+        
+        в kwargs'ах указать все необходимое для метода add
+        '''
         if rand() < probability_per_frame(self.add_probability, 5):
-            self.add()
+            self.add(**kwargs)
             self.update()
         for species, creatures in self.creatures.items():
             for creature in creatures:

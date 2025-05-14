@@ -1,10 +1,11 @@
 '''Классы существ (особей)'''
 import sys
 import os
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from abc import abstractmethod
 from random import random as rand
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from units import units
+from baselogic.math import Vector2
 from baselogic.objects import ImageObject
 from get_coefficient import probability_per_frame
 
@@ -24,12 +25,15 @@ class Creature(units.AbstractUnit, ImageObject):
         ImageObject.__init__(
             self,
             kwargs["path"],
+            kwargs["name"],
             kwargs["pos"],
             kwargs["scale"],
             kwargs["z_index"],
             kwargs["collider"],
+            kwargs["display"],
             kwargs["is_active"],
-            kwargs["color"],
+            None,
+            kwargs["tags"],
         )
         self.hp : int
         self.max_hp = kwargs["max_hp"]
@@ -92,6 +96,8 @@ class Mushroom(Creature):
         Args:
             см. Creature.__init__()
         '''
+        kwargs["is_active"] = 1
+        kwargs["scale"] = 1.0
         super().__init__(**kwargs)
         self.is_aggresive : bool
         self.aggresive_probability : float
@@ -128,8 +134,11 @@ class Slider(Mushroom):
         Args:
             см. Mushroom.__init__()
         '''
+        kwargs["path"] = "textures/slider1.png"
         kwargs["max_hp"] = 1
         kwargs["speed"] = 3
+        kwargs["name"] = "slider"
+        #kwargs["display"] =    добавить, когда появится анимка
         super().__init__(**kwargs)
 
 class Longlegger(Mushroom):
@@ -141,8 +150,11 @@ class Longlegger(Mushroom):
         Args:
             см. Mushroom.__init__()
         '''
+        kwargs["path"] = "textures/longlegger1.png"
         kwargs["max_hp"] = 20
         kwargs["speed"] = 7
+        kwargs["name"] = "longlegger"
+        #kwargs["display"] =    добавить, когда появится анимка
         super().__init__(**kwargs)
 
 class Walker(Mushroom):
@@ -154,8 +166,11 @@ class Walker(Mushroom):
         Args:
             см. Mushroom.__init__()
         '''
+        kwargs["path"] = "walker/slider1.png"
         kwargs["max_hp"] = 15
         kwargs["speed"] = 4
+        kwargs["name"] = "walker"
+        #kwargs["display"] =    добавить, когда появится анимка
         super().__init__(**kwargs)
 
 class Smallcolony(Mushroom):
@@ -167,8 +182,11 @@ class Smallcolony(Mushroom):
         Args:
             см. Mushroom.__init__()
         '''
+        kwargs["path"] = "textures/smallcolony1.png"
         kwargs["max_hp"] = 5
         kwargs["speed"] = 3
+        kwargs["name"] = "smallcolony"
+        #kwargs["display"] =    добавить, когда появится анимка
         super().__init__(**kwargs)
 
 class Middlecolony(Mushroom):
@@ -180,8 +198,11 @@ class Middlecolony(Mushroom):
         Args:
             см. Mushroom.__init__()
         '''
+        kwargs["path"] = "textures/middlecolony1.png"
         kwargs["max_hp"] = 10
         kwargs["speed"] = 3
+        kwargs["name"] = "middlecolony"
+        #kwargs["display"] =    добавить, когда появится анимка
         super().__init__(**kwargs)
 
 class Largecolony(Mushroom):
@@ -193,6 +214,9 @@ class Largecolony(Mushroom):
         Args:
             см. Mushroom.__init__()
         '''
+        kwargs["path"] = "textures/largecolony1.png"
         kwargs["max_hp"] = 30
         kwargs["speed"] = 3
+        kwargs["name"] = "largecolony"
+        #kwargs["display"] =    добавить, когда появится анимка
         super().__init__(**kwargs)
