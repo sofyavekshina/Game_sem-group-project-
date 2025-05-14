@@ -22,7 +22,7 @@ class AbstractTile(abc.ABC):
         collider: Collider | None = Collider(Vector2(0, 0), Vector2(1, 1)),
         display: type[RenderImagePro] | None = PyrayRenderImagePro,
         is_active: bool = True,
-        color: tuple[int] = (255, 255, 255, 255),
+        color: tuple[int] = None,
         tags: set[str] = None,
     ):
         pass
@@ -60,7 +60,7 @@ class Tile(ProImageObject, AbstractTile):
         collider: Collider | None = Collider(Vector2(0, 0), Vector2(1, 1)),
         display: type[RenderImagePro] | None = PyrayRenderImagePro,
         is_active: bool = True,
-        color: tuple[int] = (255, 255, 255, 255),
+        color: tuple[int] = None,
         tags: set[str] = None,
     ) -> None:
         super().__init__(

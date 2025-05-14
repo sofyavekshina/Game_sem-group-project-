@@ -28,7 +28,7 @@ class Selectable(RectObject):
         collider=Collider(Vector2(0, 0), Vector2(1, 1), 0),
         display=PyrayRenderRect,
         is_active=True,
-        color=[255, 255, 255, 255],
+        color=None,
         tags=None,
     ):
         super().__init__(
@@ -61,7 +61,7 @@ def main() -> None:
 
     scene1 = Scene(name="scene1", camera=Camera(size=window_size))
 
-    scene1.objects.add(Field(tile_folder="field/", field_size=Vector2Int(x, y)))
+    scene1.objects.add(Field(field_size=Vector2Int(x, y)))
     for _ in range((x + y) // 2 + 1):
         scene1.objects.add(
             Selectable(

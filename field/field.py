@@ -95,7 +95,7 @@ class Field(GameObject):
 
     def __init__(
         self,
-        tile_folder: str = "images/",
+        tile_folder: str = "textures/",
         name: str = "field",
         position: Vector2 = Vector2(0, 0),
         tile_size: Vector2 = Vector2(16, 16),
@@ -104,7 +104,7 @@ class Field(GameObject):
         z_index: int = 10,
         collider: Collider | None = Collider(Vector2(0, 0), Vector2(1, 1), 0),
         is_active: bool = True,
-        color: list[int] = [255, 255, 255, 255],
+        color: list[int] = None,
         tags: set[str] = None,
     ) -> None:
         super().__init__(
