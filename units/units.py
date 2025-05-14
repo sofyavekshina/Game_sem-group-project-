@@ -152,7 +152,7 @@ class BaseWeapon(AbstractWeapon):
             z_index= self.z_index,
             collider= Collider(position, self.size, self.z_index),
             is_active= True,
-            color= (255, 255, 255, 255),
+            color= None,
             aim=aim,
             distance=distance,
             damage=self.damage,
@@ -187,7 +187,7 @@ class BaseWeapon(AbstractWeapon):
             z_index= self.z_index,
             collider= Collider(position, self.size, self.z_index),
             is_active= True,
-            color= (255, 255, 255, 255),
+            color= None,
             aim=aim,
             distance=distance,
             damage=self.damage,
@@ -340,7 +340,10 @@ class ProducingBehaviour(AbstractAction):
         if self.producing:
             self.progress += pyray.get_frame_time()
             if self.progress >= self.time:
-                self.result_item.position.y = unit.position.y - 2
+                self.result_item.position = Vector2(
+                    self.result_item.position.x,
+                    unit.position.y - 2
+                )
                 SceneManager().current_scene.objects.add(self.result_item, do_copy=True)
         else:
             for i in filter(

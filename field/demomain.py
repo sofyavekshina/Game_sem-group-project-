@@ -28,7 +28,7 @@ class Selectable(RectObject):
         collider=Collider(Vector2(0, 0), Vector2(1, 1), 0),
         display=PyrayRenderRect,
         is_active=True,
-        color=[255, 255, 255, 255],
+        color=None,
         tags=None,
     ):
         super().__init__(

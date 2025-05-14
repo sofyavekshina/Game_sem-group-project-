@@ -27,13 +27,12 @@ class Creature(units.AbstractUnit, ImageObject):
             kwargs["path"],
             kwargs["name"],
             kwargs["pos"],
-            Vector2(0, 0),
             kwargs["scale"],
             kwargs["z_index"],
             kwargs["collider"],
             kwargs["display"],
             kwargs["is_active"],
-            [255, 255, 255, 255],
+            None,
             kwargs["tags"],
         )
         self.hp : int

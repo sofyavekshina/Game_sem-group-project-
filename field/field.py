@@ -104,7 +104,7 @@ class Field(GameObject):
         z_index: int = 10,
         collider: Collider | None = Collider(Vector2(0, 0), Vector2(1, 1), 0),
         is_active: bool = True,
-        color: list[int] = [255, 255, 255, 255],
+        color: list[int] = None,
         tags: set[str] = None,
     ) -> None:
         super().__init__(
