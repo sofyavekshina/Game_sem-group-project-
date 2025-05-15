@@ -113,35 +113,39 @@ class Field(GameObject):
             tags,
         )
 
-        self.tile_image = ProImageObject(
-            tile_path,
-            "tile image",
-            position,
-            self.size,
-            Vector2(),
-            self.size,
-            0,
-            -10,
-            None,
-            tags=set(["tile-image"]),
-        )
+        self.tile_path: str = tile_path
+        self.tile_image: ProImageObject
         self.tile_size: Vector2 = copy.copy(tile_size)
         self.field_size: Vector2Int = copy.copy(field_size)
         self._passability_map: list[list[float]] = [
             [float(1) for _ in range(field_size.y)] for _ in range(field_size.x)
         ]
-        self.selection_frame: SelectionFrame = SelectionFrame(is_active=False)
+        self.selection_frame: SelectionFrame
         self.selected_units: GameObjectList
         self.selection_button: pyray.MouseButton = pyray.MouseButton.MOUSE_BUTTON_LEFT
         self.passability_changed: bool = True
+        self.can_select: bool = True
         self.add_tag("no-hover", "field")
 
     def start(self):
 
         if SceneManager().current_scene.objects.get_first_by_tag("selection-frame") is None:
+            self.selection_frame = SelectionFrame(is_active=False)
             SceneManager().current_scene.objects.add(self.selection_frame, False)
 
         if SceneManager().current_scene.objects.get_first_by_tag("tile-image") is None:
+            self.tile_image = ProImageObject(
+                self.tile_path,
+                "tile image",
+                self.position,
+                self.size,
+                Vector2(),
+                self.size,
+                0,
+                -10,
+                None,
+                tags=set(["tile-image"]),
+            )
             SceneManager().current_scene.objects.add(self.tile_image, False)
 
         self.selected_units = GameObjectList()
@@ -153,6 +157,7 @@ class Field(GameObject):
         if (
             pyray.is_mouse_button_down(self.selection_button)
             and not self.selection_frame.is_active
+            and self.can_select
         ):
             self.selection_frame.start_selection(
                 SceneManager().current_scene.camera.get_mouse_position_world(),
@@ -174,7 +179,7 @@ class Field(GameObject):
         :rtype: Vector2
         """
 
-        return (position - self.position) / self.tile_size * self.tile_size
+        return (position - self.position) // self.tile_size * self.tile_size
 
     def change_passability(self, position: Vector2Int, value: float) -> None:
         """Меняет проходимость тайла
@@ -186,6 +191,22 @@ class Field(GameObject):
         """
 
         self._passability_map[position.x][position.y] = value
+        self.passability_changed = True
+
+    def change_passability_rect(self, position: Vector2Int, size: Vector2Int, value: float) -> None:
+        """Изменить проходимость нескольких тайлов
+
+        :param position: Начальная позиция
+        :type position: Vector2Int
+        :param size: Сколько тайлов изменить
+        :type size: Vector2Int
+        :param value: Новое значение
+        :type value: float
+        """
+
+        for i in range(position.x, position.x + size.x):
+            for j in range(position.y, position.y + size.y):
+                self._passability_map[i][j] = value
         self.passability_changed = True
 
     def get_map(self) -> list[list[float]]:

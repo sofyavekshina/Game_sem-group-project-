@@ -8,8 +8,12 @@ class Vector2:
     """Класс точки/вектора/размера на плоскости с вещественными значениями"""
 
     def __init__(self, x: float | int = 0, y: float | int = 0):
-        self.x: float = float(x)
-        self.y: float = float(y)
+        if isinstance(x, (Vector2, Vector2Int)):
+            self.x: float = float(x.x)
+            self.y: float = float(x.y)
+        else:
+            self.x: float = float(x)
+            self.y: float = float(y)
 
     def __add__(self, obj: Self) -> Self:
         return Vector2(self.x + obj.x, self.y + obj.y)
@@ -47,8 +51,12 @@ class Vector2Int:
     """Класс точки/вектора/размера на плоскости с целочисленными значениями"""
 
     def __init__(self, x: int | float = 0, y: int | float = 0):
-        self.x: int = int(x)
-        self.y: int = int(y)
+        if isinstance(x, (Vector2, Vector2Int)):
+            self.x: int = int(x.x)
+            self.y: int = int(x.y)
+        else:
+            self.x: int = int(x)
+            self.y: int = int(y)
 
     def __add__(self, obj: Self) -> Self:
         return Vector2Int(self.x + obj.x, self.y + obj.y)
