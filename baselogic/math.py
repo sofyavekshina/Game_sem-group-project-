@@ -75,6 +75,6 @@ def vector_max(
     vec1: Vector2 | Vector2Int, vec2: Vector2 | Vector2Int
 ) -> Vector2 | Vector2Int:
     return type(vec1)(max(vec1.x, vec2.x), max(vec1.y, vec2.y))
-    
+
 def vector2_to_vector2int (vector : Vector2):
     return Vector2Int(vector.x, vector.y)

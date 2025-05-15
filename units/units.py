@@ -485,7 +485,7 @@ class BaseUnit(AbstractUnit, ImageObject):
 
     def get_hp(self):
         return self._hp
-    
+
     def kill(self):
         self.add_tag("delete")
         self.end()
