@@ -22,6 +22,11 @@ class Vector2:
             return Vector2(self.x / val.x, self.y / val.y)
         return Vector2(self.x / val, self.y / val)
 
+    def __floordiv__(self, val: float | int | Self) -> Self:
+        if isinstance(val, Vector2):
+            return Vector2(self.x // val.x, self.y // val.y)
+        return Vector2(self.x // val, self.y // val)
+
     def __mul__(self, val: float | int | Self) -> Self:
         if isinstance(val, Vector2):
             return Vector2(self.x * val.x, self.y * val.y)

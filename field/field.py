@@ -5,7 +5,7 @@ import copy
 import pyray
 from baselogic.colliders import Collider
 from baselogic.math import Vector2, Vector2Int
-from baselogic.objects import Camera, GameObject, RectObject
+from baselogic.objects import Camera, GameObject, ProImageObject, RectObject
 from baselogic.render import PyrayRenderRect
 from baselogic.scene import GameObjectList, SceneManager
 from tiles.tiles import Tile
@@ -17,7 +17,7 @@ class SelectionFrame(RectObject):
 
     def __init__(
         self,
-        name="select frame",
+        name="selection frame",
         position=Vector2(),
         size=Vector2(),
         z_index=9,
@@ -33,7 +33,7 @@ class SelectionFrame(RectObject):
         self.start_position: Vector2
         self.camera: Camera
         self.field: Field
-        self.add_tag("no-hover", "select-frame")
+        self.add_tag("no-hover", "selection-frame")
 
     def start_selection(self, position: Vector2, field):
         """Начать выделение
@@ -65,10 +65,7 @@ class SelectionFrame(RectObject):
     def update(self):
         super().update()
 
-        screen_cursor_position = pyray.get_mouse_position()
-        cursor_position = self.camera.screen_to_world_point(
-            Vector2(screen_cursor_position.x, screen_cursor_position.y)
-        )
+        cursor_position = self.camera.get_mouse_position_world()
         delta_position = cursor_position - self.start_position
 
         self.size = Vector2(abs(delta_position.x), abs(delta_position.y))
@@ -95,16 +92,13 @@ class Field(GameObject):
 
     def __init__(
         self,
-        tile_folder: str = "textures/",
+        tile_path: str = "textures/tile.png",
         name: str = "field",
         position: Vector2 = Vector2(0, 0),
         tile_size: Vector2 = Vector2(16, 16),
         field_size: Vector2Int = Vector2Int(100, 100),
-        tile_passability_map: list[list[float | int]] = None,
         z_index: int = 10,
-        collider: Collider | None = Collider(Vector2(0, 0), Vector2(1, 1), 0),
         is_active: bool = True,
-        color: list[int] = None,
         tags: set[str] = None,
     ) -> None:
         super().__init__(
@@ -112,57 +106,47 @@ class Field(GameObject):
             position,
             Vector2(tile_size.x * field_size.x, tile_size.y * field_size.y),
             z_index,
-            collider,
+            None,
             None,
             is_active,
-            color,
+            None,
             tags,
         )
 
-        self.tile_folder: str = tile_folder
+        self.tile_image = ProImageObject(
+            tile_path,
+            "tile image",
+            position,
+            self.size,
+            Vector2(),
+            self.size,
+            0,
+            -10,
+            None,
+            tags=set(["tile-image"]),
+        )
         self.tile_size: Vector2 = copy.copy(tile_size)
         self.field_size: Vector2Int = copy.copy(field_size)
         self._passability_map: list[list[float]] = [
             [float(1) for _ in range(field_size.y)] for _ in range(field_size.x)
         ]
-        self._tile_map: list[list[Tile]] = [
-            [None for _ in range(self.field_size.y)] for _ in range(self.field_size.x)
-        ]
-        self.selection_frame: SelectionFrame
+        self.selection_frame: SelectionFrame = SelectionFrame(is_active=False)
         self.selected_units: GameObjectList
-        self.selection_button: pyray.MouseButton
-        self.move_button: pyray.MouseButton
-        if not tile_passability_map is None:
-            for i in range(int(field_size.x)):
-                for j in range(int(field_size.y)):
-                    self._passability_map[i][j] = float(tile_passability_map[i][j])
+        self.selection_button: pyray.MouseButton = pyray.MouseButton.MOUSE_BUTTON_LEFT
         self.passability_changed: bool = True
         self.add_tag("no-hover", "field")
 
     def start(self):
-        for i in range(int(self.field_size.x)):
-            for j in range(int(self.field_size.y)):
-                self._tile_map[i][j] = Tile(
-                    float(self._passability_map[i][j]),
-                    f"{self.tile_folder}tile_{float(self._passability_map[i][j])}.png",
-                    f"tile_{float(self._passability_map[i][j])}",
-                    Vector2(self.tile_size.x * i, self.tile_size.y * j),
-                    Vector2(self.tile_size.x, self.tile_size.y),
-                    Vector2(0, 0),
-                    Vector2(self.tile_size.x, self.tile_size.y),
-                    0,
-                    -1,
-                    None,
-                )
-                SceneManager().current_scene.objects.add(self._tile_map[i][j], False)
 
-        self.selection_frame = SelectionFrame(is_active=False)
-        SceneManager().current_scene.objects.add(self.selection_frame, False)
+        if SceneManager().current_scene.objects.get_first_by_tag("selection-frame") is None:
+            SceneManager().current_scene.objects.add(self.selection_frame, False)
+
+        if SceneManager().current_scene.objects.get_first_by_tag("tile-image") is None:
+            SceneManager().current_scene.objects.add(self.tile_image, False)
 
         self.selected_units = GameObjectList()
 
         self.selection_button = pyray.MouseButton.MOUSE_BUTTON_LEFT
-        self.move_button = pyray.MouseButton.MOUSE_BUTTON_RIGHT
 
     def update(self):
 
@@ -171,9 +155,7 @@ class Field(GameObject):
             and not self.selection_frame.is_active
         ):
             self.selection_frame.start_selection(
-                SceneManager().current_scene.camera.screen_to_world_point(
-                    Vector2(pyray.get_mouse_position().x, pyray.get_mouse_position().y)
-                ),
+                SceneManager().current_scene.camera.get_mouse_position_world(),
                 self,
             )
 
@@ -183,26 +165,16 @@ class Field(GameObject):
         ):
             self.selection_frame.end_selection()
 
-    def on_hover(self, cursor_position):
-
-        if pyray.is_mouse_button_pressed(self.move_button):
-            for unit in self.selected_units:
-                for action in unit.actions:
-                    if isinstance(action, MovingBehaviour):
-                        action.action(unit, cursor_position)
-
-    def get_tile(self, position: Vector2) -> Tile:
-        """Возвращает тайл, который находится в указанной позиции
+    def get_tile_position(self, position: Vector2) -> Tile:
+        """Возвращает позицию тайла, который находится в указанной позиции
 
         :param position: Позиция
         :type position: Vector2
-        :return: Тайл
-        :rtype: Tile
+        :return: Позиция тайла
+        :rtype: Vector2
         """
 
-        return self._tile_map[int((position.x - self.position.x) // self.tile_size.x)][
-            int((position.y - self.position.y) // self.tile_size.y)
-        ]
+        return (position - self.position) / self.tile_size * self.tile_size
 
     def change_passability(self, position: Vector2Int, value: float) -> None:
         """Меняет проходимость тайла
@@ -214,7 +186,6 @@ class Field(GameObject):
         """
 
         self._passability_map[position.x][position.y] = value
-        self._tile_map[position.x][position.y].set_passability(value)
         self.passability_changed = True
 
     def get_map(self) -> list[list[float]]:
