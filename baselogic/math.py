@@ -98,5 +98,5 @@ def vector_max(
     return type(vec1)(max(vec1.x, vec2.x), max(vec1.y, vec2.y))
 
 
-def vector2_to_vector2int(vector: Vector2):
+def vector2_to_vector2int (vector : Vector2):
     return Vector2Int(vector.x, vector.y)

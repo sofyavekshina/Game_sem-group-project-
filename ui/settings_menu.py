@@ -830,7 +830,7 @@ class SettingsMenu(UIContainer):
                     self.title["animation_time"] += delta_time
 
                 # Обновляем фактор свечения с безопасным расчётом
-                self.title["glow_factor"] = (1.0 + 0.2 * random.random() + 
+                self.title["glow_factor"] = (1.0 + 0.2 * random.random() +
                                            0.3 * abs(random.random() - 0.5))
 
             # Безопасное обновление звезд на фоне

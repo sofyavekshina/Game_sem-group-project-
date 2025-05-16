@@ -481,9 +481,14 @@ class BaseUnit(AbstractUnit, ImageObject):
 
     def change_hp(self, delta_hp):
         self._hp += delta_hp
+        if self._hp<=0: self.kill()
 
     def get_hp(self):
         return self._hp
+
+    def kill(self):
+        self.add_tag("delete")
+        self.end()
 
 
 # class MovingUnit(BaseUnit, AbstractMovingBehaviour):
