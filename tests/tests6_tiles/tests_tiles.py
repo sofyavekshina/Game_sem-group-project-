@@ -74,7 +74,7 @@ class TestTile(unittest.TestCase):
             and str(self.object.collider.size) == "1.0 1.0"
             and self.object.display.__name__ == "PyrayRenderImagePro"
             and self.object.is_active is True
-            and self.object.color == (255, 255, 255, 255)
+            and self.object.color == [255, 255, 255, 255]
             and self.object.tags == set()
             and self.object.collizions == set()
             and self.object.awakened is False

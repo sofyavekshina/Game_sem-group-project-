@@ -104,6 +104,5 @@ class CameraMover(GameObject):
         for key, (func, args) in self.keyboard_events.items():
             if pyray.is_key_down(key):
                 func(*args)
-        wheel_move = pyray.get_mouse_wheel_move()
-        if wheel_move != 0:
-            self.change_scale(wheel_move)
+            self.change_scale(0)
+        self.change_scale(pyray.get_mouse_wheel_move())

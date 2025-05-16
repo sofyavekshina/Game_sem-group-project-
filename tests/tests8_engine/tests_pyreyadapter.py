@@ -4,7 +4,7 @@ import unittest
 import pyray
 
 from unittest.mock import patch
-from adapter.adapter_pyray import PyRayAdapter
+from engine.pyreyadapter import PyRayAdapter
 
 
 class TestPyRayAdapter(unittest.TestCase):

@@ -1,10 +1,11 @@
 '''Классы существ (особей)'''
 import sys
 import os
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from abc import abstractmethod
 from random import random as rand
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from units import units
+from baselogic.math import Vector2
 from baselogic.objects import ImageObject
 from get_coefficient import probability_per_frame
 
@@ -26,13 +27,12 @@ class Creature(units.AbstractUnit, ImageObject):
             kwargs["path"],
             kwargs["name"],
             kwargs["pos"],
-            kwargs["size"],
             kwargs["scale"],
             kwargs["z_index"],
             kwargs["collider"],
             kwargs["display"],
             kwargs["is_active"],
-            [255, 255, 255, 255],
+            None,
             kwargs["tags"],
         )
         self.hp : int
@@ -139,7 +139,6 @@ class Slider(Mushroom):
         kwargs["speed"] = 3
         kwargs["name"] = "slider"
         #kwargs["display"] =    добавить, когда появится анимка
-        #kwargs["size"] =    пусть Олег напишет сюда продолжение
         super().__init__(**kwargs)
 
 class Longlegger(Mushroom):
@@ -156,7 +155,6 @@ class Longlegger(Mushroom):
         kwargs["speed"] = 7
         kwargs["name"] = "longlegger"
         #kwargs["display"] =    добавить, когда появится анимка
-        #kwargs["size"] =    пусть Олег напишет сюда продолжение
         super().__init__(**kwargs)
 
 class Walker(Mushroom):
@@ -173,7 +171,6 @@ class Walker(Mushroom):
         kwargs["speed"] = 4
         kwargs["name"] = "walker"
         #kwargs["display"] =    добавить, когда появится анимка
-        #kwargs["size"] =    пусть Олег напишет сюда продолжение
         super().__init__(**kwargs)
 
 class Smallcolony(Mushroom):
@@ -190,7 +187,6 @@ class Smallcolony(Mushroom):
         kwargs["speed"] = 3
         kwargs["name"] = "smallcolony"
         #kwargs["display"] =    добавить, когда появится анимка
-        #kwargs["size"] =    пусть Олег напишет сюда продолжение
         super().__init__(**kwargs)
 
 class Middlecolony(Mushroom):
@@ -207,7 +203,6 @@ class Middlecolony(Mushroom):
         kwargs["speed"] = 3
         kwargs["name"] = "middlecolony"
         #kwargs["display"] =    добавить, когда появится анимка
-        #kwargs["size"] =    пусть Олег напишет сюда продолжение
         super().__init__(**kwargs)
 
 class Largecolony(Mushroom):
@@ -224,5 +219,4 @@ class Largecolony(Mushroom):
         kwargs["speed"] = 3
         kwargs["name"] = "largecolony"
         #kwargs["display"] =    добавить, когда появится анимка
-        #kwargs["size"] =    пусть Олег напишет сюда продолжение
         super().__init__(**kwargs)

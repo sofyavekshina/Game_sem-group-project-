@@ -420,7 +420,7 @@ class Test3ImageObject(unittest.TestCase):
         self.object.collider = None
         self.object.update()
         self.assertTrue(
-            str(self.object.size) == "160 160",
+            str(self.object.size) == "160.0 160.0",
             "Неправильный ответ на тесте 5, в методе update (ImageObject)",
         )
 
