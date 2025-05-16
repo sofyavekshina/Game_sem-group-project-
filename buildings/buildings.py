@@ -1,6 +1,7 @@
 """Модуль с классами построек"""
 
 from copy import copy
+from typing import Self
 
 import pyray
 from baselogic.colliders import Collider
@@ -9,6 +10,21 @@ from baselogic.objects import Camera, ImageObject
 from baselogic.render import PyrayRenderImage
 from baselogic.scene import SceneManager
 from field.field import Field
+
+
+class BuildState:
+    """Класс-singleton для того, чтобы можно было узнать, строится сейчас здание или нет"""
+
+    __instance: Self = None
+
+    def __new__(cls) -> Self:
+        if cls.__instance is None:
+            cls.__instance = super().__new__(cls)
+            cls.__instance.is_building = False
+        return cls.__instance
+
+    def __init__(self) -> None:
+        self.is_building: bool
 
 
 class BuildingPreview(ImageObject):
@@ -52,6 +68,9 @@ class BuildingPreview(ImageObject):
 
         self.place_button: pyray.MouseButton = pyray.MouseButton.MOUSE_BUTTON_LEFT
 
+        self.no_copy += ["camera", "field"]
+        self.add_tag("building-preview")
+
     def start(self):
         """start"""
         super().start()
@@ -92,7 +111,8 @@ class Building(ImageObject):
     def __init__(
         self,
         path="",
-        max_health: int = 10,
+        max_health: int = 12,
+        price: int = 2,
         name="building",
         position=Vector2(),
         size_tiles: Vector2Int = Vector2Int(1, 1),
@@ -120,19 +140,23 @@ class Building(ImageObject):
 
         self.position_tiles: Vector2Int
         self.size_tiles: Vector2Int = copy(size_tiles)
-        self.max_health: int = max_health
-        self.health: int = max_health
+        self.max_health: int = int(max_health)
+        self.health: int = int(max_health)
+        self.price: int = int(price)
         self.selected_color: list[int] = (
             [200, 200, 200, 255] if selected_color is None else copy(selected_color)
         )
         self.usual_color: list[int] = copy(self.color)
         self.preview: BuildingPreview
         self.field: Field
-        self.add_tag("unit", "selectable", "can_capture")
+
+        self.no_copy.append("field")
+        self.add_tag("building", "unit", "selectable", "can_capture")
 
     def start(self) -> None:
         """start"""
         super().start()
+        BuildState().is_building = True
         self.is_active = False
         self.field = SceneManager().current_scene.objects.get_first_by_tag("field")
         self.field.can_select = False
@@ -146,6 +170,7 @@ class Building(ImageObject):
         :param position: Позиция тайла
         :type position: Vector2
         """
+        BuildState().is_building = False
         self.is_active = True
         self.position_tiles = Vector2Int(
             position.x // self.field.tile_size.x, position.y // self.field.tile_size.y

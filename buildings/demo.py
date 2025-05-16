@@ -5,7 +5,6 @@ import sys
 import os
 import pyray
 
-
 sys.path.append(os.getcwd())
 
 from baselogic.colliders import Collider
@@ -16,7 +15,9 @@ from baselogic.scene import Scene, SceneManager
 from baselogic.utils import CameraMover
 from baselogic.fps import FPSmanager
 from field.field import Field
+from coins.coins import CoinCounter
 from buildings import Building
+from build_menu import BuildMenu
 
 
 class Selectable(RectObject):
@@ -48,43 +49,6 @@ class Selectable(RectObject):
             self.color[3] = 80
 
 
-class Adder(GameObject):
-    """Класс добавления задния"""
-
-    def __init__(
-        self,
-        name="object",
-        position=Vector2(),
-        size=Vector2(),
-        z_index=0,
-        collider=None,
-        display=None,
-        is_active=True,
-        color=None,
-        tags=None,
-    ):
-        super().__init__(
-            name, position, size, z_index, collider, display, is_active, color, tags
-        )
-
-        self.placing: bool = False
-
-    def update(self):
-        """update"""
-        if (
-            pyray.is_mouse_button_pressed(pyray.MouseButton.MOUSE_BUTTON_RIGHT)
-            and not self.placing
-        ):
-            self.placing = True
-            building = Building(
-                "textures/teamushroomvat1.png", size_tiles=Vector2Int(4, 3)
-            )
-            SceneManager().current_scene.objects.add(building, False)
-            building.start()
-        if pyray.is_mouse_button_pressed(pyray.MouseButton.MOUSE_BUTTON_LEFT):
-            self.placing = False
-
-
 def main() -> None:
     """Главная функция, в которой создаются сущности сцен, игровых объектов и объектов интерфейса"""
 
@@ -93,6 +57,7 @@ def main() -> None:
 
     window_size = Vector2(800, 600)
 
+    pyray.set_trace_log_level(4)
     pyray.init_window(int(window_size.x), int(window_size.y), "game")
 
     manager = SceneManager()
@@ -117,9 +82,38 @@ def main() -> None:
     scene1.objects.add(
         CameraMover(max_scale=4, min_scale=1.5, max_bound=Vector2(16 * x, 16 * y))
     )
-    scene1.objects.add(Adder())
+    scene1.uiobjects.add(
+        CoinCounter(position=Vector2(window_size.x - 350, window_size.y - 50))
+    )
+
+    build_menu = BuildMenu(button_size=70, border_size=5)
+    build_menu.position = Vector2(10, window_size.y - 10 - build_menu.size.y)
+
     manager.add_scene(scene1)
     manager.change_scene("scene1")
+
+    build_menu.add_building(
+        Building(
+            "textures/teamushroomvat1.png",
+            size_tiles=Vector2Int(4, 3),
+            max_health=12,
+            price=2,
+        )
+    )
+    build_menu.add_building(
+        Building(
+            "textures/turbine1.png", size_tiles=Vector2Int(3, 4), max_health=50, price=8
+        )
+    )
+    build_menu.add_building(
+        Building(
+            "textures/thermoelectricgenerator1.png",
+            size_tiles=Vector2Int(2, 3),
+            max_health=5,
+            price=1,
+        )
+    )
+    scene1.uiobjects.add(build_menu, False)
 
     while not pyray.window_should_close():
         if fpsmanager.tick():

@@ -128,8 +128,11 @@ class Field(GameObject):
         self.add_tag("no-hover", "field")
 
     def start(self):
-
-        if SceneManager().current_scene.objects.get_first_by_tag("selection-frame") is None:
+        """start"""
+        if (
+            SceneManager().current_scene.objects.get_first_by_tag("selection-frame")
+            is None
+        ):
             self.selection_frame = SelectionFrame(is_active=False)
             SceneManager().current_scene.objects.add(self.selection_frame, False)
 
@@ -153,7 +156,15 @@ class Field(GameObject):
         self.selection_button = pyray.MouseButton.MOUSE_BUTTON_LEFT
 
     def update(self):
+        """update"""
+        if (
+            pyray.is_mouse_button_up(self.selection_button)
+            and self.selection_frame.is_active
+        ):
+            self.selection_frame.end_selection()
 
+    def on_hover(self, cursor_position):
+        """on_hover"""
         if (
             pyray.is_mouse_button_down(self.selection_button)
             and not self.selection_frame.is_active
@@ -163,12 +174,6 @@ class Field(GameObject):
                 SceneManager().current_scene.camera.get_mouse_position_world(),
                 self,
             )
-
-        elif (
-            pyray.is_mouse_button_up(self.selection_button)
-            and self.selection_frame.is_active
-        ):
-            self.selection_frame.end_selection()
 
     def get_tile_position(self, position: Vector2) -> Tile:
         """Возвращает позицию тайла, который находится в указанной позиции
@@ -193,7 +198,9 @@ class Field(GameObject):
         self._passability_map[position.x][position.y] = value
         self.passability_changed = True
 
-    def change_passability_rect(self, position: Vector2Int, size: Vector2Int, value: float) -> None:
+    def change_passability_rect(
+        self, position: Vector2Int, size: Vector2Int, value: float
+    ) -> None:
         """Изменить проходимость нескольких тайлов
 
         :param position: Начальная позиция
