@@ -3,8 +3,8 @@
 from copy import copy, deepcopy
 import pyray
 from baselogic.math import Vector2
-from baselogic.objects import ImageObject, RectObject
-from baselogic.render import PyrayRenderImage, PyrayRenderRect
+from baselogic.objects import ImageObject, RectObject, TextObject
+from baselogic.render import PyrayRenderImage, PyrayRenderRect, PyrayRenderText
 from baselogic.scene import SceneManager
 from buildings import Building, BuildState
 from coins.coins import CoinCounter
@@ -96,7 +96,17 @@ class BuildButton(RectObject):
         self.image: BuildButtonImage = BuildButtonImage(
             self.size.x, self.position, building.path
         )
-        self.image_added: bool = False
+        self.text: TextObject = TextObject(
+            font_size=15,
+            font_path="assets/Roboto-Regular.ttf",
+            text=f"Price: {self.building.price}\nHealth: {self.building.health}",
+            position=self.position,
+            spacing=1,
+            z_index=2,
+            color=[0, 0, 0, 255],
+        )
+        self.text.position += Vector2(3, 5 + self.size.y)
+        self.objects_added: bool = False
         self.build_button: pyray.MouseButton = pyray.MouseButton.MOUSE_BUTTON_LEFT
         self.coins: CoinCounter
         self.can_buy_color: list[int] = (
@@ -111,10 +121,12 @@ class BuildButton(RectObject):
 
     def start(self):
         """start"""
-        if not self.image_added:
+        if not self.objects_added:
             SceneManager().current_scene.uiobjects.add(self.image, False)
             self.image.start()
-            self.image_added = True
+            SceneManager().current_scene.uiobjects.add(self.text, False)
+            self.text.start()
+            self.objects_added = True
         self.coins = SceneManager().current_scene.uiobjects.get_first_by_tag("coins")
 
     def update(self):
@@ -148,6 +160,7 @@ class BuildMenu(RectObject):
         can_buy_color: list[int] = None,
         cannot_buy_color: list[int] = None,
         border_size: float = 5,
+        text_height: float = 35,
         z_index=0,
         display=PyrayRenderRect,
         is_active=True,
@@ -157,7 +170,7 @@ class BuildMenu(RectObject):
         super().__init__(
             name,
             position,
-            Vector2(border_size, border_size * 2 + button_size),
+            Vector2(border_size, border_size * 2 + button_size + text_height),
             z_index,
             None,
             display,
