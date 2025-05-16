@@ -2,6 +2,8 @@
 
 import copy
 from typing import Any, Self
+
+import pyray
 from managers.fonts import FontManager
 from managers.textures import TextureManager
 from baselogic.colliders import Collider
@@ -59,7 +61,9 @@ class GameObject:
         # такой же, как и у объекта, то у него должен быть размер (1, 1)
         self.display: type[Render] | None = display
         self.is_active: bool = is_active
-        self.color: list[int] = [255, 255, 255, 255] if color is None else copy.copy(color)
+        self.color: list[int] = (
+            [255, 255, 255, 255] if color is None else copy.copy(color)
+        )
         self.tags: set[str] = set() if tags is None else copy.copy(tags)
         self.collizions: set[int] = set()
         self.awakened: bool = False
@@ -478,6 +482,14 @@ class Camera:
         ):
             return True
         return False
+
+    def get_mouse_position_screen(self) -> Vector2:
+        return Vector2(pyray.get_mouse_x(), pyray.get_mouse_y())
+
+    def get_mouse_position_world(self) -> Vector2:
+        return self.screen_to_world_point(
+            Vector2(pyray.get_mouse_x(), pyray.get_mouse_y())
+        )
 
     def world_to_screen_point(self, point: Vector2) -> Vector2:
         """Перобразует позицию объекта в позицию на экране
