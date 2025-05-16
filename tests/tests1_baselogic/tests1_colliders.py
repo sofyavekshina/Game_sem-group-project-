@@ -22,9 +22,9 @@ class Test1Collider(unittest.TestCase):
 
         self.collider: Collider = Collider()
         self.assertTrue(
-            (self.collider.position.x, self.collider.position.y) == (0, -1)
+            (self.collider.position.x, self.collider.position.y) == (0, 0)
             and (self.collider.size.x, self.collider.size.y) == (0, 0)
-            and self.collider._z_index == 0
+            and self.collider.z_index == 0
             and self.collider.gameobject is None
             and self.collider.no_copy == ["gameobject"],
             "Неправильный ответ на тесте 1, в методе __init__ (Collider)",
@@ -40,8 +40,8 @@ class Test1Collider(unittest.TestCase):
         self.assertTrue(
             (self.collider.position.x, self.collider.position.y) == (10, 10)
             and (self.collider.size.x, self.collider.size.y) == (5, 5)
-            and self.collider._z_index == 1
-            and self.collider.gameobject.id == 0
+            and self.collider.z_index == 1
+            and self.collider.gameobject.id == GameObject.id_counter - 1
             and self.collider.no_copy == ["gameobject"],
             "Неправильный ответ на тесте 2, в методе __init__ (Collider)",
         )
@@ -54,7 +54,7 @@ class Test1Collider(unittest.TestCase):
         self.assertTrue(
             (self.collider.position.x, self.collider.position.y) == (0, 0)
             and (self.collider.size.x, self.collider.size.y) == (0, 0)
-            and self.collider._z_index == 0
+            and self.collider.z_index == 0
             and self.collider.gameobject is None
             and self.collider.no_copy == ["gameobject"],
             "Неправильный ответ на тесте 3, в методе __deepcopy__ (Collider)",
@@ -70,7 +70,7 @@ class Test1Collider(unittest.TestCase):
         self.assertTrue(
             (self.collider.position.x, self.collider.position.y) == (10, 10)
             and (self.collider.size.x, self.collider.size.y) == (5, 5)
-            and self.collider._z_index == 1
+            and self.collider.z_index == 1
             and self.collider.gameobject is None
             and self.collider.no_copy == ["gameobject"],
             "Неправильный ответ на тесте 4, в методе __deepcopy__ (Collider)",
@@ -150,8 +150,12 @@ class Test2CheckCollisionObjectsForce(unittest.TestCase):
     def test2_check_collision_force(self):
         """Тестирование функции check_collision_force"""
 
-        object1: Collider = Collider(position=Vector2(10, 10), size=Vector2(10, 10))
-        object2: Collider = Collider(position=Vector2(5, 5), size=Vector2(10, 10))
+        object1: Collider = Collider()
+        object1.absolute_position = Vector2(10, 10)
+        object1.absolute_size = Vector2(10, 10)
+        object2: Collider = Collider()
+        object2.absolute_position = Vector2(5, 5)
+        object2.absolute_size = Vector2(10, 10)
         self.assertTrue(
             check_collision_force(object1, object2),
             "Неправильный ответ на тесте 2, в функции check_collision_force",
@@ -184,8 +188,12 @@ class Test3CheckCollisionObjects(unittest.TestCase):
     def test2_check_collision(self):
         """Тестирование функции check_collision"""
 
-        object1: Collider = Collider(position=Vector2(10, 10), size=Vector2(10, 10))
-        object2: Collider = Collider(position=Vector2(5, 5), size=Vector2(10, 10))
+        object1: Collider = Collider()
+        object1.absolute_position = Vector2(10, 10)
+        object1.absolute_size = Vector2(10, 10)
+        object2: Collider = Collider()
+        object2.absolute_position = Vector2(5, 5)
+        object2.absolute_size = Vector2(10, 10)
         self.assertTrue(
             check_collision(object1, object2),
             "Неправильный ответ на тесте 2, в функции check_collision",

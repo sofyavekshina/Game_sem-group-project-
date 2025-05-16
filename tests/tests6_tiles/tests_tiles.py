@@ -6,6 +6,7 @@ from tiles.tiles import Tile
 from baselogic.render import PyrayRenderImagePro
 from baselogic.math import Vector2
 from baselogic.colliders import Collider
+from baselogic.objects import GameObject
 
 
 class TestTile(unittest.TestCase):
@@ -48,14 +49,12 @@ class TestTile(unittest.TestCase):
             and self.object.is_active is False
             and self.object.color == (0, 0, 0, 0)
             and self.object.tags == {"a", "b", "c"}
-            and str(self.object.absolute_collider.position) == "10.0 10.0"
-            and str(self.object.absolute_collider.size) == "10.0 10.0"
             and self.object.collizions == set()
             and self.object.awakened is False
             and self.object.object_list is None
             and self.object.object_list_index is None
             and self.object.no_copy == ["object_list", "object_list_index", "id"]
-            and self.object.id == 377,
+            and self.object.id == GameObject.id_counter - 1,
             "Неправильный ответ на тесте 1, в методе __init__ (Tile)",
         )
 
@@ -77,14 +76,12 @@ class TestTile(unittest.TestCase):
             and self.object.is_active is True
             and self.object.color == (255, 255, 255, 255)
             and self.object.tags == set()
-            and str(self.object.absolute_collider.position) == "0.0 0.0"
-            and str(self.object.absolute_collider.size) == "1.0 1.0"
             and self.object.collizions == set()
             and self.object.awakened is False
             and self.object.object_list is None
             and self.object.object_list_index is None
             and self.object.no_copy == ["object_list", "object_list_index", "id"]
-            and self.object.id == 379,
+            and self.object.id == GameObject.id_counter - 1,
             "Неправильный ответ на тесте 2, в методе __init__ (Tile)",
         )
 

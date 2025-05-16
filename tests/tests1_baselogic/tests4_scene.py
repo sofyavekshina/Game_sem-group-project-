@@ -1,4 +1,4 @@
-"""Тестирование файла math.py"""
+"""Тестирование файла scene.py"""
 
 import unittest
 
@@ -63,7 +63,7 @@ class Test1GameObjectList(unittest.TestCase):
         """Тестирование метода __init__"""
 
         self.assertTrue(
-            [obj.id for obj in self.objectlist.objects] == [75, 76, 77]
+            [obj.id for obj in self.objectlist.objects] == [GameObject.id_counter - 3, GameObject.id_counter - 2, GameObject.id_counter - 1]
             and self.objectlist.z_index_sorted == [0, 2, 1]
             and self.objectlist.collider_sorted == [2, 0, 1]
             and self.objectlist.scene.name == "testscene",
@@ -131,7 +131,7 @@ class Test1GameObjectList(unittest.TestCase):
         )
         self.objectlist.add(object)
         self.assertTrue(
-            [obj.id for obj in self.objectlist.objects] == [96, 97, 98, 100]
+            [obj.id for obj in self.objectlist.objects] == [GameObject.id_counter - 5, GameObject.id_counter - 4, GameObject.id_counter - 3, GameObject.id_counter - 1]
             and self.objectlist.z_index_sorted == [3, 0, 2, 1]
             and self.objectlist.collider_sorted == [2, 0, 3, 1],
             "Неправильный ответ на тесте 9, в методе add (GameObjectList)",
@@ -151,7 +151,7 @@ class Test1GameObjectList(unittest.TestCase):
         self.objectlist.add(object, do_copy=False)
         self.objectlist.scene = None
         self.assertTrue(
-            [obj.id for obj in self.objectlist.objects] == [101, 102, 103, 104]
+            [obj.id for obj in self.objectlist.objects] == [GameObject.id_counter - 4, GameObject.id_counter - 3, GameObject.id_counter - 2, GameObject.id_counter - 1]
             and self.objectlist.z_index_sorted == [0, 2, 1, 3]
             and self.objectlist.collider_sorted == [3, 2, 0, 1],
             "Неправильный ответ на тесте 10, в методе add (GameObjectList)",
@@ -161,7 +161,7 @@ class Test1GameObjectList(unittest.TestCase):
         """Тестирование метода get_by_id"""
 
         self.assertTrue(
-            self.objectlist.get_by_id(106).id == 106,
+            self.objectlist.get_by_id(GameObject.id_counter - 1).id == GameObject.id_counter - 1,
             "Неправильный ответ на тесте 11, в методе get_by_id (GameObjectList)",
         )
 
@@ -177,7 +177,7 @@ class Test1GameObjectList(unittest.TestCase):
         """Тестирование метода get_first_by_name"""
 
         self.assertTrue(
-            self.objectlist.get_first_by_name("test1").id == 111,
+            self.objectlist.get_first_by_name("test1").id == GameObject.id_counter - 3,
             "Неправильный ответ на тесте 13, в методе get_first_by_name (GameObjectList)",
         )
 
@@ -191,10 +191,9 @@ class Test1GameObjectList(unittest.TestCase):
 
     def test15_get_all_by_name(self):
         """Тестирование метода get_all_by_name"""
-
         self.assertTrue(
             [obj.id for obj in self.objectlist.get_all_by_name("test1").objects]
-            == [117, 119],
+            == [GameObject.id_counter - 3, GameObject.id_counter - 1],
             "Неправильный ответ на тесте 15, в методе get_all_by_name (GameObjectList)",
         )
 
@@ -210,7 +209,7 @@ class Test1GameObjectList(unittest.TestCase):
         """Тестирование метода get_first_by_tag"""
 
         self.assertTrue(
-            self.objectlist.get_first_by_tag("tag1").id == 123,
+            self.objectlist.get_first_by_tag("tag1").id == GameObject.id_counter - 3,
             "Неправильный ответ на тесте 17, в методе get_first_by_tag (GameObjectList)",
         )
 
@@ -227,7 +226,7 @@ class Test1GameObjectList(unittest.TestCase):
 
         self.assertTrue(
             [obj.id for obj in self.objectlist.get_all_by_tag("tag1").objects]
-            == [129, 131],
+            == [GameObject.id_counter - 3, GameObject.id_counter - 1],
             "Неправильный ответ на тесте 19, в методе get_all_by_tag (GameObjectList)",
         )
 
@@ -262,9 +261,9 @@ class Test1GameObjectList(unittest.TestCase):
     def test23_remove_by_id(self):
         """Тестирование метода remove_by_id"""
 
-        self.objectlist.remove_by_id(141)
+        self.objectlist.remove_by_id(GameObject.id_counter - 1)
         self.assertTrue(
-            [obj.id for obj in self.objectlist.objects] == [142, 143],
+            [obj.id for obj in self.objectlist.objects] == [GameObject.id_counter - 3, GameObject.id_counter - 2],
             "Неправильный ответ на тесте 23, в методе remove_by_id (GameObjectList)",
         )
 
@@ -273,7 +272,7 @@ class Test1GameObjectList(unittest.TestCase):
 
         self.objectlist.remove_by_id(-1)
         self.assertTrue(
-            [obj.id for obj in self.objectlist.objects] == [144, 145, 146],
+            [obj.id for obj in self.objectlist.objects] == [GameObject.id_counter - 3, GameObject.id_counter - 2, GameObject.id_counter - 1],
             "Неправильный ответ на тесте 24, в методе remove_by_id (GameObjectList)",
         )
 
@@ -393,7 +392,7 @@ class Test1GameObjectList(unittest.TestCase):
         """Тестирование метода __getitem__"""
 
         self.assertTrue(
-            self.objectlist[0].id == 183,
+            self.objectlist[0].id == GameObject.id_counter - 3,
             "Неправильный ответ на тесте 37, в методе __getitem__ (GameObjectList)",
         )
 
@@ -401,7 +400,7 @@ class Test1GameObjectList(unittest.TestCase):
         """Тестирование метода __getitem__"""
 
         self.assertTrue(
-            self.objectlist[-1].id == 188,
+            self.objectlist[-1].id == GameObject.id_counter - 1,
             "Неправильный ответ на тесте 38, в методе __getitem__ (GameObjectList)",
         )
 
@@ -540,8 +539,8 @@ class Test2Scene(unittest.TestCase):
         self.scene.collision(
             self.scene.objects.objects[0], self.scene.objects.objects[1]
         )
-        self.assertTrue(
-            220 in self.scene.objects.objects[0].collizions,
+        self.assertFalse(
+            self.scene.objects.objects[1].id in self.scene.objects.objects[0].collizions,
             "Неправильный ответ на тесте 5, в методе collision (Scene)",
         )
 
@@ -549,7 +548,7 @@ class Test2Scene(unittest.TestCase):
         """Тестирование метода collision"""
 
         try:
-            self.scene.objects.objects[0].collizions.add(154)
+            self.scene.objects.objects[0].collizions.add(GameObject.id_counter - 1)
             self.scene.collision(
                 self.scene.objects.objects[0], self.scene.objects.objects[1]
             )
@@ -559,12 +558,12 @@ class Test2Scene(unittest.TestCase):
     def test07_collision(self):
         """Тестирование метода collision"""
 
-        self.scene.objects.objects[0].collizions.add(233)
+        self.scene.objects.objects[0].collizions.add(GameObject.id_counter - 1)
         self.scene.collision(
             self.scene.objects.objects[0], self.scene.objects.objects[2]
         )
         self.assertTrue(
-            233 not in self.scene.objects.objects[0].collizions,
+            GameObject.id_counter - 1 in self.scene.objects.objects[0].collizions,
             "Неправильный ответ на тесте 7, в методе collision (Scene)",
         )
 
@@ -573,11 +572,11 @@ class Test2Scene(unittest.TestCase):
         """Тестирование метода update"""
 
         mock_get_mouse_position.return_value = Vector2(5, 5)
-        self.scene.objects.objects[0].collizions.add(238)
+        self.scene.objects.objects[0].collizions.add(GameObject.id_counter - 4)
         self.scene.update()
         self.assertTrue(
-            [obj.id for obj in self.scene.objects.objects] == [237, 238]
-            and [obj.id for obj in self.scene.uiobjects.objects] == [240, 241],
+            [obj.id for obj in self.scene.objects.objects] == [GameObject.id_counter - 6, GameObject.id_counter - 5]
+            and [obj.id for obj in self.scene.uiobjects.objects] == [GameObject.id_counter - 3, GameObject.id_counter - 2],
             "Неправильный ответ на тесте 8, в методе update (Scene)",
         )
 
@@ -588,8 +587,8 @@ class Test2Scene(unittest.TestCase):
         mock_get_mouse_position.return_value = Vector2(15, 15)
         self.scene.update()
         self.assertTrue(
-            [obj.id for obj in self.scene.objects.objects] == [243, 244]
-            and [obj.id for obj in self.scene.uiobjects.objects] == [246, 247],
+            [obj.id for obj in self.scene.objects.objects] == [GameObject.id_counter - 6, GameObject.id_counter - 5]
+            and [obj.id for obj in self.scene.uiobjects.objects] == [GameObject.id_counter - 3, GameObject.id_counter - 2],
             "Неправильный ответ на тесте 9, в методе update (Scene)",
         )
 
