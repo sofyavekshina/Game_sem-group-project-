@@ -1,8 +1,8 @@
 from baselogic.scene import SceneManager
-from units.units import BaseUnit
+from buildings.buildings import Building
 
 
-class Bomb(BaseUnit):
+class Bomb(Building):
     blast_power: float = 3
     blast_radius: int = 5
     def update(self):
@@ -17,10 +17,10 @@ class Bomb(BaseUnit):
 
         # TODO: звук бубух
 
-class SmallBomb(BaseUnit):
+class SmallBomb(Building):
     blast_power = 1
     blast_radius = 3
 
-class LargeBomb(BaseUnit):
+class LargeBomb(Building):
     blast_radius = 7
     blast_power = 10
