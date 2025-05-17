@@ -141,6 +141,7 @@ class Slider(Mushroom):
 class Longlegger(Mushroom):
     '''гриб Долгоножка'''
     coefficient_a : float = 0.6
+    name : str = "longlegger"
     def __init__(self, **kwargs):
         '''
         конструктор
@@ -151,6 +152,8 @@ class Longlegger(Mushroom):
         kwargs["max_hp"] = 20
         kwargs["speed"] = 7
         kwargs["name"] = "longlegger"
+        kwargs["collider"] = Vector2(1, 1)
+        kwargs["pos"] = Vector2(31, 31)
         #kwargs["display"] =    добавить, когда появится анимка
         super().__init__(**kwargs)
 

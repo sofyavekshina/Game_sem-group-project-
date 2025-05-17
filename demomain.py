@@ -14,7 +14,7 @@ from baselogic.scene import Scene, SceneManager
 from baselogic.utils import CameraMover
 from baselogic.fps import FPSmanager
 from field.field import Field
-from mushrooms.population import MushroomPopulationManager
+from mushrooms.population_manager import MushroomPopulationManager
 from mushrooms.creature import Walker
 from mushrooms import get_coefficient
 from moving import get

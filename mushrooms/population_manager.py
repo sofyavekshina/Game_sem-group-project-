@@ -5,7 +5,7 @@
 from abc import ABC, abstractmethod
 from random import random as rand
 from mushrooms.get_coefficient import request, probability_per_frame
-from mushrooms.creature import Creature, Walker #, Smallcolony, Middlecolony, Largecolony, Slider, Longlegger
+from mushrooms.creature import Creature, Walker, Longlegger #, Smallcolony, Middlecolony, Largecolony, Slider
 from baselogic.math import Vector2Int, Vector2
 from baselogic.colliders import Collider
 from baselogic.scene import Scene
@@ -32,7 +32,7 @@ class AbstractPopulationManager(ABC):
             creature (Creature): особь
         '''
         self.scene.objects.add(creature)
-        print("add")
+        #print("add")
 
     def delete(self, id : int):
         '''удаление данной особи
@@ -56,7 +56,7 @@ class MushroomPopulationManager(AbstractPopulationManager):
         '''конструктор'''
         super().__init__(100, scene) # <- Возможно, придется поменять 100 на поменьше
         self.add_probability : int
-        self.species = [Walker]
+        self.species = [Walker, Longlegger]
         self.check()
 
     def add(self):
@@ -65,10 +65,13 @@ class MushroomPopulationManager(AbstractPopulationManager):
         kwargs = {}
         kwargs["pos"] = Vector2(31, 31)
         chance = rand()
-        if chance <= 1:
+        creature : Creature
+        if chance <= 0.5:
             creature = Walker(**kwargs)
-            creature.start()               # <- костыль??!
-            super().add(creature)
+        else:
+            creature = Longlegger(**kwargs)
+        creature.start()               # <- костыль??!
+        super().add(creature)
         """if chance < 0.15:
             creature = Slider(**kwargs)
             super().add(Slider(), creature)
