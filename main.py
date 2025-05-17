@@ -10,10 +10,10 @@ def main():
         # Инициализация окна
         screen_width = 800
         screen_height = 600
-        
+
         pr.init_window(screen_width, screen_height, "Star MSHP")
         pr.set_target_fps(60)
-        
+
         # Создаем менеджер UI
         try:
             ui_manager = UIManager(screen_width, screen_height)
@@ -30,11 +30,11 @@ def main():
                 pass
             pr.close_window()
             return
-        
+
         # Для отображения сообщений об ошибках
         error_message = None
         error_timer = 0
-        
+
         # Основной цикл приложения
         while not pr.window_should_close():
             try:
@@ -46,12 +46,12 @@ def main():
                     error_timer = 3  # Показываем сообщение 3 секунды
                     print(f"Ошибка в методе update: {e}")
                     traceback.print_exc()
-                
+
                 # Отрисовка с контролем исключений
                 try:
                     pr.begin_drawing()
                     ui_manager.draw()
-                    
+
                     # Если есть сообщение об ошибке, показываем его
                     if error_message and error_timer > 0:
                         pr.draw_rectangle(0, screen_height - 30, screen_width, 30, pr.fade(pr.BLACK, 0.8))
@@ -62,7 +62,7 @@ def main():
                     # В случае ошибки отрисовки
                     print(f"Ошибка в методе draw: {e}")
                     traceback.print_exc()
-                    
+
                     try:
                         pr.begin_drawing()
                         pr.clear_background(pr.BLACK)
@@ -70,20 +70,20 @@ def main():
                         pr.end_drawing()
                     except:
                         pass
-                
+
             except Exception as e:
                 # Глобальный обработчик для любых других ошибок в цикле
                 print(f"Критическая ошибка в главном цикле: {e}")
                 traceback.print_exc()
-        
+
         # Завершение работы
         pr.close_window()
-        
+
     except Exception as e:
         # Глобальный обработчик для всего приложения
         print(f"Критическая ошибка приложения: {e}")
         traceback.print_exc()
-        
+
         # Пытаемся корректно закрыть окно, если оно открыто
         try:
             if pr.is_window_ready():
