@@ -1,9 +1,11 @@
-"""Файл с демонстрацией работы базовой логики"""
+"""Файл с демонстрацией работы зданий"""
 
 from random import randint
 import sys
 import os
 import pyray
+
+from nonabstract.bomb import Bomb, LargeBomb, SmallBomb
 
 sys.path.append(os.getcwd())
 
@@ -16,8 +18,8 @@ from baselogic.utils import CameraMover
 from baselogic.fps import FPSmanager
 from field.field import Field
 from coins.coins import CoinCounter
-from buildings import Building
-from build_menu import BuildMenu
+from buildings.buildings import Building
+from buildings.build_menu import BuildButtonText, BuildMenu
 
 
 class Selectable(RectObject):
@@ -82,9 +84,7 @@ def main() -> None:
     scene1.objects.add(
         CameraMover(max_scale=4, min_scale=1.5, max_bound=Vector2(16 * x, 16 * y))
     )
-    scene1.uiobjects.add(
-        CoinCounter(position=Vector2(window_size.x - 350, window_size.y - 50))
-    )
+    scene1.uiobjects.add(CoinCounter(position=Vector2(window_size.x - 350, 15)))
 
     build_menu = BuildMenu(button_size=70, border_size=5)
     build_menu.position = Vector2(10, window_size.y - 10 - build_menu.size.y)
@@ -93,25 +93,70 @@ def main() -> None:
     manager.change_scene("scene1")
 
     build_menu.add_building(
-        Building(
-            "textures/teamushroomvat1.png",
-            size_tiles=Vector2Int(4, 3),
-            max_health=12,
-            price=2,
-        )
+        Building("textures/thermoelectricgenerator1.png", 5, 1, Vector2Int(2, 3)),
+        BuildButtonText(
+            "assets/Roboto-Regular.ttf",
+            "Price: 1\nHealth: 5",
+            Vector2(90, 50),
+            20,
+            1,
+            text_color=[0, 0, 0, 255],
+        ),
     )
     build_menu.add_building(
-        Building(
-            "textures/turbine1.png", size_tiles=Vector2Int(3, 4), max_health=50, price=8
-        )
+        Building("textures/teamushroomvat1.png", 12, 2, Vector2Int(4, 3)),
+        BuildButtonText(
+            "assets/Roboto-Regular.ttf",
+            "Price: 2\nHealth: 12",
+            Vector2(95, 50),
+            20,
+            1,
+            text_color=[0, 0, 0, 255],
+        ),
     )
     build_menu.add_building(
-        Building(
-            "textures/thermoelectricgenerator1.png",
-            size_tiles=Vector2Int(2, 3),
-            max_health=5,
-            price=1,
-        )
+        Building("textures/turbine1.png", 50, 8, Vector2Int(3, 4)),
+        BuildButtonText(
+            "assets/Roboto-Regular.ttf",
+            "Price: 8\nHealth: 50",
+            Vector2(95, 50),
+            20,
+            1,
+            text_color=[0, 0, 0, 255],
+        ),
+    )
+    build_menu.add_building(
+        SmallBomb("textures/concretemixer1.png", 0, 2, Vector2Int(1, 1)),
+        BuildButtonText(
+            "assets/Roboto-Regular.ttf",
+            "Price: 2\nPower: 1\nRadius: 3",
+            Vector2(90, 70),
+            20,
+            1,
+            text_color=[0, 0, 0, 255],
+        ),
+    )
+    build_menu.add_building(
+        Bomb("textures/concretemixer1.png", 0, 8, Vector2Int(1, 1)),
+        BuildButtonText(
+            "assets/Roboto-Regular.ttf",
+            "Price: 8\nPower: 3\nRadius: 5",
+            Vector2(90, 70),
+            20,
+            1,
+            text_color=[0, 0, 0, 255],
+        ),
+    )
+    build_menu.add_building(
+        LargeBomb("textures/concretemixer1.png", 0, 25, Vector2Int(1, 1)),
+        BuildButtonText(
+            "assets/Roboto-Regular.ttf",
+            "Price: 25\nPower: 10\nRadius: 7",
+            Vector2(90, 70),
+            20,
+            1,
+            text_color=[0, 0, 0, 255],
+        ),
     )
     scene1.uiobjects.add(build_menu, False)
 

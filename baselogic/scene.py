@@ -73,8 +73,8 @@ class GameObjectList:
     def __binsearch_z_index(self, game_object: GameObject) -> int:
         """Находит позицию объекта в массиве z_index_sorted
 
-        :param object: Объект
-        :type object: GameObject
+        :param game_object: Объект
+        :type game_object: GameObject
         :return: Индекс объекта в массиве z_index_sorted
         :rtype: int
         """
@@ -94,8 +94,8 @@ class GameObjectList:
     def __binsearch_collider(self, game_object: GameObject) -> int:
         """Находит позицию объекта в массиве collider_sorted
 
-        :param object: Объект
-        :type object: GameObject
+        :param game_object: Объект
+        :type game_object: GameObject
         :return: Индекс объекта в массиве collider_sorted
         :rtype: int
         """
@@ -116,13 +116,23 @@ class GameObjectList:
 
         return r
 
-    def add(self, game_object: GameObject, do_copy: bool = True) -> None:
+    def add(
+        self,
+        game_object: GameObject,
+        do_copy: bool = True,
+        do_awake: bool = True,
+        do_start: bool = True,
+    ) -> None:
         """Добавляет объект к списку объектов
 
-        :param object: Объект
-        :type object: GameObject
+        :param game_object: Объект
+        :type game_object: GameObject
         :param do_copy: Копировать ли объекты
         :type do_copy: bool
+        :param do_awake: Вызывать ли функцию awake у объекта
+        :type do_awake: bool
+        :param do_start: Вызывать ли функцию start у объекта
+        :type do_start: bool
         """
 
         r = self.__binsearch_z_index(game_object)
@@ -133,6 +143,10 @@ class GameObjectList:
         self.collider_sorted.insert(rc, len(self.collider_sorted))
 
         if not self.scene is None:
+            if do_awake and self.scene.is_awakend:
+                self.objects[-1].awake()
+            if do_start and self.scene.is_started:
+                self.objects[-1].start()
             self.objects[-1].object_list = self
             self.objects[-1].object_list_index = len(self.objects) - 1
 
@@ -174,7 +188,7 @@ class GameObjectList:
         """
 
         return GameObjectList(
-            [object for object in self.objects if object.name == name], False, False
+            [obj for obj in self.objects if obj.name == name], False, False
         )
 
     def get_first_by_tag(self, tag: str) -> GameObject | None:
@@ -201,7 +215,7 @@ class GameObjectList:
         """
 
         return GameObjectList(
-            [object for object in self.objects if object.check_tag(tag)], False, False
+            [obj for obj in self.objects if obj.check_tag(tag)], False, False
         )
 
     def __remove_sorted(
@@ -344,7 +358,9 @@ class Scene:
 
     def __init__(self, name: str = "scene", camera: Camera = Camera()):
         self.name: str = name
-        self.camera = copy.deepcopy(camera)
+        self.camera: Camera = copy.deepcopy(camera)
+        self.is_awakend: bool = False
+        self.is_started: bool = False
 
         self.objects: GameObjectList = GameObjectList()
         self.objects.scene = self
@@ -364,12 +380,16 @@ class Scene:
                 uiobject.awakened = True
                 uiobject.awake()
 
+        self.is_awakend = True
+
         for obj in self.objects:
             if obj.is_active:
                 obj.start()
         for uiobject in self.uiobjects:
             if uiobject.is_active:
                 uiobject.start()
+
+        self.is_started = True
 
     def end(self) -> None:
         """Функция, которая вызывается при отгрузке сцены"""
@@ -380,6 +400,8 @@ class Scene:
         for uiobject in self.uiobjects:
             if uiobject.is_active:
                 uiobject.end()
+
+        self.is_started = False
 
     def collision(self, object1: GameObject, object2: GameObject) -> None:
         """Проверяет коллизии и запускает функции коллизий объектов
@@ -402,6 +424,16 @@ class Scene:
         elif not is_collision and object2.id in object1.collizions:
             object1.collizions.remove(object2.id)
             object1.on_collision_exit(object2)
+
+    def hover(self, obj: GameObject, hovered: bool, cursor_pos: Vector2) -> None:
+        if not obj.hovered and hovered:
+            obj.hovered = True
+            obj.on_hover_enter(cursor_pos)
+        elif obj.hovered and hovered:
+            obj.on_hover_stay(cursor_pos)
+        elif obj.hovered and not hovered:
+            obj.hovered = False
+            obj.on_hover_exit(cursor_pos)
 
     def update(self) -> None:
         """Функция, которая вызывается каждый кадр сцены. Обновляет все объекты на сцене"""
@@ -448,22 +480,27 @@ class Scene:
 
         cursor_screen_position = self.camera.get_mouse_position_screen()
         cursor_world_position = self.camera.get_mouse_position_world()
+        hovered = True
 
         for i in reversed(self.uiobjects.z_index_sorted):
             if self.uiobjects[i].is_active and self.uiobjects[i].in_bound(
                 cursor_screen_position
             ):
-                self.uiobjects[i].on_hover(copy.copy(cursor_screen_position))
-                if not self.uiobjects[i].check_tag("no-hover"):
-                    return
+                self.hover(self.uiobjects[i], hovered, cursor_screen_position)
+                if hovered and not self.uiobjects[i].check_tag("no-hover"):
+                    hovered = False
+            elif self.uiobjects[i].is_active:
+                self.hover(self.uiobjects[i], False, cursor_screen_position)
 
         for i in reversed(self.objects.z_index_sorted):
             if self.objects[i].is_active and self.objects[i].in_bound(
                 cursor_world_position
             ):
-                self.objects[i].on_hover(copy.copy(cursor_world_position))
-                if not self.objects[i].check_tag("no-hover"):
-                    return
+                self.hover(self.objects[i], hovered, cursor_world_position)
+                if hovered and not self.objects[i].check_tag("no-hover"):
+                    hovered = False
+            elif self.objects[i].is_active:
+                self.hover(self.objects[i], False, cursor_world_position)
 
     def draw(self) -> None:
         """Функция, которая вызывается каждый кадр сцены. Отрисовывает сцену"""

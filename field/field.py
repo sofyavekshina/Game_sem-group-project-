@@ -163,8 +163,8 @@ class Field(GameObject):
         ):
             self.selection_frame.end_selection()
 
-    def on_hover(self, cursor_position):
-        """on_hover"""
+    def on_hover_stay(self, cursor_position):
+        """on_hover_stay"""
         if (
             pyray.is_mouse_button_down(self.selection_button)
             and not self.selection_frame.is_active
