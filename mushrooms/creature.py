@@ -36,8 +36,8 @@ class Creature(ImageObject):
             None,
             kwargs["tags"],
         )
-        self.hp : int
         self.max_hp = kwargs["max_hp"]
+        self.hp : int = self.max_hp
         self.speed = kwargs["speed"]
         self.restoring_speed = kwargs["restoring_speed"]
 
@@ -77,16 +77,6 @@ class Creature(ImageObject):
             int: хп сущности
         '''
         return self.hp
-
-    def is_alive(self) -> bool:
-        '''проверка, что существо живо
-
-        Returns:
-            bool: живо ли существо
-        '''
-        if self.get_hp() == 0:
-            return False
-        return True
 
 class Mushroom(Creature):
     '''абстрактный класс грибов'''
@@ -167,6 +157,7 @@ class Longlegger(Mushroom):
 class Walker(Mushroom):
     '''гриб Ходок'''
     coefficient_a : float = 0.4
+    name : str = "walker"
     def __init__(self, **kwargs):
         '''
         конструктор
@@ -178,7 +169,7 @@ class Walker(Mushroom):
         kwargs["speed"] = 4
         kwargs["name"] = "walker"
         kwargs["collider"] = Vector2(1, 1)
-        #kwargs["pos"] = Vector2(31, 31)
+        kwargs["pos"] = Vector2(31, 31)
         super().__init__(**kwargs)
 
 class Smallcolony(Mushroom):

@@ -1,45 +1,46 @@
 ''' Популяция'''
-import sys
-import os
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+#import sys
+#import os
+#sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from abc import ABC, abstractmethod
 from random import random as rand
-from get_coefficient import request, probability_per_frame
-from creature import Creature, Slider, Longlegger, Walker, Smallcolony, Middlecolony, Largecolony
+from mushrooms.get_coefficient import request, probability_per_frame
+from mushrooms.creature import Creature, Walker #, Smallcolony, Middlecolony, Largecolony, Slider, Longlegger
+from baselogic.math import Vector2Int, Vector2
+from baselogic.colliders import Collider
+from baselogic.scene import Scene
 
-class AbstractPopulation(ABC):
-    '''абстрактный класс популяции '''
+class AbstractPopulationManager(ABC):
+    '''абстрактный класс слежки за популяцией '''
     @abstractmethod
-    def __init__(self, max_count_of_creatures : int):
+    def __init__(self, max_count_of_creatures : int, scene : Scene):
         '''конструктор
 
         Args:
             max_count_of_creatures (int): максимальное кол-во особей данной популяции
+            scene (Scene): сцена, для которой предназаначен этот менеджер
         '''
         self.max_count_of_creatures : int = max_count_of_creatures
-        self.creatures : dict[Creature : list[Creature]] = {}
-        self.count = 0
+        self.scene = scene
+        self.species = []
 
     @abstractmethod
-    def add(self, name, creature : Creature):
+    def add(self, creature : Creature):
         '''добавление новой особи
         
         Args:
-            name (str | Creature): вид особи (экземпляр какого класса)
-            creature (Creature): сама особь
+            creature (Creature): особь
         '''
-        self.count += 1
-        self.creatures[name].append(creature)
-        self.creatures[name][-1].start()
+        self.scene.objects.add(creature)
+        print("add")
 
-    @abstractmethod
-    def delete(self, species : Creature, creature : Creature):
+    def delete(self, id : int):
         '''удаление данной особи
 
         Args:
-            species (Creature): вид особи (экземпляр какого класса)
-            creature (Creature): сама особь
+            id (int): айди особи
         '''
+        self.scene.objects.remove_by_id(id)
 
     @abstractmethod
     def update(self):
@@ -49,37 +50,26 @@ class AbstractPopulation(ABC):
     def check(self):
         '''проверка/тик'''
 
-    def get(self) ->  dict[Creature : list[Creature]]:
-        '''получение всех особей'''
-        return self.creatures
-
-
-class MushroomPopulation(AbstractPopulation):
-    '''грибная популяция '''
-    def __init__(self):
+class MushroomPopulationManager(AbstractPopulationManager):
+    '''слежка за грибной популяцией '''
+    def __init__(self, scene : Scene):
         '''конструктор'''
-        super().__init__(100)
+        super().__init__(100, scene) # <- Возможно, придется поменять 100 на поменьше
         self.add_probability : int
-        self.creatures[Slider] = []
-        self.creatures[Longlegger] = []
-        self.creatures[Walker] = []
-        self.creatures[Largecolony] = []
-        self.creatures[Middlecolony] = []
-        self.creatures[Smallcolony] = []
-        self.update()
+        self.species = [Walker]
+        self.check()
 
-    def add(self, **kwargs):
+    def add(self):
         '''добавление новой особи
-        
-        Args:
-            pos
-            z_index
-            collider
-            tags
         '''
+        kwargs = {}
+        kwargs["pos"] = Vector2(31, 31)
         chance = rand()
-        kwargs["restoring_speed"] = 3
-        if chance < 0.15:
+        if chance <= 1:
+            creature = Walker(**kwargs)
+            creature.start()               # <- костыль??!
+            super().add(creature)
+        """if chance < 0.15:
             creature = Slider(**kwargs)
             super().add(Slider(), creature)
         elif chance < 0.4:
@@ -96,39 +86,27 @@ class MushroomPopulation(AbstractPopulation):
             super().add(Longlegger, creature)
         else:
             creature = Largecolony(**kwargs)
-            super().add(Largecolony, creature)
+            super().add(Largecolony, creature)"""
 
-    def delete(self, species : Creature, creature : Creature):
-        '''удаление данной особи
-
-        Args:
-            species (Creature): вид особи (экземпляр какого класса)
-            creature (Creature): сама особь
-        '''
-        index = self.creatures[species].index(creature)
-        self.creatures[species][index].end()
-        self.update()
+    def check(self):
+        '''обновление'''
+        list_of_mushrooms = self.scene.objects.get_all_by_tag("mushroom")
+        count = len(list_of_mushrooms)
+        x = count / self.max_count_of_creatures
+        self.add_probability = request("add", x = x)
+        for sp in self.species:
+            aggresive_probability = request("aggression", a = sp.coefficient_a, x = x)
+            list_of_sp = list_of_mushrooms.get_all_by_name(sp.name)
+            for creature in list_of_sp:
+                creature.check(aggresive_probability)
 
     def update(self):
-        '''обновление'''
-        x = self.count / self.max_count_of_creatures
-        self.add_probability = request("add", x = x)
-        for species, creatures in self.creatures.items():
-            aggresive_probability = request("aggression", a = species.coefficient_a, x = x)
-            for creature in creatures:
-                creature.update(aggresive_probability)
-
-    def check(self, **kwargs):
-        '''проверка/тик
-        
-        в kwargs'ах указать все необходимое для метода add
-        '''
+        '''проверка/тик'''
         if rand() < probability_per_frame(self.add_probability, 5):
-            self.add(**kwargs)
-            self.update()
-        for species, creatures in self.creatures.items():
-            for creature in creatures:
-                if creature.is_alive():
-                    creature.check()
-                else:
-                    self.delete(species, creature)
+            self.add()
+            self.check()
+        for sp in self.species:
+            list_of_sp = self.scene.objects.get_all_by_name(sp.name)
+            for creature in list_of_sp:
+                if creature.get_hp() <= 0:
+                    self.delete(creature)

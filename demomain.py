@@ -58,11 +58,12 @@ def main() -> None:
 
     manager = SceneManager()
     fpsmanager = FPSmanager()
-    fpsmanager.set_fps(60)
+    mushroomsmanager = MushroomPopulationManager(g_field.scene1)
+    fpsmanager.set_fps(30)
     fpsmanager.rare_event_frames = 5
 
     g_field.scene1.objects.add(Field(field_size=Vector2Int(x, y)))
-    g_field.scene1.objects.add(Walker())
+    #sssssg_field.scene1.objects.add(Walker())
     for _ in range((x + y) // 2 + 1):
         g_field.scene1.objects.add(
             Selectable(
@@ -84,6 +85,7 @@ def main() -> None:
     while not pyray.window_should_close():
         #print(scene1.objects.get_by_id(2).is_aggresive)
         if fpsmanager.tick():
+            mushroomsmanager.update()
             manager.current_scene.update()
             pyray.begin_drawing()
             pyray.clear_background((0, 0, 0, 255))
