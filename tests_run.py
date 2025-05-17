@@ -16,6 +16,3 @@ coverage_command = ['coverage', 'run', '-m', 'unittest']
 coverage_command.extend(test_files)
 
 subprocess.run(coverage_command)
-
-subprocess.run(['coverage', 'report'])
-subprocess.run(['coverage', 'html'])
