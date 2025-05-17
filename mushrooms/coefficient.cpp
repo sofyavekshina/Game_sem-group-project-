@@ -91,8 +91,8 @@ double AggressionFunction::get(double x, double a) {
 }
 
 int main() {
-    std::ifstream ifile("./command.txt");
-    std::ofstream ofile("./value.txt");
+    std::ifstream ifile("./mushrooms/command.txt");
+    std::ofstream ofile("./mushrooms/value.txt");
     while (1) {
         std::string move;
         ifile >> move;

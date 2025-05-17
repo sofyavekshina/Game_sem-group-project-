@@ -1,5 +1,7 @@
 '''Абстрактный юнит и action'ы'''
 import abc
+import sys
+import os
 from copy import deepcopy
 #from dataclasses import dataclass <- не используется
 from math import sqrt
@@ -220,32 +222,43 @@ class MovingBehaviour(AbstractAction):  # НЕ ТРОТЕСТИРОВАНО
         self.last_move : dict[AbstractUnit : datetime] = {}
 
     def action(self, unit: AbstractUnit, to: Vector2Int):
+        if unit not in self.moveto:
+            self.moveto[unit] = None
+            self.path[unit] = None
+            self.step_id[unit] = 0
+            self.last_move[unit] = datetime.now()
         from moving.get import request
         self.moveto[unit] = to
         self.path[unit] = request("path",
-                                start = vector2_to_vector2int(unit.position),
-                                finish = self.moveto[unit])
+                                start = vector2_to_vector2int(unit.position / Vector2(16, 16)),
+                                finish = self.moveto[unit],
+                                field_size = Vector2Int(63, 63),
+                                )
         self.step_id[unit] = 0
         if unit not in self.last_move:
             self.last_move[unit] = datetime.now()
         if self.path[unit][0] == -1:
             return "error"
+        #print(self.path[unit][-1])
         return "ok"
 
     def tick(self, unit: AbstractUnit) -> str:
         from moving.get import request
-        from moving import g_field  # <- ЗАМЕНИТЬ ЗДЕСЬ НА ОСНОВНОЕ ПОЛЕ, КОГДА ПОЯВИТСЯ
-        if g_field.passability_changed:
-            g_field.passability_changed = False
-            request("new")
+        import g_field
+        field = g_field.scene1.objects.get_first_by_name("field")
+        #print(field.passability_changed)
+        if field.passability_changed:
+            field.passability_changed = False
+            request("new", scene = g_field.scene1)
             return self.action(unit, self.moveto[unit])
 
         if self.step_id[unit] == len(self.path[unit]) - 1:
             return "finish"
-        if self.last_move[unit] + timedelta(seconds = 1 / unit.speed) >= datetime.now():
+        #print(self.last_move[unit] + timedelta(seconds = 5), datetime.now())
+        if self.last_move[unit] + timedelta(seconds = 1 / unit.speed) <= datetime.now():
             self.step_id[unit] += 1
             new_coordinate = self.path[unit][self.step_id[unit]]
-            unit.position = Vector2(new_coordinate.x, new_coordinate.y)
+            unit.position = Vector2(new_coordinate.x * 16, new_coordinate.y * 16)
             self.last_move[unit] = datetime.now()
         return "ok"
 
@@ -279,10 +292,13 @@ class MushroomAi(AbstractAi):  # НЕ ПРОТЕСТИРОВАНО;
     # поэтому в грибы их добавлять не нужно
     def __init__(self):
         super().__init__()
-        self.attacked_unit = dict[AbstractUnit : AbstractUnit]
+        self.attacked_unit : dict[AbstractUnit : AbstractUnit] = {}
         self.moving = MovingBehaviour()
 
-    def action(self, unit: AbstractUnit, scene : Scene):
+    def action(self, unit: AbstractUnit):
+        import g_field
+        scene = g_field.scene1
+        #print(str(unit.position))
         if unit.is_aggresive:
             attacked_units : GameObjectList = scene.objects.get_all_by_tag("can_capture")
             for u in attacked_units:
@@ -290,25 +306,34 @@ class MushroomAi(AbstractAi):  # НЕ ПРОТЕСТИРОВАНО;
                     self.attacked_unit[unit] = u
                     self.mood[unit] = "walking"
                     break
+            unit.is_aggresive = False
         else:
-            if random() < 1 - (1 - 0,3) ** (1 / (FPS * 2)):
+            if random() < 1 - (1 - 0.9999) ** (1 / (FPS * 10)):
                 self.mood[unit] = "standing"
             else:
+                #print("gg")
                 from moving.get import request
-                to = request("finish", start = vector2_to_vector2int(unit.position))
+                to = request("finish", start = vector2_to_vector2int(unit.position / Vector2(16, 16)), field_size = Vector2Int(63, 63))
                 if to == -1:
                     self.mood[unit] = "standing"
                 else:
-                    self.moving.action(unit, to)
+                    if self.moving.action(unit, to) == "ok":
+                        self.mood[unit] = "walking"
 
-    def tick(self, unit: AbstractUnit, scene : Scene) -> None | str:
+
+    def tick(self, unit: AbstractUnit) -> None | str:
+        if unit not in self.mood:
+            self.mood[unit] = "standing"
+            self.attacked_unit[unit] = None
+        #print(str(unit.position), self.mood[unit])
         if self.mood[unit] == "shooting":
             # ВСТАВИТЬ СЮДА ShootingBehaviour КОГДА БУДЕТ ГОТОВ
-            if self.attacked_unit[unit].get_hp() == 0:
+            if self.attacked_unit[unit] is None or self.attacked_unit[unit].get_hp() == 0:
                 self.mood[unit] = "standing"
 
         elif self.mood[unit] == "walking":
             result = self.moving.tick(unit)
+            #print(result)
             if result == "finish":
                 if unit.is_aggresive:
                     self.mood[unit] = "shooting"
@@ -318,9 +343,10 @@ class MushroomAi(AbstractAi):  # НЕ ПРОТЕСТИРОВАНО;
                 self.mood[unit] = "standing"
             elif result == "ok":
                 pass
+            #print(self.mood[unit])
 
         elif self.mood[unit] == "standing":
-            self.action(unit, scene)
+            self.action(unit)
 
 
 def dist(a: Vector2, b: Vector2):

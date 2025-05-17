@@ -1,0 +1,101 @@
+"""ТЕСТ ГРИБОВ"""
+
+from random import randint
+import sys
+import os
+import pyray
+import time
+sys.path.append(os.getcwd())
+from baselogic.colliders import Collider
+from baselogic.math import Vector2, Vector2Int
+from baselogic.objects import Camera, RectObject
+from baselogic.render import PyrayRenderRect
+from baselogic.scene import Scene, SceneManager
+from baselogic.utils import CameraMover
+from baselogic.fps import FPSmanager
+from field.field import Field
+from mushrooms.population import MushroomPopulationManager
+from mushrooms.creature import Walker
+from mushrooms import get_coefficient
+from moving import get
+import g_field
+
+class Selectable(RectObject):
+    def __init__(
+        self,
+        name="rectangle",
+        position=Vector2(),
+        size=Vector2(),
+        z_index=0,
+        collider=Collider(Vector2(0, 0), Vector2(1, 1), 0),
+        display=PyrayRenderRect,
+        is_active=True,
+        color=None,
+        tags=None,
+    ):
+        super().__init__(
+            name, position, size, z_index, collider, display, is_active, color, tags
+        )
+
+        self.add_tag("unit", "selectable")
+
+    def update(self):
+        if self.check_tag("selected"):
+            self.color[3] = 255
+        else:
+            self.color[3] = 80
+
+
+def main() -> None:
+    """Главная функция, в которой создаются сущности сцен, игровых объектов и объектов интерфейса"""
+
+    x = 63
+    y = 63
+
+    window_size = Vector2(800, 600)
+
+    pyray.init_window(int(window_size.x), int(window_size.y), "game")
+
+    manager = SceneManager()
+    fpsmanager = FPSmanager()
+    fpsmanager.set_fps(60)
+    fpsmanager.rare_event_frames = 5
+
+    g_field.scene1.objects.add(Field(field_size=Vector2Int(x, y)))
+    g_field.scene1.objects.add(Walker())
+    for _ in range((x + y) // 2 + 1):
+        g_field.scene1.objects.add(
+            Selectable(
+                name="rect",
+                position=Vector2(
+                    randint(0, x - 1) * 16 + 1, randint(0, y - 1) * 16 + 1
+                ),
+                size=Vector2(15, 15),
+                color=[233, 67, 105, 255],
+            )
+        )
+    g_field.scene1.objects.add(
+        CameraMover(max_scale=4, min_scale=1.5, max_bound=Vector2(16 * x, 16 * y))
+    )
+    manager.add_scene(g_field.scene1)
+    manager.change_scene("scene1")
+    #time.sleep(2)
+    get.request("new", scene = g_field.scene1)
+    while not pyray.window_should_close():
+        #print(scene1.objects.get_by_id(2).is_aggresive)
+        if fpsmanager.tick():
+            manager.current_scene.update()
+            pyray.begin_drawing()
+            pyray.clear_background((0, 0, 0, 255))
+            manager.current_scene.draw()
+            pyray.end_drawing()
+
+
+if __name__ == "__main__":
+    get_coefficient.request("start")
+    get.request("start")
+    try:
+        main()
+    finally:
+        get_coefficient.request("stop")
+        get.request("stop")
