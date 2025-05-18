@@ -28,7 +28,7 @@ class RenderRect(Render):
         y: int | float = 0,
         width: int | float = 0,
         height: int | float = 0,
-        color: tuple = (0, 0, 0, 0),
+        color: list = [0, 0, 0, 0],
     ) -> None:
         """Функция отображения прямоугольника на экране
 
@@ -41,7 +41,7 @@ class RenderRect(Render):
         :param height: Высота прямоугольника
         :type height: int
         :param color: Цвет прямоугольника
-        :type color: tuple
+        :type color: list
         """
 
 
@@ -56,7 +56,7 @@ class RenderImage(Render):
         y: int | float = 0,
         scale: int | float = 0,
         image: Any = None,
-        color: tuple = (0, 0, 0, 0),
+        color: list = [0, 0, 0, 0],
     ) -> None:
         """Функция отображения изображения на экране
 
@@ -69,7 +69,7 @@ class RenderImage(Render):
         :param image: Изображение
         :type image: Any
         :param color: Цвет изображения
-        :type color: tuple
+        :type color: list
         """
 
 
@@ -86,7 +86,7 @@ class RenderImagePro(Render):
         origin_size: Vector2 = Vector2(),
         rotation: float = 0,
         image: Any = None,
-        color: tuple = (0, 0, 0, 0),
+        color: list = [0, 0, 0, 0],
     ) -> None:
         """Функция отображения изображения с расширенными параметрами на экране
 
@@ -103,7 +103,7 @@ class RenderImagePro(Render):
         :param image: Изображение
         :type image: Any
         :param color: Цвет изображения
-        :type color: tuple
+        :type color: list
         """
 
 
@@ -120,7 +120,7 @@ class RenderText(Render):
         font: Any = None,
         font_size: int | float = 0,
         spacing: int | float = 0,
-        color: tuple = (0, 0, 0, 0),
+        color: list = [0, 0, 0, 0],
     ) -> None:
         """Функция отображения текста на экране
 
@@ -137,7 +137,7 @@ class RenderText(Render):
         :param spacing: Расстояние между символами
         :type spacing: int | float
         :param color: Цвет
-        :type color: tuple
+        :type color: list
         """
 
 
@@ -146,7 +146,7 @@ class PyrayRenderRect(RenderRect):
     """Класс отображения прямоугольника на экране с помощью библиотеки pyray"""
 
     @staticmethod
-    def render(x=0, y=0, width=0, height=0, color=(0, 0, 0, 0)):
+    def render(x=0, y=0, width=0, height=0, color=[0, 0, 0, 0]):
         pyray.draw_rectangle(int(x), int(y), int(width), int(height), color)
 
 
@@ -155,7 +155,7 @@ class PyrayRenderImage(RenderImage):
     """Класс отображения изображения на экране с помощью библиотеки pyray"""
 
     @staticmethod
-    def render(x=0, y=0, scale=0, image=None, color=(0, 0, 0, 0)):
+    def render(x=0, y=0, scale=0, image=None, color=[0, 0, 0, 0]):
         pyray.draw_texture_ex(image, (x, y), 0, float(scale), color)
 
 
@@ -172,7 +172,7 @@ class PyrayRenderImagePro(RenderImagePro):
         origin_size=Vector2(),
         rotation=0,
         image=None,
-        color=(0, 0, 0, 0),
+        color=[0, 0, 0, 0],
     ):
         pyray.draw_texture_pro(
             image,
@@ -190,6 +190,6 @@ class PyrayRenderText(RenderText):
 
     @staticmethod
     def render(
-        x=0, y=0, text="", font=None, font_size=0, spacing=0, color=(0, 0, 0, 0)
+        x=0, y=0, text="", font=None, font_size=0, spacing=0, color=[0, 0, 0, 0]
     ):
         pyray.draw_text_ex(font, text, (x, y), font_size, spacing, color)

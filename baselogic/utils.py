@@ -1,5 +1,6 @@
 """Модуль с дополнительными классами"""
 
+import copy
 from typing import Any
 import pyray
 from baselogic.fps import FPSmanager
@@ -10,7 +11,8 @@ from baselogic.scene import SceneManager
 
 class CameraMover(GameObject):
     """Класс, который отвечает за взаимодействиде пользователя с камерой
-    keyboard_events - словарь кнопок и функций, которые вызываются с заданными аргументами при нажатии на кнопку
+    keyboard_events - словарь кнопок и функций, которые вызываются с
+            заданными аргументами при нажатии на кнопку
     speed - скорость перемещения камеры в секунду
     min_bound - нижняя граница позиции камеры
     max_bound - верхняя граница позиции камеры
@@ -23,9 +25,15 @@ class CameraMover(GameObject):
 
     def __init__(
         self,
-        name="camera mover",
-        is_active=True,
-        tags=None,
+        name: str = "camera mover",
+        speed: float = 1000.0,
+        min_bound: Vector2 = Vector2(),
+        max_bound: Vector2 = Vector2(1600, 1600),
+        scale_speed: float = 1.1,
+        min_scale: float = 0.5,
+        max_scale: float = 2,
+        is_active: bool = True,
+        tags: set = None,
     ):
         super().__init__(
             name, Vector2(), Vector2(), 0, None, None, is_active, None, tags
@@ -37,18 +45,19 @@ class CameraMover(GameObject):
             pyray.KeyboardKey.KEY_S: (self.move, tuple([Vector2(0, 1)])),
             pyray.KeyboardKey.KEY_D: (self.move, tuple([Vector2(1, 0)])),
         }
-        self.speed: float = 1000.0
-        self.min_bound: Vector2 = Vector2(0, 0)
-        self.max_bound: Vector2 = Vector2(1600, 1600)
-        self.scale_speed: float = 1.1
-        self.min_scale = 0.5
-        self.max_scale = 2
+        self.speed: float = speed
+        self.min_bound: Vector2 = copy.copy(min_bound)
+        self.max_bound: Vector2 = copy.copy(max_bound)
+        self.scale_speed: float = scale_speed
+        self.min_scale: float = min_scale
+        self.max_scale: float = max_scale
         self.camera: Camera
         self.camera_center: Vector2
 
         self.no_copy += ["keyboard_events", "camera"]
 
     def start(self) -> None:
+        '''старт'''
         self.camera = SceneManager().current_scene.camera
         self.camera_center = (
             self.camera.position + (self.camera.size * self.camera.scale) / 2
@@ -64,7 +73,12 @@ class CameraMover(GameObject):
         self.camera_center = vector_max(
             vector_min(
                 self.camera_center
-                + (offset / self.camera.scale * self.speed * FPSmanager().get_deltatime()),
+                + (
+                    offset
+                    / self.camera.scale
+                    * self.speed
+                    * FPSmanager().get_deltatime()
+                ),
                 self.max_bound,
             ),
             self.min_bound,
@@ -86,7 +100,9 @@ class CameraMover(GameObject):
         )
 
     def update(self) -> None:
+        '''обновление'''
         for key, (func, args) in self.keyboard_events.items():
             if pyray.is_key_down(key):
                 func(*args)
+            self.change_scale(0)
         self.change_scale(pyray.get_mouse_wheel_move())

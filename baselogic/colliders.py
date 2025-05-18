@@ -2,7 +2,7 @@
 
 import copy
 from typing import Any, Self
-from baselogic import math
+from baselogic.math import Vector2
 
 
 class Collider:
@@ -15,13 +15,15 @@ class Collider:
 
     def __init__(
         self,
-        position: math.Vector2 = math.Vector2(0, 0),
-        size: math.Vector2 = math.Vector2(0, 0),
+        position: Vector2 = Vector2(0, 0),
+        size: Vector2 = Vector2(1, 1),
         z_index: int = 0,
         gameobject: Any | None = None,
     ):
-        self.position: math.Vector2 = copy.copy(position)
-        self.size: math.Vector2 = copy.copy(size)
+        self._position: Vector2 = copy.copy(position)
+        self._size: Vector2 = copy.copy(size)
+        self._absolute_position: Vector2 = Vector2()
+        self._absolute_size: Vector2 = Vector2()
         self._z_index: int = z_index
         self.gameobject: Any | None = gameobject
         self.no_copy: list[str] = ["gameobject"]
@@ -33,23 +35,75 @@ class Collider:
                 obj.__dict__[key] = copy.deepcopy(val)
         return obj
 
-    def __getattr__(self, name):
-        if name == "z_index":
-            return self._z_index
-        return self.__getattribute__(name)
+    def update_position(self) -> None:
+        if not self.gameobject is None:
+            self._position = self._absolute_position - self.gameobject.position
 
-    def __setattr__(self, name, value):
-        if name == "FORCE_z_index":
-            self._z_index = value
-        elif name == "z_index":
-            if not self.gameobject is None and not self.gameobject.object_list is None:
-                self.gameobject.object_list.change_collider_z_index(
-                    self.gameobject.object_list_index, value
-                )
-            else:
-                self._z_index = value
+    def update_size(self) -> None:
+        if not self.gameobject is None:
+            self._size = self._absolute_size / self.gameobject.size
+
+    def update_absolute_position(self) -> None:
+        if not self.gameobject is None:
+            self._absolute_position = self._position + self.gameobject.position
+
+    def update_absolute_size(self) -> None:
+        if not self.gameobject is None:
+            self._absolute_size = self._size * self.gameobject.size
+
+    @property
+    def position(self) -> Vector2:
+        """Относительная позиция коллайдера"""
+        return self._position
+
+    @position.setter
+    def position(self, val: Vector2) -> None:
+        self._position = val
+        self.update_absolute_position()
+
+    @property
+    def size(self) -> Vector2:
+        """Относительный размер коллайдера"""
+        return self._size
+
+    @size.setter
+    def size(self, val: Vector2) -> None:
+        self._size = val
+        self.update_absolute_size()
+
+    @property
+    def absolute_position(self) -> Vector2:
+        """Абсолютная позиция коллайдера"""
+        return self._absolute_position
+
+    @absolute_position.setter
+    def absolute_position(self, val: Vector2) -> None:
+        self._absolute_position = val
+        self.update_position()
+
+    @property
+    def absolute_size(self) -> Vector2:
+        """Абсолютный размер коллайдера"""
+        return self._absolute_size
+
+    @absolute_size.setter
+    def absolute_size(self, val: Vector2) -> None:
+        self._absolute_size = val
+        self.update_size()
+
+    @property
+    def z_index(self) -> int:
+        """Уровень коллайдера"""
+        return self._z_index
+
+    @z_index.setter
+    def z_index(self, val: int) -> None:
+        if not self.gameobject is None and not self.gameobject.object_list is None:
+            self.gameobject.object_list.change_collider_z_index(
+                self.gameobject.object_list_index, val
+            )
         else:
-            self.__dict__[name] = value
+            self._z_index = val
 
 
 def check_collision_force(
@@ -69,10 +123,14 @@ def check_collision_force(
         return False
 
     if (
-        collider_1.position.y + collider_1.size.y > collider_2.position.y
-        and collider_2.position.y + collider_2.size.y > collider_1.position.y
-        and collider_1.position.x + collider_1.size.x > collider_2.position.x
-        and collider_2.position.x + collider_2.size.x > collider_1.position.x
+        collider_1.absolute_position.y + collider_1.absolute_size.y
+        > collider_2.absolute_position.y
+        and collider_2.absolute_position.y + collider_2.absolute_size.y
+        > collider_1.absolute_position.y
+        and collider_1.absolute_position.x + collider_1.absolute_size.x
+        > collider_2.absolute_position.x
+        and collider_2.absolute_position.x + collider_2.absolute_size.x
+        > collider_1.absolute_position.x
     ):
         return True
     return False
@@ -96,3 +154,5 @@ def check_collision(collider_1: Collider | None, collider_2: Collider | None) ->
         return False
 
     return check_collision_force(collider_1, collider_2)
+
+

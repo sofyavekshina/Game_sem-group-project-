@@ -1,0 +1,6 @@
+new
+path 1 0 0 2
+path 2 2 2 0
+new
+path 1 0 0 2
+stop
