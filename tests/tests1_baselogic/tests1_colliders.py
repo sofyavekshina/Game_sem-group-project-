@@ -23,7 +23,7 @@ class Test1Collider(unittest.TestCase):
         self.collider: Collider = Collider()
         self.assertTrue(
             (self.collider.position.x, self.collider.position.y) == (0, 0)
-            and (self.collider.size.x, self.collider.size.y) == (0, 0)
+            and (self.collider.size.x, self.collider.size.y) == (1, 1)
             and self.collider.z_index == 0
             and self.collider.gameobject is None
             and self.collider.no_copy == ["gameobject"],
@@ -53,7 +53,7 @@ class Test1Collider(unittest.TestCase):
         self.collider: Collider = copy.deepcopy(collider1)
         self.assertTrue(
             (self.collider.position.x, self.collider.position.y) == (0, 0)
-            and (self.collider.size.x, self.collider.size.y) == (0, 0)
+            and (self.collider.size.x, self.collider.size.y) == (1, 1)
             and self.collider.z_index == 0
             and self.collider.gameobject is None
             and self.collider.no_copy == ["gameobject"],

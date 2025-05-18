@@ -321,7 +321,7 @@ class Test2RectObject(unittest.TestCase):
         self.object.update()
         self.assertTrue(
             str(self.object.collider.position) == "0.0 0.0"
-            and str(self.object.collider.size) == "0.0 0.0",
+            and str(self.object.collider.size) == "1.0 1.0",
             "Неправильный ответ на тесте 5, в методе update (RectObject)",
         )
 
