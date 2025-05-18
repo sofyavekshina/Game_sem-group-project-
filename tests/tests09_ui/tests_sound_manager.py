@@ -1,8 +1,6 @@
 import unittest
 from unittest.mock import patch, mock_open, MagicMock
 import json
-import os
-import shutil
 from ui.sound_manager import SoundManager
 
 

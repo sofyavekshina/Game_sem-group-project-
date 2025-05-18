@@ -1,6 +1,5 @@
-import pyray
 import unittest
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 from ui.transitions import Transition, FadeTransition, SlideTransition
 
 

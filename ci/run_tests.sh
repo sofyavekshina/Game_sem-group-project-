@@ -29,5 +29,3 @@ if [[ -v dict_tests["$file_tests"] ]]; then
 else
     echo "1" > result.txt
 fi
-
-rm unittest_result.txt

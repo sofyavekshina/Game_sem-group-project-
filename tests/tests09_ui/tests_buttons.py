@@ -1,11 +1,7 @@
 import unittest
 from unittest.mock import MagicMock, patch
-import pyray as pr
 from baselogic.math import Vector2
-
-# Импортируем тестируемый класс
-from ui.buttons import Button  # Предполагаем, что код находится в ui/button.py
-
+from ui.buttons import Button
 
 class TestButton(unittest.TestCase):
     def setUp(self):

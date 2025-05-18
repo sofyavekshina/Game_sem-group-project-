@@ -1,7 +1,6 @@
 import unittest
 from unittest.mock import MagicMock, patch
 import math
-import pyray as pr
 from baselogic.math import Vector2
 from ui.particle_system import Particle, ParticleSystem
 
