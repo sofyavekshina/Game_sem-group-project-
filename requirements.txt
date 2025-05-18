@@ -1,5 +1,4 @@
 cffi==1.17.1
 perlin-noise==1.13
 pycparser==2.22
-pyray==0.1.0
 raylib==5.5.0.2
