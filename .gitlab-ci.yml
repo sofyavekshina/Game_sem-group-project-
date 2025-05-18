@@ -62,6 +62,10 @@ cpplint_check:
 
 run_tests:
   stage: tests
+
+  before_script:
+  - pip install coverage
+
   script:
     - |
       chmod +x ci/run_tests.sh
