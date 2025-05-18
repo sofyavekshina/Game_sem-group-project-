@@ -32,15 +32,15 @@
 #         self.assertTrue(alive)
 #         self.assertAlmostEqual(self.particle.x, 101.0)
 #         self.assertAlmostEqual(self.particle.y, 99.5)
-        
+
 #         # Test gravity effect
 #         self.assertAlmostEqual(self.particle.velocity[0], 10.0)
 #         self.assertAlmostEqual(self.particle.velocity[1], -4.02)  # -5.0 + (9.8 * 0.1)
-        
+
 #         # Test lifetime and alpha
 #         self.assertAlmostEqual(self.particle.lifetime, 0.9)
 #         self.assertEqual(self.particle.color[3], 229)  # 255 * 0.9
-        
+
 #         # Test particle death
 #         alive = self.particle.update(1.0)
 #         self.assertFalse(alive)
@@ -66,10 +66,10 @@
 #             0.5,    # lifetime
 #             2.0,    # size
 #         ]
-        
+
 #         self.system.create_particles_burst(100, 100, self.color, count=1)
 #         self.assertEqual(len(self.system.particles), 1)
-        
+
 #         # Check particle parameters
 #         p = self.system.particles[0]
 #         self.assertEqual(p.x, 100)
@@ -89,11 +89,11 @@
 #             2.0,    # size
 #             1.0, 1.0  # offsets
 #         ]
-        
+
 #         direction = math.pi / 2  # 90 degrees (down)
 #         self.system.create_directional_burst(100, 100, self.color, direction, count=1)
 #         self.assertEqual(len(self.system.particles), 1)
-        
+
 #         p = self.system.particles[0]
 #         self.assertEqual(p.x, 101.0)
 #         self.assertEqual(p.y, 101.0)
@@ -104,7 +104,7 @@
 #         self.system.add_particle(self.particle)
 #         self.system.update(0.5)
 #         self.assertEqual(len(self.system.particles), 1)
-        
+
 #         # Particle should die after 1.0 seconds
 #         self.system.update(0.6)
 #         self.assertEqual(len(self.system.particles), 0)
@@ -170,10 +170,10 @@
 #     def test_update_dragging(self, mock_mouse_down, mock_mouse_pos):
 #         mock_mouse_down.return_value = True
 #         mock_mouse_pos.return_value = pyray.Vector2(self.slider.knob_x + 50, self.slider.knob_y)
-        
+
 #         old_value = self.slider.current_value
 #         self.slider.update(0.1)
-        
+
 #         self.assertTrue(self.slider.is_dragging)
 #         self.assertNotEqual(self.slider.current_value, old_value)
 #         self.callback.assert_called()

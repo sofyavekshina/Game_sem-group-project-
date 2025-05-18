@@ -3,6 +3,7 @@ from unittest.mock import MagicMock, patch
 from baselogic.math import Vector2
 from ui.buttons import Button
 
+
 class TestButton(unittest.TestCase):
     def setUp(self):
         """Настройка тестового окружения"""
@@ -60,7 +61,7 @@ class TestButton(unittest.TestCase):
             self.assertTrue(result)
             self.assertTrue(self.button.pressed)
             self.callback_mock.assert_called_once()
-            mock_sound_manager.assert_not_called()  # По умолчанию use_sound_manager = False
+            mock_sound_manager.assert_not_called()
 
     @patch("baselogic.colliders.check_collision_force")
     def test_on_click_outside(self, mock_collision):
@@ -84,7 +85,7 @@ class TestButton(unittest.TestCase):
         self.button.update(mouse_pos)
 
         self.assertTrue(self.button.hovered)
-        self.assertAlmostEqual(self.button.hover_animation_time, 0.5)  # 0.1 * 5.0
+        self.assertAlmostEqual(self.button.hover_animation_time, 0.5)
 
     @patch("ui.buttons.pr.get_frame_time")
     @patch("baselogic.colliders.check_collision_force")
@@ -99,7 +100,7 @@ class TestButton(unittest.TestCase):
         self.button.update(mouse_pos)
 
         self.assertFalse(self.button.hovered)
-        self.assertAlmostEqual(self.button.hover_animation_time, 0.5)  # 1.0 - 0.1 * 5.0
+        self.assertAlmostEqual(self.button.hover_animation_time, 0.5)
 
     @patch("pyray.draw_rectangle")
     @patch("pyray.draw_rectangle_lines")
@@ -110,60 +111,30 @@ class TestButton(unittest.TestCase):
         self, mock_color, mock_measure, mock_draw_text, mock_draw_lines, mock_draw_rect
     ):
         """Проверяем отрисовку кнопки"""
-        mock_measure.return_value = 100  # Ширина текста
+        mock_measure.return_value = 100
 
-        # Настраиваем кнопку для теста
         self.button.hovered = True
         self.button.hover_animation_time = 1.0
 
         self.button.draw()
 
-        # Проверяем вызовы отрисовки
-        mock_draw_rect.assert_called()  # Фон кнопки
-        mock_draw_lines.assert_called()  # Граница кнопки
-        mock_draw_text.assert_called()  # Текст кнопки
-        mock_color.assert_called()  # Создание цвета
-
-    # @patch("pyray.draw_rectangle")
-    # @patch("pyray.draw_rectangle_lines")
-    # @patch("pyray.draw_text")
-    # def test_draw_pressed(self, mock_draw_text, mock_draw_lines, mock_draw_rect):
-    #     """Проверяем отрисовку нажатой кнопки"""
-    #     self.button.pressed = True
-    #     self.button.draw()
-
-    #     # Проверяем, что цвет фона изменился для нажатой кнопки
-    #     args, kwargs = mock_draw_rect.call_args
-    #     self.assertEqual(args[4].r, 20)  # 50 - 30 = 20 (из кода)
-
-    # @patch("pyray.draw_rectangle")
-    # @patch("pyray.draw_rectangle_lines")
-    # @patch("pyray.draw_text")
-    # def test_draw_no_background(self, mock_draw_text, mock_draw_lines, mock_draw_rect):
-    #     """Проверяем отрисовку кнопки без фона"""
-    #     self.button.background_color = None
-    #     self.button.draw()
-
-    #     # Проверяем, что прямоугольник фона не рисуется
-    #     for call_args in mock_draw_rect.call_args_list:
-    #         if len(call_args[0]) >= 5 and isinstance(call_args[0][4], pr.Color):
-    #             self.assertGreaterEqual(call_args[0][4].a, 50)  # Проверяем прозрачность
+        mock_draw_rect.assert_called()
+        mock_draw_lines.assert_called()
+        mock_draw_text.assert_called()
+        mock_color.assert_called()
 
     @patch("ui.buttons.SoundManager")
     @patch("baselogic.colliders.check_collision_force")
     def test_sound_effects(self, mock_collision, mock_sound_manager):
         """Проверяем воспроизведение звуковых эффектов"""
-        # Включаем sound manager для этого теста
         with patch("ui.buttons.use_sound_manager", True):
             mock_collision.return_value = True
             mock_instance = mock_sound_manager.return_value
 
-            # Тестируем звук наведения
             mouse_pos = Vector2(150, 125)
             self.button.update(mouse_pos)
             mock_instance.play_sound.assert_called_with("button_hover")
 
-            # Тестируем звук клика
             self.button.on_click(mouse_pos)
             mock_instance.play_sound.assert_called_with("button_click")
 
@@ -178,7 +149,6 @@ class TestButton(unittest.TestCase):
             mock_instance = mock_sound_manager.return_value
             mock_instance.play_sound.side_effect = Exception("Sound error")
 
-            # Должны обработаться без падения
             mouse_pos = Vector2(150, 125)
             self.button.update(mouse_pos)
             self.button.on_click(mouse_pos)

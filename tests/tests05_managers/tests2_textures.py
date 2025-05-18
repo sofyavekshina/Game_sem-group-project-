@@ -3,7 +3,6 @@
 import unittest
 import pyray
 
-from unittest.mock import patch
 from managers.textures import TextureManager
 
 

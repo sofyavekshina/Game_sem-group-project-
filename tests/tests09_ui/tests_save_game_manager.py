@@ -13,7 +13,6 @@ class TestSaveGameManager(unittest.TestCase):
         self.saves_dir = "test_saves"
         self.manager = SaveGameManager(self.saves_dir)
 
-        # Тестовые данные
         self.test_save_id = "test_save_1"
         self.test_game_data = {
             "player": {"name": "Test Player", "level": 5},
@@ -29,7 +28,6 @@ class TestSaveGameManager(unittest.TestCase):
 
     def tearDown(self):
         """Очистка после тестов"""
-        # Удаляем тестовую директорию, если она существует
         if os.path.exists(self.saves_dir):
             for file in os.listdir(self.saves_dir):
                 os.remove(os.path.join(self.saves_dir, file))
@@ -165,18 +163,15 @@ class TestSaveGameManager(unittest.TestCase):
 
     def test_format_game_time(self):
         """Тестирование форматирования времени игры"""
-        # Тест с часами и минутами
         self.assertEqual(
-            self.manager.format_game_time(5430),  # 1 час 30 минут 30 секунд
+            self.manager.format_game_time(5430),
             "1 ч 30 мин",
         )
 
-        # Тест только с минутами
         self.assertEqual(
-            self.manager.format_game_time(125), "2 мин"  # 2 минуты 5 секунд
+            self.manager.format_game_time(125), "2 мин"
         )
 
-        # Тест с нулевым временем
         self.assertEqual(self.manager.format_game_time(0), "0 мин")
 
 
