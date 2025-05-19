@@ -43,18 +43,18 @@ class AbstractPopulationManager(ABC):
         self.scene.objects.remove_by_id(id)
 
     @abstractmethod
-    def update(self):
+    def check(self):
         '''обновление'''
 
     @abstractmethod
-    def check(self):
+    def update(self):
         '''проверка/тик'''
 
 class MushroomPopulationManager(AbstractPopulationManager):
     '''слежка за грибной популяцией '''
     def __init__(self, scene : Scene):
         '''конструктор'''
-        super().__init__(100, scene) # <- Возможно, придется поменять 100 на поменьше
+        super().__init__(1, scene) # <- Возможно, придется поменять 100 на поменьше
         self.add_probability : int
         self.species = [Walker, Longlegger]
         self.check()
@@ -66,7 +66,7 @@ class MushroomPopulationManager(AbstractPopulationManager):
         kwargs["pos"] = Vector2(31, 31)
         chance = rand()
         creature : Creature
-        if chance <= 0.5:
+        if chance <= 0.9:
             creature = Walker(**kwargs)
         else:
             creature = Longlegger(**kwargs)

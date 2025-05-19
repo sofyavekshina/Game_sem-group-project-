@@ -14,7 +14,7 @@ from baselogic.scene import Scene, SceneManager, GameObjectList, GameObject
 from baselogic.colliders import Collider
 from items.items import AbstractItem
 from units.action import AbstractAction
-
+from baselogic.render import PyrayRenderImage
 FPS = 30
 
 class AbstractProjectile(abc.ABC):
@@ -112,7 +112,7 @@ class BaseWeapon(AbstractWeapon):
         damage : int | float = 0,
         precision : int | float = 0,
         path : str = "",
-        z_index : int = 0,
+        z_index : int = 8,
         size : Vector2 = Vector2(0, 0),
         speed : int | float = 0,
         tags : set[str] = {}
@@ -132,6 +132,7 @@ class BaseWeapon(AbstractWeapon):
         self.damage : int | float = damage
         self.precision : int | float = precision
         self.path : str = path
+        #print(self.path)
         self.z_index : int = z_index
         self.size : Vector2 = size
         self.speed : int | float = speed
@@ -149,9 +150,12 @@ class BaseWeapon(AbstractWeapon):
 
         x_distance = aim.x - position.x
         y_distance = aim.y - position.y
+        #print(x_distance, y_distance)
         distance = sqrt(x_distance**2 + y_distance**2)
+        #print(self.path)
         new_projectile : Projectile = Projectile(
             path=self.path,
+            name = "projectile",
             pos= position,
             scale= SceneManager().current_scene.camera.scale,
             z_index= self.z_index,
@@ -166,7 +170,7 @@ class BaseWeapon(AbstractWeapon):
             tags=self.tags,
             shoot_type=shoot_type
         )
-        SceneManager().current_scene.objects.add(new_projectile)
+        SceneManager().current_scene.objects.add(new_projectile, False)
 
     def shoot_with_precision(self, position : Vector2,
                              aim : Vector2, shoot_type : bool):
@@ -209,8 +213,8 @@ class ShootingBehaviour(AbstractAction):
     def __init__(self):
         self.weapons = list["AbstractWeapon"]
 
-    def tick(self, unit: AbstractUnit):
-        pass  # ждать до AbstractWeapon
+    def tick(self, unit: "AbstractAttackingUnit", **kwargs):
+        unit.get_weapon().shoot(kwargs["position"], kwargs["aim"], kwargs["shoot_type"])
 
 
 class MovingBehaviour(AbstractAction):  # НЕ ТРОТЕСТИРОВАНО
@@ -294,18 +298,24 @@ class MushroomAi(AbstractAi):  # НЕ ПРОТЕСТИРОВАНО;
         super().__init__()
         self.attacked_unit : dict[AbstractUnit : AbstractUnit] = {}
         self.moving = MovingBehaviour()
+        self.shooting = ShootingBehaviour()
 
     def action(self, unit: AbstractUnit):
         import g_field
         scene = g_field.scene1
-        #print(str(unit.position))
+        #print(unit.is_aggresive)
         if unit.is_aggresive:
+            #print(type(self.attacked_unit[unit]))
+            if not (self.attacked_unit[unit] is None):
+                self.mood[unit] = "shooting"
+                return
             attacked_units : GameObjectList = scene.objects.get_all_by_tag("can_capture")
             for u in attacked_units:
-                if check_passability_to(u.position, 1, self.moving, unit):
+                if check_passability_to(vector2_to_vector2int(u.position // Vector2(16, 16)), 1, self.moving, unit):
                     self.attacked_unit[unit] = u
                     self.mood[unit] = "walking"
-                    break
+                    print("find", str(u.position))
+                    return
             unit.is_aggresive = False
         else:
             if random() < 1 - (1 - 0.9999) ** (1 / (FPS * 10)):
@@ -327,7 +337,7 @@ class MushroomAi(AbstractAi):  # НЕ ПРОТЕСТИРОВАНО;
             self.attacked_unit[unit] = None
         #print(str(unit.position), self.mood[unit])
         if self.mood[unit] == "shooting":
-            # ВСТАВИТЬ СЮДА ShootingBehaviour КОГДА БУДЕТ ГОТОВ
+            self.shooting.tick(unit, position = unit.position, aim = self.attacked_unit[unit].position, shoot_type = False)
             if self.attacked_unit[unit] is None or self.attacked_unit[unit].get_hp() == 0:
                 self.mood[unit] = "standing"
 
@@ -335,10 +345,8 @@ class MushroomAi(AbstractAi):  # НЕ ПРОТЕСТИРОВАНО;
             result = self.moving.tick(unit)
             #print(result)
             if result == "finish":
-                if unit.is_aggresive:
-                    self.mood[unit] = "shooting"
-                else:
-                    self.mood[unit] = "standing"
+                self.mood[unit] = "standing"
+                #print("STOP")
             elif result == "error":
                 self.mood[unit] = "standing"
             elif result == "ok":
@@ -417,13 +425,16 @@ def try_get_key(d: dict, n: str):
 class Projectile(AbstractProjectile, ImageObject):
 
     def __init__(self, **kwargs):
+        #print(kwargs["path"])
         ImageObject.__init__(
             self,
             kwargs["path"],
+            kwargs["name"],
             kwargs["pos"],
             kwargs["scale"],
             kwargs["z_index"],
             kwargs["collider"],
+            PyrayRenderImage,
             kwargs["is_active"],
             kwargs["color"],
         )
@@ -431,6 +442,7 @@ class Projectile(AbstractProjectile, ImageObject):
         self.__distance = (
             try_get_key(kwargs, "distance") or 0
         )  # и остальные желательно так сделать
+        #print(self.__distance)
         self.__damage = try_get_key(kwargs, "damage") or 0
         self.__hit_probability = try_get_key(kwargs, "hit_probability") or 1
         self.__speed = try_get_key(kwargs, "speed") or 0
@@ -440,12 +452,13 @@ class Projectile(AbstractProjectile, ImageObject):
             self.tags.add("bad")
         for tag in try_get_key(kwargs, "shoot_type") or {}:
             self.tags.add(tag)
+        self.start()
 
     def start(self):
         ImageObject.start(self)
 
     def update(self):
-
+        print(self.__distance)
         if self.__distance <= 0:
             self.end()
 
@@ -470,9 +483,10 @@ class Projectile(AbstractProjectile, ImageObject):
         self.end()
 
     def on_collision_enter(self, gameobject : GameObject):
+        print(gameobject.hp)
         if "unit" not in gameobject.tags:
             return
-
+        print("hit")
         if ("bad" in gameobject.tags and
             "good" in self.tags or "good" in gameobject.tags and
             "bad" in self.tags):

@@ -124,7 +124,7 @@ class GameObjectList:
         :param do_copy: Копировать ли объекты
         :type do_copy: bool
         """
-
+        #print(game_object.name)
         r = self.__binsearch_z_index(game_object)
         rc = self.__binsearch_collider(game_object)
 
@@ -405,12 +405,18 @@ class Scene:
 
     def update(self) -> None:
         """Функция, которая вызывается каждый кадр сцены. Обновляет все объекты на сцене"""
-
+        #for i, obj in enumerate(self.objects):
+        #    if obj.name not in ["rect", "field", "camera", "camera mover", "tile image", "walker", "selection frame"]:
+        #        print(obj.name)
+        #        print(*obj.tags)
         self.objects.remove_all_by_tag("delete")
         self.uiobjects.remove_all_by_tag("delete")
-
+        for i, obj in enumerate(self.objects):
+            if obj.name not in ["rect", "field", "camera", "camera mover", "tile image", "walker", "selection frame"]:
+                print(obj.name, obj.is_active)
         for i, obj in enumerate(self.objects):
             if obj.is_active:
+                #if obj.name not in ["rect", "field", "camera", "camera mover", "tile image", "walker"]: print(obj.name)
                 obj.update()
 
         if FPSmanager().rare_tick():
@@ -431,6 +437,7 @@ class Scene:
                         ].collider.z_index
                     ):
                         if self.objects[self.objects.collider_sorted[j]].is_active:
+                            #if self.objects[self.objects.collider_sorted[i]].name != "rect": print(self.objects[self.objects.collider_sorted[i]].name)
                             self.collision(
                                 self.objects[self.objects.collider_sorted[i]],
                                 self.objects[self.objects.collider_sorted[j]],

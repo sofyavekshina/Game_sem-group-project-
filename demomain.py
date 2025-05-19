@@ -19,7 +19,6 @@ from mushrooms.creature import Walker
 from mushrooms import get_coefficient
 from moving import get
 import g_field
-
 class Selectable(RectObject):
     def __init__(
         self,
@@ -32,11 +31,12 @@ class Selectable(RectObject):
         is_active=True,
         color=None,
         tags=None,
+        hp = 5
     ):
         super().__init__(
             name, position, size, z_index, collider, display, is_active, color, tags
         )
-
+        self.hp = hp
         self.add_tag("unit", "selectable")
 
     def update(self):
@@ -44,6 +44,15 @@ class Selectable(RectObject):
             self.color[3] = 255
         else:
             self.color[3] = 80
+        if self.hp <= 0:
+            self.tags.add("delete")
+
+    def get_hp(self):
+        return self.hp
+    
+    def change_hp(self, delta):
+        self.hp += delta
+
 
 
 def main() -> None:
@@ -73,7 +82,8 @@ def main() -> None:
                 ),
                 size=Vector2(15, 15),
                 color=[233, 67, 105, 255],
-            )
+                tags = {"unit", "can_capture", "good"}
+            ), 
         )
     g_field.scene1.objects.add(
         CameraMover(max_scale=4, min_scale=1.5, max_bound=Vector2(16 * x, 16 * y))

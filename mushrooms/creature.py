@@ -88,6 +88,7 @@ class Mushroom(Creature):
             см. Creature.__init__()
         '''
         self.actions = []
+        self.__weapon: units.AbstractWeapon = kwargs["weapon"]
         kwargs["is_active"] = 1
         kwargs["scale"] = 1.0
         kwargs["z_index"] = 4
@@ -122,6 +123,9 @@ class Mushroom(Creature):
         if rand() < probability_per_frame(0.1, 3):
             self.is_aggresive = True
 
+    def get_weapon(self):
+        return self.__weapon
+
 class Slider(Mushroom):
     '''гриб Ползун'''
     coefficient_a : float = 0.5
@@ -154,12 +158,13 @@ class Longlegger(Mushroom):
         kwargs["name"] = "longlegger"
         kwargs["collider"] = Vector2(1, 1)
         kwargs["pos"] = Vector2(31, 31)
+        kwargs["weapon"] = units.BaseWeapon(2, 15, "textures/test_p.bmp", 0, Vector2(8, 3), 1)
         #kwargs["display"] =    добавить, когда появится анимка
         super().__init__(**kwargs)
 
 class Walker(Mushroom):
     '''гриб Ходок'''
-    coefficient_a : float = 0.4
+    coefficient_a : float = 0 #0.4
     name : str = "walker"
     def __init__(self, **kwargs):
         '''
@@ -173,6 +178,7 @@ class Walker(Mushroom):
         kwargs["name"] = "walker"
         kwargs["collider"] = Vector2(1, 1)
         kwargs["pos"] = Vector2(31, 31)
+        kwargs["weapon"] = units.BaseWeapon(1, 10, "textures/test_p.bmp", 0, Vector2(8, 3), 1)
         super().__init__(**kwargs)
 
 class Smallcolony(Mushroom):
