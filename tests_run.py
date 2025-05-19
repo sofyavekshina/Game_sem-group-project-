@@ -36,6 +36,7 @@ test_files = [
     get_test_file_path("tests", "tests12_units", "tests_units.py"),
 ]
 
+print("Первый запуск тестов")
 # Запуск тестов с покрытием
 subprocess.run(["coverage", "run", "-m", "unittest"] + test_files)
 
@@ -44,6 +45,7 @@ special_test_files = [
     get_test_file_path("tests", "tests09_ui", "tests_continue_menu.py"),
     get_test_file_path("tests", "tests09_ui", "tests_settings_menu.py"),
 ]
+print("Второй запуск тестов")
 
 # Запуск специальных тестов с добавлением к покрытию
 subprocess.run(["coverage", "run", "--append", "-m", "unittest"] + special_test_files)
