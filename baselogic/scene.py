@@ -391,7 +391,7 @@ class Scene:
         """
 
         is_collision = check_collision_force(object1.collider, object2.collider)
-
+        #if object2.name == "rect" and object1.name == "projectile": print("proj-to-rec", is_collision)
         if is_collision and not object2.id in object1.collizions:
             object1.collizions.add(object2.id)
             object1.on_collision_enter(object2)
@@ -411,9 +411,9 @@ class Scene:
         #        print(*obj.tags)
         self.objects.remove_all_by_tag("delete")
         self.uiobjects.remove_all_by_tag("delete")
-        for i, obj in enumerate(self.objects):
-            if obj.name not in ["rect", "field", "camera", "camera mover", "tile image", "walker", "selection frame"]:
-                print(obj.name, obj.is_active)
+        #for i, obj in enumerate(self.objects):
+            #if obj.name not in ["rect", "field", "camera", "camera mover", "tile image", "walker", "selection frame"]:
+                #print(obj.name, obj.is_active)
         for i, obj in enumerate(self.objects):
             if obj.is_active:
                 #if obj.name not in ["rect", "field", "camera", "camera mover", "tile image", "walker"]: print(obj.name)

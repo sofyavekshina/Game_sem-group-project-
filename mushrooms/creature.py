@@ -158,7 +158,7 @@ class Longlegger(Mushroom):
         kwargs["name"] = "longlegger"
         kwargs["collider"] = Vector2(1, 1)
         kwargs["pos"] = Vector2(31, 31)
-        kwargs["weapon"] = units.BaseWeapon(2, 15, "textures/test_p.bmp", 0, Vector2(8, 3), 1)
+        kwargs["weapon"] = units.BaseWeapon(2, 0.5, 0.6, 15, "textures/test_p.bmp", 0, Vector2(8, 3), 1)
         #kwargs["display"] =    добавить, когда появится анимка
         super().__init__(**kwargs)
 
@@ -178,7 +178,7 @@ class Walker(Mushroom):
         kwargs["name"] = "walker"
         kwargs["collider"] = Vector2(1, 1)
         kwargs["pos"] = Vector2(31, 31)
-        kwargs["weapon"] = units.BaseWeapon(1, 10, "textures/test_p.bmp", 0, Vector2(8, 3), 1)
+        kwargs["weapon"] = units.BaseWeapon(1, 2, 0.8, 10, "textures/test_p.bmp", 0, Vector2(8, 3), 1)
         super().__init__(**kwargs)
 
 class Smallcolony(Mushroom):

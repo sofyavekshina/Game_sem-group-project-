@@ -121,7 +121,8 @@ def check_collision_force(
 
     if collider_1 is None or collider_2 is None:
         return False
-
+    #print(f"{collider_1.absolute_position.y + collider_1.absolute_size.y} > {collider_2.absolute_position.y}")
+    #print(f"{collider_2.absolute_position.y + collider_2.absolute_size.y} > {collider_1.absolute_position.y}")
     if (
         collider_1.absolute_position.y + collider_1.absolute_size.y
         > collider_2.absolute_position.y

@@ -110,26 +110,33 @@ class BaseWeapon(AbstractWeapon):
     """Базовый класс оружия"""
     def __init__(self,
         damage : int | float = 0,
+        rate : int | float = 0,
+        hit_probability : float = 1,
         precision : int | float = 0,
         path : str = "",
-        z_index : int = 8,
+        z_index : int = 0,
         size : Vector2 = Vector2(0, 0),
         speed : int | float = 0,
-        tags : set[str] = {}
+        tags : set[str] = {},
+        display = None
     ):
         """Инициализация
 
         Args:
             damage (int | float, optional): Урон за попадание снарядом. Defaults to 0.
+            rate (int | float, optinal): Частота выпускания снарядов. Defaults to 0.
+            hit_probability (float, optinal): коэффициент попадания. Defaults to 1.
             precision (int | float, optional): Разброс (в градусах). Defaults to 0.
             path (str, optional): Путь к текстуре. Defaults to "".
             z_index (int, optional): z_index. Defaults to 0.
             size (Vector2, optional): Размер снаряда (для коллайдера). Defaults to (0, 0).
             speed (int | float): Скорость снаряда. Defaults to 0.
             tags (set[str]) : тэги, нужные снарядам. Defaults to {"projectile"}.
+            display: метод показа. Defaults to None
         """
 
         self.damage : int | float = damage
+        self.rate : int | float = rate
         self.precision : int | float = precision
         self.path : str = path
         #print(self.path)
@@ -137,6 +144,8 @@ class BaseWeapon(AbstractWeapon):
         self.size : Vector2 = size
         self.speed : int | float = speed
         self.tags : set[str] = tags
+        self.display = display
+        self.hit_probability = hit_probability
 
     def shoot(self, position : Vector2,
               aim : Vector2, shoot_type : bool) -> None:
@@ -159,16 +168,17 @@ class BaseWeapon(AbstractWeapon):
             pos= position,
             scale= SceneManager().current_scene.camera.scale,
             z_index= self.z_index,
-            collider= Collider(position, self.size, self.z_index),
+            collider= Collider( Vector2(0, 0),  Vector2(1, 1), self.z_index),
             is_active= True,
             color= None,
             aim=aim,
             distance=distance,
             damage=self.damage,
-            hit_probability=0.8,
+            hit_probability = self.hit_probability, # <-
             speed=self.speed,
             tags=self.tags,
-            shoot_type=shoot_type
+            shoot_type=shoot_type,
+            display = self.display
         )
         SceneManager().current_scene.objects.add(new_projectile, False)
 
@@ -212,12 +222,17 @@ class ShootingBehaviour(AbstractAction):
     '''Действие стреляния'''
     def __init__(self):
         self.weapons = list["AbstractWeapon"]
+        self.last_shoot : dict[AbstractUnit : datetime] = {}
 
     def tick(self, unit: "AbstractAttackingUnit", **kwargs):
-        unit.get_weapon().shoot(kwargs["position"], kwargs["aim"], kwargs["shoot_type"])
+        if unit not in self.last_shoot:
+            self.last_shoot[unit] = datetime.now()
+        if self.last_shoot[unit] + timedelta(seconds = unit.get_weapon().rate) <= datetime.now():
+            unit.get_weapon().shoot(kwargs["position"], kwargs["aim"], kwargs["shoot_type"])
+            self.last_shoot[unit] = datetime.now()
 
 
-class MovingBehaviour(AbstractAction):  # НЕ ТРОТЕСТИРОВАНО
+class MovingBehaviour(AbstractAction):
     '''действие передвижения'''
     def __init__(self):
         self.moveto : dict[AbstractUnit : Vector2Int] = {}
@@ -266,7 +281,7 @@ class MovingBehaviour(AbstractAction):  # НЕ ТРОТЕСТИРОВАНО
             self.last_move[unit] = datetime.now()
         return "ok"
 
-class AbstractAi(AbstractAction):  # НЕ ТРОТЕСТИРОВАНО
+class AbstractAi(AbstractAction):
     '''абстрактный ИИ'''
     def __init__(self):
         self.mood : dict[AbstractUnit : str] = {}
@@ -290,7 +305,7 @@ def check_passability_to(to : Vector2Int,
                 return True
     return False
 
-class MushroomAi(AbstractAi):  # НЕ ПРОТЕСТИРОВАНО;
+class MushroomAi(AbstractAi):
     '''ИИ для грибов'''
     # обратите внимание, сюда УЖЕ включен MovingBehaviour и ShootingBehaviour
     # поэтому в грибы их добавлять не нужно
@@ -306,7 +321,7 @@ class MushroomAi(AbstractAi):  # НЕ ПРОТЕСТИРОВАНО;
         #print(unit.is_aggresive)
         if unit.is_aggresive:
             #print(type(self.attacked_unit[unit]))
-            if not (self.attacked_unit[unit] is None):
+            if not (self.attacked_unit[unit] is None or self.attacked_unit[unit].get_hp() <= 0):
                 self.mood[unit] = "shooting"
                 return
             attacked_units : GameObjectList = scene.objects.get_all_by_tag("can_capture")
@@ -314,7 +329,7 @@ class MushroomAi(AbstractAi):  # НЕ ПРОТЕСТИРОВАНО;
                 if check_passability_to(vector2_to_vector2int(u.position // Vector2(16, 16)), 1, self.moving, unit):
                     self.attacked_unit[unit] = u
                     self.mood[unit] = "walking"
-                    print("find", str(u.position))
+                    #print("find", str(u.position))
                     return
             unit.is_aggresive = False
         else:
@@ -338,8 +353,10 @@ class MushroomAi(AbstractAi):  # НЕ ПРОТЕСТИРОВАНО;
         #print(str(unit.position), self.mood[unit])
         if self.mood[unit] == "shooting":
             self.shooting.tick(unit, position = unit.position, aim = self.attacked_unit[unit].position, shoot_type = False)
-            if self.attacked_unit[unit] is None or self.attacked_unit[unit].get_hp() == 0:
+            #print(self.attacked_unit[unit].get_hp())
+            if self.attacked_unit[unit] is None or self.attacked_unit[unit].get_hp() <= 0:
                 self.mood[unit] = "standing"
+            #print(self.mood[unit])
 
         elif self.mood[unit] == "walking":
             result = self.moving.tick(unit)
@@ -434,7 +451,7 @@ class Projectile(AbstractProjectile, ImageObject):
             kwargs["scale"],
             kwargs["z_index"],
             kwargs["collider"],
-            PyrayRenderImage,
+            kwargs["display"],
             kwargs["is_active"],
             kwargs["color"],
         )
@@ -452,15 +469,20 @@ class Projectile(AbstractProjectile, ImageObject):
             self.tags.add("bad")
         for tag in try_get_key(kwargs, "shoot_type") or {}:
             self.tags.add(tag)
-        self.start()
+        self.start()    # <- костыль
+        self.last_time_error = None
 
     def start(self):
         ImageObject.start(self)
 
     def update(self):
-        print(self.__distance)
+        #print(self.__distance)
         if self.__distance <= 0:
-            self.end()
+            if self.last_time_error is None:
+                self.last_time_error = datetime.now()
+            elif self.last_time_error + timedelta(seconds = 1) <= datetime.now(): # <- очень очень большой костыль
+                self.end()
+                #print("gg")
 
         x_distance = self.__aim.x - self.position.x
         y_distance = self.__aim.y - self.position.y
@@ -472,21 +494,25 @@ class Projectile(AbstractProjectile, ImageObject):
         self.__distance -= self.__speed
 
     def end(self):
-        ImageObject.end()
+        self.tags.add("delete")
+        ImageObject.end(self)
 
     def hit(self, enemy: AbstractUnit):
         if random() <= self.__hit_probability:
+            #print("HIIIT")
             enemy.change_hp(-self.__damage)
         self.end()
+        #print("hit")
 
     def __delete__(self):
         self.end()
 
     def on_collision_enter(self, gameobject : GameObject):
-        print(gameobject.hp)
+        #if gameobject.name != "projectile":
+        #    print(gameobject.name)
         if "unit" not in gameobject.tags:
             return
-        print("hit")
+        #print("hit")
         if ("bad" in gameobject.tags and
             "good" in self.tags or "good" in gameobject.tags and
             "bad" in self.tags):

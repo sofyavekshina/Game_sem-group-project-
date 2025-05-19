@@ -44,6 +44,7 @@ class Selectable(RectObject):
             self.color[3] = 255
         else:
             self.color[3] = 80
+        #print(self.hp)
         if self.hp <= 0:
             self.tags.add("delete")
 
