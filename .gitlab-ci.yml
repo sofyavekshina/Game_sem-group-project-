@@ -12,6 +12,8 @@ run_tests:
   stage: tests
 
   before_script:
+  - python -m venv .venv
+  - .venv/bin/activate
   - pip install --upgrade pip
   - pip install coverage
   - pip install raylib
