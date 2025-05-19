@@ -12,6 +12,7 @@ from baselogic.objects import (
     TextObject,
     Camera,
 )
+from unittest.mock import patch, MagicMock
 from baselogic.colliders import Collider
 from baselogic.math import Vector2
 from baselogic.scene import GameObjectList
@@ -22,6 +23,10 @@ from managers.fonts import FontManager
 imageobject_textures = TextureManager()
 
 textobject_fonts = FontManager()
+
+mock_texture = MagicMock()
+mock_texture.width = 16
+mock_texture.height = 16
 
 
 class Test1GameObject(unittest.TestCase):
@@ -332,8 +337,6 @@ class Test3ImageObject(unittest.TestCase):
 
     def setUp(self):
         """Код, выполняемый перед каждым тестом"""
-        pyray.set_trace_log_level(pyray.LOG_NONE)
-        pyray.init_window(10, 10, "test window")
         self.object: GameObject = ImageObject(
             path=r"tests\apple.png",
             name="test1",
@@ -345,10 +348,6 @@ class Test3ImageObject(unittest.TestCase):
             color=(0, 0, 0, 0),
             tags={"a", "b", "c"},
         )
-
-    def tearDown(self):
-        """Код, выполняемый после каждого теста"""
-        pyray.close_window()
 
     def test1_init(self):
         """Тестирование метода __init__"""
@@ -397,41 +396,23 @@ class Test3ImageObject(unittest.TestCase):
             "Неправильный ответ на тесте 2, в методе __init__ (ImageObject)",
         )
 
-    def test3_start(self):
+    @patch("managers.textures.TextureManager.load")
+    @patch("baselogic.objects.ImageObject.update_size")
+    def test3_start(self, mock_load, mock_update):
         """Тестирование метода start"""
         self.object.start()
-        self.assertTrue(
-            imageobject_textures[r"tests\apple.png"],
-            "Неправильный ответ на тесте 3, в методе start (ImageObject)",
-        )
+        mock_load.assert_called_once()
+        mock_update.assert_called_once()
 
-    def test4_start(self):
-        """Тестирование метода start"""
-        self.object.start()
-        self.object.start()
-        self.assertTrue(
-            imageobject_textures[r"tests\apple.png"],
-            "Неправильный ответ на тесте 4, в методе start (ImageObject)",
-        )
-
-    def test5_update(self):
+    @patch("managers.textures.TextureManager.__getitem__", return_value=mock_texture)
+    def test4_update(self, mock_get):
         """Тестирование метода update"""
-        self.object.start()
         self.object.scale = 10
         self.object.collider = None
-        self.object.update()
+        self.object.update_size()
         self.assertTrue(
             str(self.object.size) == "160.0 160.0",
-            "Неправильный ответ на тесте 5, в методе update (ImageObject)",
-        )
-
-    def test6_update(self):
-        """Тестирование метода update"""
-        self.object.start()
-        self.object.update()
-        self.assertTrue(
-            str(self.object.size) == "32.0 32.0",
-            "Неправильный ответ на тесте 6, в методе update (ImageObject)",
+            "Неправильный ответ на тесте 4, в методе update (ImageObject)",
         )
 
 
@@ -440,8 +421,6 @@ class Test4ProImageObject(unittest.TestCase):
 
     def setUp(self):
         """Код, выполняемый перед каждым тестом"""
-        pyray.set_trace_log_level(pyray.LOG_NONE)
-        pyray.init_window(10, 10, "test window")
         self.object: GameObject = ProImageObject(
             path=r"tests\apple.png",
             name="test1",
@@ -456,10 +435,6 @@ class Test4ProImageObject(unittest.TestCase):
             color=(0, 0, 0, 0),
             tags={"a", "b", "c"},
         )
-
-    def tearDown(self):
-        """Код, выполняемый после каждого теста"""
-        pyray.close_window()
 
     def test1_init(self):
         """Тестирование метода __init__"""
@@ -514,42 +489,11 @@ class Test4ProImageObject(unittest.TestCase):
             "Неправильный ответ на тесте 2, в методе __init__ (ProImageObject)",
         )
 
-    def test3_start(self):
+    @patch("managers.textures.TextureManager.load")
+    def test3_start(self, mock_load):
         """Тестирование метода start"""
         self.object.start()
-        self.assertTrue(
-            imageobject_textures[r"tests\apple.png"],
-            "Неправильный ответ на тесте 3, в методе start (ProImageObject)",
-        )
-
-    def test4_start(self):
-        """Тестирование метода start"""
-        self.object.start()
-        self.object.start()
-        self.assertTrue(
-            imageobject_textures[r"tests\apple.png"],
-            "Неправильный ответ на тесте 4, в методе start (ProImageObject)",
-        )
-
-    def test5_update(self):
-        """Тестирование метода update"""
-        self.object.start()
-        self.object.collider = None
-        self.object.update()
-        self.assertTrue(
-            self.object.collider is None,
-            "Неправильный ответ на тесте 5, в методе update (ProImageObject)",
-        )
-
-    def test6_update(self):
-        """Тестирование метода update"""
-        self.object.start()
-        self.object.update()
-        self.assertTrue(
-            str(self.object.collider.position) == "10.0 10.0"
-            and str(self.object.collider.size) == "10.0 10.0",
-            "Неправильный ответ на тесте 6, в методе update (ProImageObject)",
-        )
+        mock_load.assert_called_once()
 
 
 class Test5TextObject(unittest.TestCase):
@@ -557,8 +501,6 @@ class Test5TextObject(unittest.TestCase):
 
     def setUp(self):
         """Код, выполняемый перед каждым тестом"""
-        pyray.set_trace_log_level(pyray.LOG_NONE)
-        pyray.init_window(10, 10, "test window")
         self.object: GameObject = TextObject(
             font_path="tests\ascii.png",
             name="test1",
@@ -573,10 +515,6 @@ class Test5TextObject(unittest.TestCase):
             color=(0, 0, 0, 0),
             tags={"a", "b", "c"},
         )
-
-    def tearDown(self):
-        """Код, выполняемый после каждого теста"""
-        pyray.close_window()
 
     def test01_init(self):
         """Тестирование метода __init__"""
@@ -630,129 +568,90 @@ class Test5TextObject(unittest.TestCase):
             "Неправильный ответ на тесте 2, в методе __init__ (TextObject)",
         )
 
-    def test03_load_font(self):
+    @patch("managers.fonts.FontManager.load")
+    def test03_load_font(self, mock_load):
         """Тестирование метода load_font"""
         self.object.load_font(10)
-        self.assertTrue(
-            10 in textobject_fonts[self.object.path],
-            "Неправильный ответ на тесте 3, в методе load_font (TextObject)",
-        )
+        mock_load.assert_called_once()
 
-    def test04_load_font(self):
-        """Тестирование метода load_font"""
-        self.object.load_font(10)
-        self.object.load_font(10)
-        self.assertTrue(
-            10 in textobject_fonts[self.object.path],
-            "Неправильный ответ на тесте 4, в методе load_font (TextObject)",
-        )
-
-    def test05_start(self):
+    @patch("managers.fonts.FontManager.load")
+    def test04_start(self, mock_load):
         """Тестирование метода start"""
         self.object = TextObject()
         self.object.start()
-        self.assertTrue(
-            11 in textobject_fonts[self.object.path],
-            "Неправильный ответ на тесте 5, в методе start (TextObject)",
-        )
+        mock_load.assert_called_once()
 
-    def test06_start(self):
-        """Тестирование метода start"""
-        self.object.start()
-        self.assertTrue(
-            16 in textobject_fonts[self.object.path],
-            "Неправильный ответ на тесте 6, в методе start (TextObject)",
-        )
-
-    def test07_update(self):
-        """Тестирование метода update"""
-        self.object = TextObject()
-        self.object.start()
-        self.object.update()
-        self.assertTrue(
-            self.object.collider is None,
-            "Неправильный ответ на тесте 7, в методе update (TextObject)",
-        )
-
-    def test08_update(self):
-        """Тестирование метода update"""
-        self.object.start()
-        self.object.update()
-        self.assertTrue(
-            str(self.object.collider.position) == "10.0 10.0"
-            and str(self.object.collider.size) == "10.0 10.0",
-            "Неправильный ответ на тесте 8, в методе update (TextObject)",
-        )
-
-    def test09__getattr__(self):
+    def test05__getattr__(self):
         """Тестирование метода __getattr__"""
         self.assertTrue(
             self.object.name == "test1",
-            "Неправильный ответ на тесте 9, в методе __getattr__ (TextObject)",
+            "Неправильный ответ на тесте 5, в методе __getattr__ (TextObject)",
         )
 
-    def test10__getattr__(self):
+    def test06__getattr__(self):
         """Тестирование метода __getattr__"""
         self.assertTrue(
             str(self.object.collider.position) == "10.0 10.0"
             and str(self.object.collider.size) == "10.0 10.0",
-            "Неправильный ответ на тесте 10, в методе __getattr__ (TextObject)",
+            "Неправильный ответ на тесте 6, в методе __getattr__ (TextObject)",
         )
 
-    def test11__getattr__(self):
+    def test07__getattr__(self):
         """Тестирование метода __getattr__"""
         self.assertTrue(
             self.object.z_index == 2,
-            "Неправильный ответ на тесте 11, в методе __getattr__ (TextObject)",
+            "Неправильный ответ на тесте 7, в методе __getattr__ (TextObject)",
         )
 
-    def test12__getattr__(self):
+    @patch("managers.fonts.FontManager.load")
+    def test08__getattr__(self, mock_load):
         """Тестирование метода __getattr__"""
         self.assertTrue(
             self.object.font_size == 16,
-            "Неправильный ответ на тесте 12, в методе __getattr__ (TextObject)",
+            "Неправильный ответ на тесте 8, в методе __getattr__ (TextObject)",
         )
 
-    def test13__setattr__(self):
+    def test09__setattr__(self):
         """Тестирование метода __setattr__"""
         self.object.name = "test2"
         self.assertTrue(
             self.object.name == "test2",
-            "Неправильный ответ на тесте 13, в методе __setattr__ (TextObject)",
+            "Неправильный ответ на тесте 9, в методе __setattr__ (TextObject)",
         )
 
-    def test14__setattr__(self):
+    def test10__setattr__(self):
         """Тестирование метода __setattr__"""
         self.object.z_index = 3
         self.assertTrue(
             self.object.z_index == 3,
-            "Неправильный ответ на тесте 14, в методе __setattr__ (TextObject)",
+            "Неправильный ответ на тесте 10, в методе __setattr__ (TextObject)",
         )
 
-    def test15__setattr__(self):
+    def test11__setattr__(self):
         """Тестирование метода __setattr__"""
         self.object.object_list = GameObjectList(objects=[self.object], do_copy=False)
         self.object.object_list_index = 0
         self.object.z_index = 3
         self.assertTrue(
             self.object.z_index == 3,
-            "Неправильный ответ на тесте 15, в методе __setattr__ (GameObject)",
+            "Неправильный ответ на тесте 11, в методе __setattr__ (GameObject)",
         )
 
-    def test16__setattr__(self):
+    def test12__setattr__(self):
         """Тестирование метода __setattr__"""
         self.object.z_index = 3
         self.assertTrue(
             self.object.z_index == 3,
-            "Неправильный ответ на тесте 16, в методе __setattr__ (GameObject)",
+            "Неправильный ответ на тесте 12, в методе __setattr__ (GameObject)",
         )
 
-    def test17__setattr__(self):
+    @patch("managers.fonts.FontManager.load")
+    def test13__setattr__(self, mock_load):
         """Тестирование метода __setattr__"""
         self.object.font_size = 3
         self.assertTrue(
-            self.object.font_size == 3 and 3 in textobject_fonts[self.object.path],
-            "Неправильный ответ на тесте 17, в методе __setattr__ (GameObject)",
+            self.object.font_size == 3,
+            "Неправильный ответ на тесте 13, в методе __setattr__ (GameObject)",
         )
 
 

@@ -1,11 +1,9 @@
 import os
 import subprocess
 
-# Определяем функцию для создания путей к файлам
 def get_test_file_path(*args):
     return os.path.join(*args)
 
-# Список тестовых файлов
 test_files = [
     get_test_file_path("tests", "tests01_baselogic", "tests1_colliders.py"),
     get_test_file_path("tests", "tests01_baselogic", "tests2_math.py"),
@@ -34,18 +32,18 @@ test_files = [
     get_test_file_path("tests", "tests11_mushrooms", "tests_get_coefficient.py"),
     get_test_file_path("tests", "tests11_mushrooms", "tests_population_manager.py"),
     get_test_file_path("tests", "tests12_units", "tests_units.py"),
+    get_test_file_path("tests", "tests12_units", "tests_inventory.py"),
 ]
 
-print("Первый запуск тестов:", test_files)
-# Запуск тестов с покрытием
 subprocess.run(["coverage", "run", "-m", "unittest"] + test_files)
 
-# Список специальных тестовых файлов
-# special_test_files = [
-#     get_test_file_path("tests", "tests09_ui", "tests_continue_menu.py"),
-#     get_test_file_path("tests", "tests09_ui", "tests_settings_menu.py"),
-# ]
-# print("Второй запуск тестов", special_test_files)
+special_test_files = [
+    get_test_file_path("tests", "tests09_ui", "tests_continue_menu.py"),
+    get_test_file_path("tests", "tests09_ui", "tests_settings_menu.py"),
+]
 
-# # Запуск специальных тестов с добавлением к покрытию
-# subprocess.run(["coverage", "run", "--append", "-m", "unittest"] + special_test_files)
+subprocess.run(["coverage", "run", "--append", "-m", "unittest"] + special_test_files)
+
+subprocess.run(["coverage", "report"])
+
+subprocess.run(["coverage", "html"])
