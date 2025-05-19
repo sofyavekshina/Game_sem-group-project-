@@ -8,6 +8,27 @@ stages:
   - tests
   - lint
 
+run_tests:
+  stage: tests
+
+  before_script:
+  - pip install coverage
+  - pip install raylib
+  - pip install pyray
+  - pip list
+
+  script:
+    - |
+      chmod +x ci/run_tests.sh
+      ci/run_tests.sh
+      if grep -q "1" result.txt; then
+        echo "OK"
+      else
+        echo "Tests failed!"
+          exit 1
+      fi
+      exit 0
+
 pylint_check:
   stage: lint
 
@@ -57,23 +78,5 @@ cpplint_check:
             exit 1
           fi
         done
-      fi
-      exit 0
-
-run_tests:
-  stage: tests
-
-  before_script:
-  - pip install coverage
-
-  script:
-    - |
-      chmod +x ci/run_tests.sh
-      ci/run_tests.sh
-      if grep -q "1" result.txt; then
-        echo "OK"
-      else
-        echo "Tests failed!"
-          exit 1
       fi
       exit 0
