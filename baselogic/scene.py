@@ -446,12 +446,8 @@ class Scene:
             if uiobject.is_active:
                 uiobject.update()
 
-        cursor_screen_position = Vector2(
-            pyray.get_mouse_position().x, pyray.get_mouse_position().y
-        )
-        cursor_world_position = self.camera.screen_to_world_point(
-            cursor_screen_position
-        )
+        cursor_screen_position = self.camera.get_mouse_position_screen()
+        cursor_world_position = self.camera.get_mouse_position_world()
 
         for i in reversed(self.uiobjects.z_index_sorted):
             if self.uiobjects[i].is_active and self.uiobjects[i].in_bound(
