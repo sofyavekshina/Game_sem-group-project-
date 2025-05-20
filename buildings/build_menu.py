@@ -2,11 +2,12 @@
 
 from copy import copy, deepcopy
 import pyray
+from baselogic.events import event, use_events
 from baselogic.math import Vector2
 from baselogic.objects import ImageObject, RectObject, TextObject
-from baselogic.render import PyrayRenderImage, PyrayRenderRect, PyrayRenderText
+from baselogic.render import PyrayRenderImage, PyrayRenderRect
 from baselogic.scene import SceneManager
-from buildings.buildings import Building, BuildState
+from buildings.buildings import Building
 from coins.coins import CoinCounter
 
 
@@ -96,6 +97,7 @@ class BuildButtonText(RectObject):
         SceneManager().current_scene.uiobjects.add(self.text, False)
 
 
+@use_events
 class BuildButton(RectObject):
     """Класс кнопки постройки здания"""
 
@@ -140,6 +142,7 @@ class BuildButton(RectObject):
         self.cannot_buy_color: list[int] = (
             [200, 100, 100, 255] if cannot_buy_color is None else copy(cannot_buy_color)
         )
+        self._is_building = False
 
         self.no_copy.append("coins")
         self.add_tag("build-button")
@@ -167,12 +170,21 @@ class BuildButton(RectObject):
         self.text.is_active = False
         self.text.text.is_active = False
 
+    @event
+    def building_event(self, is_building: bool) -> None:
+        """Событие, которое определяет, строится сейчас здание или нет
+
+        :param is_building: True, если строится, иначе False
+        :type is_building: bool
+        """
+        self._is_building = is_building
+
     def on_hover_stay(self, cursor_position):
         """on_hover_stay"""
         if (
             pyray.is_mouse_button_pressed(self.build_button)
             and self.coins.coins >= self.building.price
-            and not BuildState().is_building
+            and not self._is_building
         ):
             self.coins.coins -= self.building.price
             building = deepcopy(self.building)
