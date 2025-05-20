@@ -1,12 +1,36 @@
-image: python:latest
+image: python:3.12
 
 before_script:
   - pip install --upgrade pip
   - pip install -r requirements.txt
 
 stages:
-  - lint
   - tests
+  - lint
+
+run_tests:
+  stage: tests
+
+  before_script:
+  - python -m venv .venv
+  - source .venv/bin/activate
+  - pip install --upgrade pip
+  - pip install -r requirements.txt
+  - pip install coverage
+  - pip install raylib
+  - pip list
+
+  script:
+    - |
+      chmod +x ci/run_tests.sh
+      ci/run_tests.sh
+      if grep -q "1" result.txt; then
+        echo "OK"
+      else
+        echo "Tests failed!"
+          exit 1
+      fi
+      exit 0
 
 pylint_check:
   stage: lint
@@ -57,19 +81,5 @@ cpplint_check:
             exit 1
           fi
         done
-      fi
-      exit 0
-
-run_tests:
-  stage: tests
-  script:
-    - |
-      chmod +x ci/run_tests.sh
-      ci/run_tests.sh
-      if grep -q "1" result.txt; then
-        echo "OK"
-      else
-        echo "Tests failed!"
-          exit 1
       fi
       exit 0
