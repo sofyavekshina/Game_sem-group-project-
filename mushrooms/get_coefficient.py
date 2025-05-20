@@ -19,12 +19,12 @@ class File:
     '''Обменник между питоном и с++'''
     def __init__(self):
         '''конструктор'''
-        with open("mushrooms/command.txt", 'w', encoding='utf-8'):
+        with open("command.txt", 'w', encoding='utf-8'):
             pass
-        with open("mushrooms/value.txt", 'w', encoding='utf-8'):
+        with open("value.txt", 'w', encoding='utf-8'):
             pass
-        self.print_file = open("mushrooms/command.txt", "a+", encoding='utf-8')
-        self.input_file = open("mushrooms/value.txt", "r+", encoding='utf-8')
+        self.print_file = open("command.txt", "a+", encoding='utf-8')
+        self.input_file = open("value.txt", "r+", encoding='utf-8')
 
     def __del__(self):
         '''деструктор'''
@@ -65,7 +65,7 @@ def request (command : str, **kwargs) -> float | None:
     global file
     if command == "start":
         file = File()
-        subprocess.Popen(["./mushrooms/coefficient"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.Popen(["./coefficient"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return
     if command == "add":
         x = kwargs["x"]

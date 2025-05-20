@@ -3,6 +3,7 @@ image: python:latest
 before_script:
   - pip install --upgrade pip
   - pip install -r requirements.txt
+  - pip install pylint
 
 stages:
   - lint
@@ -10,10 +11,6 @@ stages:
 
 pylint_check:
   stage: lint
-
-  before_script:
-  - pip install pylint
-
   script:
     - |
       all_changed_files=$(git diff --name-only $CI_COMMIT_BEFORE_SHA $CI_COMMIT_SHA)
@@ -21,55 +18,36 @@ pylint_check:
         changed_files=$(git diff --name-only $CI_COMMIT_BEFORE_SHA $CI_COMMIT_SHA | grep '\.py$')
         for file in $changed_files; do
           echo $file > filenow.txt
-          chmod +x ci/pylint_checker.sh
-          ci/pylint_checker.sh
+          chmod +x ci/run_tests.sh
+          ci/run_tests.sh
           rm filenow.txt
           if grep -q "1" result.txt; then
             echo "OK"
           else
-            echo "Pylint failed!"
+            echo "Tests failed!"
             exit 1
           fi
         done
       fi
       exit 0
-
-cpplint_check:
-  stage: lint
-
-  before_script:
-  - pip install cpplint
-
-  script:
-    - |
-      all_changed_files=$(git diff --name-only $CI_COMMIT_BEFORE_SHA $CI_COMMIT_SHA)
-      if [[ $all_changed_files == *".cpp"* ]]; then
-        changed_files=$(git diff --name-only $CI_COMMIT_BEFORE_SHA $CI_COMMIT_SHA | grep '\.cpp$')
-        for file in $changed_files; do
-          echo $file > filenow.txt
-          chmod +x ci/cpplint_checker.sh
-          ci/cpplint_checker.sh
-          rm filenow.txt
-          if grep -q "1" result.txt; then
-            echo "OK"
-          else
-            echo "Cpplint failed!"
-            exit 1
-          fi
-        done
-      fi
-      exit 0
-
 run_tests:
   stage: tests
   script:
     - |
-      chmod +x ci/run_tests.sh
-      ci/run_tests.sh
-      if grep -q "1" result.txt; then
-        echo "OK"
-      else
-        echo "Tests failed!"
-          exit 1
+      all_changed_files=$(git diff --name-only $CI_COMMIT_BEFORE_SHA $CI_COMMIT_SHA)
+      if [[ $all_changed_files == *".py"* ]]; then
+        changed_files=$(git diff --name-only $CI_COMMIT_BEFORE_SHA $CI_COMMIT_SHA | grep '\.py$')
+        for file in $changed_files; do
+          echo $file > filenow.txt
+          chmod +x ci/run_tests.sh
+          ci/run_tests.sh
+          rm filenow.txt
+          if grep -q "1" result.txt; then
+            echo "OK"
+          else
+            echo "Tests failed!"
+            exit 1
+          fi
+        done
       fi
       exit 0

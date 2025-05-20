@@ -131,7 +131,7 @@ int get_random_finish(int start) {
 }
 
 int main() {
-    std::ifstream ifile("./moving/command.txt");
+    std::ifstream ifile("./command.txt");
     while (1) {
         std::string move;
         ifile >> move;
@@ -139,9 +139,9 @@ int main() {
             if (move == "stop") {
                 break;
             } else if (move == "new") {
-                create_graph("./moving/passability_map.txt");
+                create_graph("./passability_map.txt");
             } else if (move == "path") {
-                std::ofstream ofile("./moving/path.txt");
+                std::ofstream ofile("./path.txt");
                 int s, f, s_x, s_y, f_x, f_y;
                 ifile >> s_x >> s_y >> f_x >> f_y;
                 s = encode(s_x, s_y);
@@ -159,7 +159,7 @@ int main() {
                 ofile << "end\n";
                 ofile.close();
             } else if (move == "finish") {
-                std::ofstream ofile("./moving/path.txt");
+                std::ofstream ofile("./path.txt");
                 int s, s_x, s_y, f;
                 ifile >> s_x >> s_y;
                 s = encode(s_x, s_y);

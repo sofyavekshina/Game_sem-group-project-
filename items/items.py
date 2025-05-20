@@ -1,9 +1,7 @@
-'''Предметы'''
 from baselogic import objects
 
 
 class AbstractItem(objects.ImageObject):
-    '''абстракция предмета'''
     def __init__(
         self,
         mass,

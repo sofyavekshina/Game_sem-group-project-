@@ -2,8 +2,7 @@
 
 import copy
 from typing import Any, Self
-
-import pyray
+from baselogic.fps import FPSmanager
 from managers.fonts import FontManager
 from managers.textures import TextureManager
 from baselogic.colliders import Collider
@@ -26,8 +25,7 @@ class GameObject:
     name - имя объекта
     position - местоположение объекта
     size - размер объекта
-    z_index - порядок отображения объекта (Объект с бóльшим z_index будет
-    отображаться поверх объекта с меньшим z_index)
+    z_index - порядок отображения объекта (Объект с бóльшим z_index будет отображаться поверх объекта с меньшим z_index)
     collider - коллайдер объекта
     display - класс отображения объекта
     is_active - активен ли объект. Если он неактивен, он не будет обновляться и отображаться
@@ -46,7 +44,7 @@ class GameObject:
         collider: Collider | None = None,
         display: type[Render] | None = None,
         is_active: bool = True,
-        color: list[int] = None,
+        color: list[int] = [255, 255, 255, 255],
         tags: set[str] | None = None,
     ) -> None:
         self.name: str = name
@@ -61,9 +59,7 @@ class GameObject:
         # такой же, как и у объекта, то у него должен быть размер (1, 1)
         self.display: type[Render] | None = display
         self.is_active: bool = is_active
-        self.color: list[int] = (
-            [255, 255, 255, 255] if color is None else copy.copy(color)
-        )
+        self.color: list[int] = copy.copy(color)
         self.tags: set[str] = set() if tags is None else copy.copy(tags)
         self.collizions: set[int] = set()
         self.awakened: bool = False
@@ -182,7 +178,6 @@ class GameObject:
 
     @property
     def position(self) -> Vector2:
-        """Позиция объекта"""
         return self._position
 
     @position.setter
@@ -193,7 +188,6 @@ class GameObject:
 
     @property
     def size(self) -> Vector2:
-        """Размер объекта"""
         return self._size
 
     @size.setter
@@ -204,7 +198,6 @@ class GameObject:
 
     @property
     def z_index(self) -> float:
-        """Порядок наложения объекта"""
         return self._z_index
 
     @z_index.setter
@@ -220,8 +213,7 @@ class RectObject(GameObject):
     name - имя объекта
     position - местоположение объекта
     size - размер объекта
-    z_index - порядок отображения объекта (Объект с бóльшим z_index, будет
-    отображаться поверх объекта с меньшим z_index)
+    z_index - порядок отображения объекта (Объект с бóльшим z_index, будет отображаться поверх объекта с меньшим z_index)
     collider - коллайдер объекта
     display - класс отображения объекта
     is_active - активен ли объект. Если он неактивен, он не будет обновляться и отображаться
@@ -238,7 +230,7 @@ class RectObject(GameObject):
         collider: Collider | None = Collider(Vector2(0, 0), Vector2(1, 1)),
         display: type[RenderRect] | None = PyrayRenderRect,
         is_active: bool = True,
-        color: list[int] = None,
+        color: list[int] = [255, 255, 255, 255],
         tags: set[str] = None,
     ) -> None:
         super().__init__(
@@ -258,8 +250,7 @@ class ImageObject(GameObject):
     position - местоположение объекта
     size - размер объекта
     scale - масштаб изображения, относительно исходного отображения
-    z_index - порядок отображения объекта (Объект с бóльшим z_index, будет
-    отображаться поверх объекта с меньшим z_index)
+    z_index - порядок отображения объекта (Объект с бóльшим z_index, будет отображаться поверх объекта с меньшим z_index)
     collider - коллайдер объекта
     display - класс отображения объекта
     is_active - активен ли объект. Если он неактивен, он не будет обновляться и отображаться
@@ -272,50 +263,37 @@ class ImageObject(GameObject):
         path: str = "",
         name: str = "image",
         position: Vector2 = Vector2(0, 0),
+        size: Vector2 = Vector2(0, 0),
         scale: float | int = 1.0,
         z_index: int = 0,
         collider: Collider | None = Collider(Vector2(0, 0), Vector2(1, 1)),
         display: type[RenderImage] | None = PyrayRenderImage,
         is_active: bool = True,
-        color: list[int] = None,
+        color: list[int] = [255, 255, 255, 255],
         tags: set[str] = None,
     ) -> None:
         super().__init__(
-            name,
-            position,
-            Vector2(),
-            z_index,
-            collider,
-            display,
-            is_active,
-            color,
-            tags,
+            name, position, size, z_index, collider, display, is_active, color, tags
         )
 
         self.path: str = path
         self._scale: float = float(scale)
         self.display: type[RenderImage] | None
 
-    def update_size(self) -> None:
-        """Обновляет поле size в зависимости от размера изображения и его масштаба"""
-        self.size = Vector2(
-            imageobject_textures[self.path].width * self._scale,
-            imageobject_textures[self.path].height * self._scale,
-        )
-
     def start(self):
         imageobject_textures.load(self.path)
-        self.update_size()
 
     @property
     def scale(self) -> float:
-        """Мастштаб изображения"""
         return self._scale
 
     @scale.setter
     def scale(self, val: float) -> None:
         self._scale = val
-        self.update_size()
+        self.size.x = imageobject_textures[self.path].width * self._scale
+        self.size.y = imageobject_textures[self.path].height * self._scale
+        if not self.collider is None:
+            self.collider.update_absolute_size()
 
 
 class ProImageObject(GameObject):
@@ -327,8 +305,7 @@ class ProImageObject(GameObject):
     origin_position - позиция части исходного изображения, которая будет натягиваться на объект
     origin_size - размер части исходного изображения, которая будет натягиваться на объект
     rotation - поворот изображения в градусах
-    z_index - порядок отображения объекта (Объект с бóльшим z_index, будет
-    отображаться поверх объекта с меньшим z_index)
+    z_index - порядок отображения объекта (Объект с бóльшим z_index, будет отображаться поверх объекта с меньшим z_index)
     collider - коллайдер объекта
     display - класс отображения объекта
     is_active - активен ли объект. Если он неактивен, он не будет обновляться и отображаться
@@ -349,7 +326,7 @@ class ProImageObject(GameObject):
         collider: Collider | None = Collider(Vector2(0, 0), Vector2(1, 1)),
         display: type[RenderImagePro] | None = PyrayRenderImagePro,
         is_active: bool = True,
-        color: list[int] = None,
+        color: list[int] = [255, 255, 255, 255],
         tags: set[str] = None,
     ) -> None:
         super().__init__(
@@ -378,8 +355,7 @@ class TextObject(GameObject):
     spacing - размер между соседними символами
     position - местоположение объекта
     size - размер объекта
-    z_index - порядок отображения объекта (Объект с бóльшим z_index, будет
-    отображаться поверх объекта с меньшим z_index)
+    z_index - порядок отображения объекта (Объект с бóльшим z_index, будет отображаться поверх объекта с меньшим z_index)
     collider - коллайдер объекта
     display - класс отображения объекта
     is_active - активен ли объект. Если он неактивен, он не будет обновляться и отображаться
@@ -400,7 +376,7 @@ class TextObject(GameObject):
         collider: Collider | None = None,
         display: type[RenderText] | None = PyrayRenderText,
         is_active: bool = True,
-        color: list[int] = None,
+        color: list[int] = [255, 255, 255, 255],
         tags: set[str] = None,
     ) -> None:
         super().__init__(
@@ -427,7 +403,6 @@ class TextObject(GameObject):
 
     @property
     def font_size(self) -> int:
-        """Размер шрифта"""
         return self._font_size
 
     @font_size.setter
@@ -482,14 +457,6 @@ class Camera:
         ):
             return True
         return False
-
-    def get_mouse_position_screen(self) -> Vector2:
-        return Vector2(pyray.get_mouse_x(), pyray.get_mouse_y())
-
-    def get_mouse_position_world(self) -> Vector2:
-        return self.screen_to_world_point(
-            Vector2(pyray.get_mouse_x(), pyray.get_mouse_y())
-        )
 
     def world_to_screen_point(self, point: Vector2) -> Vector2:
         """Перобразует позицию объекта в позицию на экране

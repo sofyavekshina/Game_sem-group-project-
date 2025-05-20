@@ -16,7 +16,7 @@ class Collider:
     def __init__(
         self,
         position: Vector2 = Vector2(0, 0),
-        size: Vector2 = Vector2(1, 1),
+        size: Vector2 = Vector2(0, 0),
         z_index: int = 0,
         gameobject: Any | None = None,
     ):
@@ -53,7 +53,6 @@ class Collider:
 
     @property
     def position(self) -> Vector2:
-        """Относительная позиция коллайдера"""
         return self._position
 
     @position.setter
@@ -63,8 +62,7 @@ class Collider:
 
     @property
     def size(self) -> Vector2:
-        """Относительный размер коллайдера"""
-        return self._size
+        return self._position
 
     @size.setter
     def size(self, val: Vector2) -> None:
@@ -73,7 +71,6 @@ class Collider:
 
     @property
     def absolute_position(self) -> Vector2:
-        """Абсолютная позиция коллайдера"""
         return self._absolute_position
 
     @absolute_position.setter
@@ -83,7 +80,6 @@ class Collider:
 
     @property
     def absolute_size(self) -> Vector2:
-        """Абсолютный размер коллайдера"""
         return self._absolute_size
 
     @absolute_size.setter
@@ -93,7 +89,6 @@ class Collider:
 
     @property
     def z_index(self) -> int:
-        """Уровень коллайдера"""
         return self._z_index
 
     @z_index.setter
