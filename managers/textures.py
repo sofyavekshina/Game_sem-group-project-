@@ -1,8 +1,10 @@
+'''Текстуры'''
 from typing import Self
 import pyray
 
 
 class TextureManager:
+    '''класс для работы с текстурами'''
     __instance: Self | None = None
 
     def __new__(cls, textures: dict[str, pyray.Texture] | None = None) -> Self:
@@ -27,6 +29,11 @@ class TextureManager:
             pyray.unload_texture(i)
 
     def load(self, path: str):
+        '''загрузить текстуру
+
+        Args:
+            path (str): путь к файлу
+        '''
         if path in self.__textures:
             return
         image = pyray.load_image(path)
