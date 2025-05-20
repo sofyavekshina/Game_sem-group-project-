@@ -59,9 +59,9 @@
 #         mock_scene_manager.return_value = self.scene_manager_mock
 #         position = Vector2(0, 0)
 #         aim = Vector2(10, 0)
-        
+
 #         self.weapon.shoot(position, aim, True)
-        
+
 #         self.assertEqual(len(self.scene_manager_mock.current_scene.objects), 1)
 #         projectile = self.scene_manager_mock.current_scene.objects[0]
 #         self.assertIsInstance(projectile, Projectile)
@@ -74,9 +74,9 @@
 #         mock_randint.return_value = 2  # Фиксируем случайное значение для теста
 #         position = Vector2(0, 0)
 #         aim = Vector2(10, 0)
-        
+
 #         self.weapon.shoot_with_precision(position, aim, True)
-        
+
 #         self.assertEqual(len(self.scene_manager_mock.current_scene.objects), 1)
 #         projectile = self.scene_manager_mock.current_scene.objects[0]
 #         self.assertNotEqual(projectile._Projectile__aim, aim)  # Проверяем, что aim изменился
@@ -121,14 +121,14 @@
 # #     def test_on_collision_enter(self):
 # #         good_unit = MagicMock(spec=AbstractUnit)
 # #         good_unit.tags = {"unit", "good"}
-        
+
 # #         bad_unit = MagicMock(spec=AbstractUnit)
 # #         bad_unit.tags = {"unit", "bad"}
-        
+
 # #         # Проектиль "хороший", должен сработать только с "плохим" юнитом
 # #         self.projectile.on_collision_enter(bad_unit)
 # #         bad_unit.change_hp.assert_called()
-        
+
 # #         self.projectile.on_collision_enter(good_unit)
 # #         good_unit.change_hp.assert_not_called()
 
@@ -150,7 +150,7 @@
 # #     def test_change_hp(self):
 # #         self.unit.change_hp(-10)
 # #         self.assertEqual(self.unit.get_hp(), 90)
-        
+
 # #         # Проверка смерти при hp <= 0
 # #         with patch.object(self.unit, 'kill') as mock_kill:
 # #             self.unit.change_hp(-100)
@@ -171,7 +171,7 @@
 # #     def test_action(self, mock_datetime):
 # #         mock_now = datetime(2023, 1, 1)
 # #         mock_datetime.now.return_value = mock_now
-        
+
 # #         result = self.behaviour.action(self.unit, Vector2Int(10, 10))
 # #         self.assertEqual(result, "ok")
 # #         self.assertEqual(self.behaviour.last_move[self.unit], mock_now)
@@ -182,13 +182,13 @@
 # #         self.behaviour.path[self.unit] = [Vector2Int(0, 0), Vector2Int(1, 0), Vector2Int(2, 0)]
 # #         self.behaviour.step_id[self.unit] = 0
 # #         self.behaviour.last_move[self.unit] = datetime(2023, 1, 1)
-        
+
 # #         # Время еще не пришло
 # #         mock_datetime.now.return_value = datetime(2023, 1, 1, 0, 0, 0, 500000)
 # #         result = self.behaviour.tick(self.unit)
 # #         self.assertEqual(result, "ok")
 # #         self.assertEqual(self.unit.position, Vector2(0, 0))
-        
+
 # #         # Время пришло
 # #         mock_datetime.now.return_value = datetime(2023, 1, 1, 0, 0, 1)
 # #         result = self.behaviour.tick(self.unit)
@@ -205,7 +205,7 @@
 # #     @patch('units.abstract_unit.random')
 # #     def test_action(self, mock_random):
 # #         mock_random.return_value = 0.5  # Среднее значение
-        
+
 # #         self.ai.action(self.unit)
 # #         self.assertIn(self.unit, self.ai.mood)
 # #         self.assertIn(self.ai.mood[self.unit], ["standing", "walking"])
@@ -229,4 +229,4 @@
 # #         self.assertEqual(try_get_key(d, "c", "default"), "default")
 
 # if __name__ == '__main__':
-#     unittest.main() 
+#     unittest.main()

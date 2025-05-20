@@ -24,8 +24,7 @@ class TestUI(UI):
 
     def draw(self, *args, **kwargs):
         """Отрисовывает UI элемент."""
-        pass  # Реализация метода draw не требуется для тестов
-
+        pass
 
 class TestUIContainer(unittest.TestCase):
     """Тестовый класс для UIContainer."""
@@ -50,7 +49,6 @@ class TestUIContainer(unittest.TestCase):
 
         self.container.add_element(element)
 
-        # Проверяем, что метод add был вызван
         self.assertFalse(mock_game_object.add.called)
 
     def test_on_click_element_clicked(self):
@@ -81,8 +79,8 @@ class TestUIContainer(unittest.TestCase):
         element2 = TestUI(120, 10, 100, 50)
         self.container.add_element(element1)
         self.container.add_element(element2)
-        clicked1 = self.container.on_click(Vector2(50, 30))  # Click on element1
-        clicked2 = self.container.on_click(Vector2(150, 30))  # Click on element2
+        clicked1 = self.container.on_click(Vector2(50, 30))
+        clicked2 = self.container.on_click(Vector2(150, 30))
         self.assertTrue(clicked1)
         self.assertTrue(clicked2)
 
