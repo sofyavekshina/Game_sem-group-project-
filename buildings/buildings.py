@@ -163,7 +163,7 @@ class Building(ImageObject):
         self.field.change_passability_rect(self.position_tiles, self.size_tiles, 0)
         self.field.can_select = True
 
-    def destory(self) -> None:
+    def destroy(self) -> None:
         self.field.change_passability_rect(self.position_tiles, self.size_tiles, 1)
         self.is_active = False
         self.add_tag("delete")
@@ -171,7 +171,7 @@ class Building(ImageObject):
     def update(self) -> None:
         """update"""
         if self.health <= 0:
-            self.destory()
+            self.destroy()
         if self.check_tag("selected"):
             self.color = self.selected_color
         else:

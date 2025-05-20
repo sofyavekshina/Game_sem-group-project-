@@ -19,7 +19,7 @@ from baselogic.fps import FPSmanager
 from field.field import Field
 from coins.coins import CoinCounter
 from buildings.buildings import Building
-from buildings.build_menu import BuildButtonText, BuildMenu
+from buildings.build_menu import BuildButtonText, BuildMenu, SellBuilding
 
 
 class Selectable(RectObject):
@@ -85,6 +85,14 @@ def main() -> None:
         CameraMover(max_scale=4, min_scale=1.5, max_bound=Vector2(16 * x, 16 * y))
     )
     scene1.uiobjects.add(CoinCounter(position=Vector2(window_size.x - 350, 15)))
+
+    sell_button = SellBuilding(
+        Vector2(window_size.x - 60, window_size.y - 60),
+        Vector2(50, 50),
+        [230, 100, 100, 255],
+    )
+    sell_button.text.position -= Vector2(14, 9)
+    scene1.uiobjects.add(sell_button, False)
 
     build_menu = BuildMenu(button_size=70, border_size=5)
     build_menu.position = Vector2(10, window_size.y - 10 - build_menu.size.y)

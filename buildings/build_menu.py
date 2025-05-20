@@ -9,6 +9,7 @@ from baselogic.render import PyrayRenderImage, PyrayRenderRect
 from baselogic.scene import SceneManager
 from buildings.buildings import Building
 from coins.coins import CoinCounter
+from field.field import Field
 
 
 class BuildButtonImage(ImageObject):
@@ -203,7 +204,6 @@ class BuildMenu(RectObject):
         cannot_buy_color: list[int] = None,
         is_active=True,
         color=None,
-        tags=None,
     ):
         super().__init__(
             "build menu",
@@ -214,7 +214,7 @@ class BuildMenu(RectObject):
             PyrayRenderRect,
             is_active,
             color,
-            tags,
+            None,
         )
 
         self.build_buttons: list[BuildButton] = []
@@ -254,3 +254,67 @@ class BuildMenu(RectObject):
         self.build_buttons.append(build_button)
         self._size.x += self.button_size + self.border_size
         SceneManager().current_scene.uiobjects.add(build_button, False)
+
+
+class SellBuilding(RectObject):
+    """Класс кнопки продажи здания"""
+
+    def __init__(
+        self,
+        position=Vector2(),
+        size=Vector2(),
+        color=None,
+        is_active=True,
+    ):
+        super().__init__(
+            "sell building button",
+            position,
+            size,
+            0,
+            None,
+            PyrayRenderRect,
+            is_active,
+            color,
+            None,
+        )
+
+        self.text: TextObject = TextObject(
+            "assets/Roboto-Regular.ttf",
+            "sell building text",
+            "Sell",
+            20,
+            0,
+            self.position + self.size / 2,
+            self.size,
+            1,
+        )
+        self.text.add_tag("no-hover")
+        self.sell_button: pyray.MouseButton = pyray.MouseButton.MOUSE_BUTTON_LEFT
+        self.field: Field
+        self.coins: CoinCounter
+
+        self.no_copy += ["field", "coins"]
+        self.add_tag("sell-building-button")
+
+    def awake(self):
+        """awake"""
+        self.field = SceneManager().current_scene.objects.get_first_by_tag("field")
+        self.coins = SceneManager().current_scene.uiobjects.get_first_by_tag("coins")
+        SceneManager().current_scene.uiobjects.add(self.text, False)
+
+    def update(self):
+        """update"""
+        if len(self.field.selected_units) > 0:
+            self.display = PyrayRenderRect
+            self.text.is_active = True
+        else:
+            self.display = None
+            self.text.is_active = False
+
+    def on_hover_stay(self, cursor_position):
+        """on_hover_stay"""
+        if pyray.is_mouse_button_down(self.sell_button):
+            for unit in self.field.selected_units:
+                unit.destroy()
+                self.field.selected_units.remove_by_id(unit.id)
+                self.coins.coins += unit.price // 2

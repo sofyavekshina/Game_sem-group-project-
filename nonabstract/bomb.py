@@ -18,7 +18,7 @@ class Bomb(Building):
             p2 = self.position
             if (p1.x - p2.x) ** 2 + (p1.y - p2.y) ** 2 <= square_dist:
                 i.change_hp(-self.blast_power)
-        self.destory()
+        self.destroy()
 
         # TODO: звук бубух
 
