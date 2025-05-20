@@ -1,14 +1,8 @@
-"""Модуль с классами для работы с FPS"""
-
 import time
 from typing import Self
 
 
 class FPSmanager:
-    """Класс-singleton для работы с кадрами. Получить экземпляр можно через "FPSmanager()"
-    rare_event_frames - раз в сколько кадров будут обрабатываться долгие события (Например, проверка коллизий)
-    """
-
     __instance: Self | None = None
 
     def __new__(cls) -> Self:

@@ -1,7 +1,6 @@
-'''Шум'''
 from perlin_noise import PerlinNoise
 from functools import cache
-from random import Random
+from random import random, Random
 
 
 class AbstractGenerationRule:
