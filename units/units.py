@@ -1,7 +1,5 @@
 '''Абстрактный юнит и action'ы'''
 import abc
-import sys
-import os
 from copy import deepcopy
 #from dataclasses import dataclass <- не используется
 from math import sqrt
@@ -14,8 +12,7 @@ from baselogic.scene import Scene, SceneManager, GameObjectList, GameObject
 from baselogic.colliders import Collider
 from items.items import AbstractItem
 from units.action import AbstractAction
-from baselogic.render import PyrayRenderImage
-FPS = 30
+from baselogic.fps import FPSmanager
 
 class AbstractProjectile(abc.ABC):
 
@@ -325,6 +322,7 @@ class MushroomAi(AbstractAi):
                 self.mood[unit] = "shooting"
                 return
             attacked_units : GameObjectList = scene.objects.get_all_by_tag("can_capture")
+            attacked_units.shuffle()
             for u in attacked_units:
                 if check_passability_to(vector2_to_vector2int(u.position // Vector2(16, 16)), 1, self.moving, unit):
                     self.attacked_unit[unit] = u
@@ -333,7 +331,7 @@ class MushroomAi(AbstractAi):
                     return
             unit.is_aggresive = False
         else:
-            if random() < 1 - (1 - 0.9999) ** (1 / (FPS * 10)):
+            if random() < 1 - (1 - 0.9999) ** (1 / (FPSmanager().get_fps() * 10)):
                 self.mood[unit] = "standing"
             else:
                 #print("gg")

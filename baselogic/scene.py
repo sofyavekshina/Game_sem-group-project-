@@ -7,7 +7,7 @@ from baselogic.colliders import check_collision_force
 from baselogic.fps import FPSmanager
 from baselogic.math import Vector2
 from baselogic.objects import Camera, GameObject
-
+from random import shuffle
 
 class GameObjectList:
     """Класс списка объектов.
@@ -335,6 +335,9 @@ class GameObjectList:
     def __len__(self) -> int:
         return len(self.objects)
 
+    def shuffle(self) -> None:
+        '''перемешивает порядок объектов'''
+        shuffle(self.objects)
 
 class Scene:
     """Класс сцены. Хранит в себе камеру, список игровых объектов и список объектов интерфейса
