@@ -4,115 +4,88 @@ before_script:
   - pip install --upgrade pip
   - pip install -r requirements.txt
 
-# stages:
-#   - tests
-#   - lint
-#   - create-documentation
-#   - commit-changes
+stages:
+  - tests
+  - lint
+  - generate
 
-# create-documentation:
-#   stage: create-documentation
-#   image: python:3.12
-#   script:
-#     - pip install -r requirements.txt
-#     - python create_doc.py
-#   artifacts:
-#     paths:
-#       - .
-#     expire_in: 1 hour
+run_tests:
+  stage: tests
 
-# commit_changes:
-#   stage: commit-changes
-#   image: python:3.12
-#   script:
-#     - |
-#       if [ -n "$(git status --porcelain)" ]; then
-#         git add .
-#         git commit -m "Auto-commit CI changes [skip ci]"
-#         git push "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_REPOSITORY_URL#*@}" HEAD:${CI_COMMIT_REF_NAME}
-#       else
-#         echo "Нет изменений для коммита"
-#       fi
-#   needs:
-#     - create-documentation
+  before_script:
+  - python -m venv .venv
+  - source .venv/bin/activate
+  - pip install --upgrade pip
+  - pip install -r requirements.txt
+  - pip install coverage
+  - pip install raylib
+  - pip list
 
-# run_tests:
-#   stage: tests
-
-#   before_script:
-#   - python -m venv .venv
-#   - source .venv/bin/activate
-#   - pip install --upgrade pip
-#   - pip install -r requirements.txt
-#   - pip install coverage
-#   - pip install raylib
-#   - pip list
-
-#   script:
-#     - |
-#       chmod +x ci/run_tests.sh
-#       ci/run_tests.sh
-#       if grep -q "1" result.txt; then
-#         echo "OK"
-#       else
-#         echo "Tests failed!"
-#           exit 1
-#       fi
-#       exit 0
+  script:
+    - |
+      chmod +x ci/run_tests.sh
+      ci/run_tests.sh
+      if grep -q "1" result.txt; then
+        echo "OK"
+      else
+        echo "Tests failed!"
+          exit 1
+      fi
+      exit 0
 
 
 
-# pylint_check:
-#   stage: lint
+pylint_check:
+  stage: lint
 
-#   before_script:
-#   - pip install pylint
+  before_script:
+  - pip install pylint
 
-#   script:
-#     - |
-#       all_changed_files=$(git diff --name-only $CI_COMMIT_BEFORE_SHA $CI_COMMIT_SHA)
-#       if [[ $all_changed_files == *".py"* ]]; then
-#         changed_files=$(git diff --name-only $CI_COMMIT_BEFORE_SHA $CI_COMMIT_SHA | grep '\.py$')
-#         for file in $changed_files; do
-#           echo $file > filenow.txt
-#           chmod +x ci/pylint_checker.sh
-#           ci/pylint_checker.sh
-#           rm filenow.txt
-#           if grep -q "1" result.txt; then
-#             echo "OK"
-#           else
-#             echo "Pylint failed!"
-#             exit 1
-#           fi
-#         done
-#       fi
-#       exit 0
+  script:
+    - |
+      all_changed_files=$(git diff --name-only $CI_COMMIT_BEFORE_SHA $CI_COMMIT_SHA)
+      if [[ $all_changed_files == *".py"* ]]; then
+        changed_files=$(git diff --name-only $CI_COMMIT_BEFORE_SHA $CI_COMMIT_SHA | grep '\.py$')
+        for file in $changed_files; do
+          echo $file > filenow.txt
+          chmod +x ci/pylint_checker.sh
+          ci/pylint_checker.sh
+          rm filenow.txt
+          if grep -q "1" result.txt; then
+            echo "OK"
+          else
+            echo "Pylint failed!"
+            exit 1
+          fi
+        done
+      fi
+      exit 0
 
-# cpplint_check:
-#   stage: lint
+cpplint_check:
+  stage: lint
 
-#   before_script:
-#   - pip install cpplint
+  before_script:
+  - pip install cpplint
 
-#   script:
-#     - |
-#       all_changed_files=$(git diff --name-only $CI_COMMIT_BEFORE_SHA $CI_COMMIT_SHA)
-#       if [[ $all_changed_files == *".cpp"* ]]; then
-#         changed_files=$(git diff --name-only $CI_COMMIT_BEFORE_SHA $CI_COMMIT_SHA | grep '\.cpp$')
-#         for file in $changed_files; do
-#           echo $file > filenow.txt
-#           chmod +x ci/cpplint_checker.sh
-#           ci/cpplint_checker.sh
-#           rm filenow.txt
-#           if grep -q "1" result.txt; then
-#             echo "OK"
-#           else
-#             echo "Cpplint failed!"
-#             exit 1
-#           fi
-#         done
-#       fi
-#       exit 0
+  script:
+    - |
+      all_changed_files=$(git diff --name-only $CI_COMMIT_BEFORE_SHA $CI_COMMIT_SHA)
+      if [[ $all_changed_files == *".cpp"* ]]; then
+        changed_files=$(git diff --name-only $CI_COMMIT_BEFORE_SHA $CI_COMMIT_SHA | grep '\.cpp$')
+        for file in $changed_files; do
+          echo $file > filenow.txt
+          chmod +x ci/cpplint_checker.sh
+          ci/cpplint_checker.sh
+          rm filenow.txt
+          if grep -q "1" result.txt; then
+            echo "OK"
+          else
+            echo "Cpplint failed!"
+            exit 1
+          fi
+        done
+      fi
+      exit 0
 stages:
   - generate
 
