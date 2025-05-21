@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Python: module baselogic.fps</title>
+</head><body>
+
+<table class="heading">
+<tr class="heading-text decor">
+<td class="title">&nbsp;<br><strong class="title"><a href="baselogic.html" class="white">baselogic</a>.fps</strong></td>
+<td class="extra"><a href=".">index</a><br><a href="file:c%3A%5Cusers%5Cmiron%5C.desktopchanger%5Ccode%5Cpython%5Cprojects%5Cfinals%5Cgame_sem_proj_group1%5Cbaselogic%5Cfps.py">c:\users\miron\.desktopchanger\code\python\projects\finals\game_sem_proj_group1\baselogic\fps.py</a></td></tr></table>
+    <p><span class="code">Модуль&nbsp;с&nbsp;классами&nbsp;для&nbsp;работы&nbsp;с&nbsp;FPS</span></p>
+<p>
+<table class="section">
+<tr class="decor pkg-content-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Modules</strong></td></tr>
+    
+<tr><td class="decor pkg-content-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><table><tr><td class="multicolumn"><a href="time.html">time</a><br>
+</td><td class="multicolumn"></td><td class="multicolumn"></td><td class="multicolumn"></td></tr></table></td></tr></table><p>
+<table class="section">
+<tr class="decor index-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Classes</strong></td></tr>
+    
+<tr><td class="decor index-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><dl>
+<dt class="heading-text"><a href="builtins.html#object">builtins.object</a>
+</dt><dd>
+<dl>
+<dt class="heading-text"><a href="baselogic.fps.html#FPSmanager">FPSmanager</a>
+</dt></dl>
+</dd>
+</dl>
+ <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="FPSmanager">class <strong>FPSmanager</strong></a>(<a href="builtins.html#object">builtins.object</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#FPSmanager">FPSmanager</a>()&nbsp;-&amp;gt;&nbsp;Self<br>
+&nbsp;<br>
+Класс-singleton&nbsp;для&nbsp;работы&nbsp;с&nbsp;кадрами.&nbsp;Получить&nbsp;экземпляр&nbsp;можно&nbsp;через&nbsp;"<a href="#FPSmanager">FPSmanager</a>()"<br>
+rare_event_frames&nbsp;-&nbsp;раз&nbsp;в&nbsp;сколько&nbsp;кадров&nbsp;будут&nbsp;обрабатываться&nbsp;долгие&nbsp;события&nbsp;(Например,&nbsp;проверка&nbsp;коллизий)<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn">Methods defined here:<br>
+<dl><dt><a name="FPSmanager-__init__"><strong>__init__</strong></a>(self) -&gt; None</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
+
+<dl><dt><a name="FPSmanager-get_deltatime"><strong>get_deltatime</strong></a>(self) -&gt; float</dt><dd><span class="code">Возвращает&nbsp;время,&nbsp;прошедшее&nbsp;с&nbsp;предыдущего&nbsp;кадра<br>
+&nbsp;<br>
+:return:&nbsp;Время,&nbsp;прошедшее&nbsp;с&nbsp;предыдущего&nbsp;кадра<br>
+:rtype:&nbsp;float</span></dd></dl>
+
+<dl><dt><a name="FPSmanager-get_fps"><strong>get_fps</strong></a>(self) -&gt; int</dt><dd><span class="code">Возвращает&nbsp;текущее&nbsp;значение&nbsp;fps<br>
+&nbsp;<br>
+:return:&nbsp;Текущее&nbsp;значение&nbsp;fps<br>
+:rtype:&nbsp;int</span></dd></dl>
+
+<dl><dt><a name="FPSmanager-get_frame"><strong>get_frame</strong></a>(self) -&gt; int</dt><dd><span class="code">Возвращает&nbsp;кол-во&nbsp;кадров,&nbsp;прошедших&nbsp;с&nbsp;запуска&nbsp;программы<br>
+&nbsp;<br>
+:return:&nbsp;Кол-во&nbsp;кадров<br>
+:rtype:&nbsp;int</span></dd></dl>
+
+<dl><dt><a name="FPSmanager-get_second_frame"><strong>get_second_frame</strong></a>(self) -&gt; int</dt><dd><span class="code">Возвращает&nbsp;кол-во&nbsp;кадров,&nbsp;прошедших&nbsp;с&nbsp;начала&nbsp;этой&nbsp;секунды<br>
+&nbsp;<br>
+:return:&nbsp;Кол-во&nbsp;кадров<br>
+:rtype:&nbsp;int</span></dd></dl>
+
+<dl><dt><a name="FPSmanager-rare_tick"><strong>rare_tick</strong></a>(self) -&gt; bool</dt><dd><span class="code">Попытка&nbsp;выполнить&nbsp;событие,&nbsp;которое&nbsp;занимает&nbsp;много&nbsp;времени.<br>
+Выполняется&nbsp;раз&nbsp;в&nbsp;<a href="#FPSmanager">FPSmanager</a>().rare_event_frames&nbsp;кадров<br>
+&nbsp;<br>
+:return:&nbsp;True,&nbsp;если&nbsp;можно&nbsp;выполнять&nbsp;событие,&nbsp;иначе&nbsp;False<br>
+:rtype:&nbsp;bool</span></dd></dl>
+
+<dl><dt><a name="FPSmanager-set_fps"><strong>set_fps</strong></a>(self, fps: int) -&gt; None</dt><dd><span class="code">Устанавливает&nbsp;значение&nbsp;fps<br>
+&nbsp;<br>
+:param&nbsp;fps:&nbsp;Новое&nbsp;значение&nbsp;fps<br>
+:type&nbsp;fps:&nbsp;int</span></dd></dl>
+
+<dl><dt><a name="FPSmanager-tick"><strong>tick</strong></a>(self) -&gt; bool</dt><dd><span class="code">Попытка&nbsp;выполнить&nbsp;следующий&nbsp;кадр<br>
+&nbsp;<br>
+:return:&nbsp;True,&nbsp;если&nbsp;можно&nbsp;выполнять&nbsp;новый&nbsp;кард,&nbsp;иначе&nbsp;False<br>
+:rtype:&nbsp;bool</span></dd></dl>
+
+<hr>
+Static methods defined here:<br>
+<dl><dt><a name="FPSmanager-__new__"><strong>__new__</strong></a>(cls) -&gt; Self</dt><dd><span class="code">Create&nbsp;and&nbsp;return&nbsp;a&nbsp;new&nbsp;<a href="builtins.html#object">object</a>.&nbsp;&nbsp;See&nbsp;help(type)&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
+
+<hr>
+Data descriptors defined here:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+<hr>
+Data and other attributes defined here:<br>
+<dl><dt><strong>__annotations__</strong> = {'_FPSmanager__instance': typing.Optional[typing.Self]}</dl>
+
+</td></tr></table></td></tr></table><p>
+<table class="section">
+<tr class="decor data-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Data</strong></td></tr>
+    
+<tr><td class="decor data-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><strong>Self</strong> = typing.Self</td></tr></table>
+</body></html>

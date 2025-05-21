@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Python: module ui.sound_manager</title>
+</head><body>
+
+<table class="heading">
+<tr class="heading-text decor">
+<td class="title">&nbsp;<br><strong class="title"><a href="ui.html" class="white">ui</a>.sound_manager</strong></td>
+<td class="extra"><a href=".">index</a><br><a href="file:c%3A%5Cusers%5Cmiron%5C.desktopchanger%5Ccode%5Cpython%5Cprojects%5Cfinals%5Cgame_sem_proj_group1%5Cui%5Csound_manager.py">c:\users\miron\.desktopchanger\code\python\projects\finals\game_sem_proj_group1\ui\sound_manager.py</a></td></tr></table>
+    <p><span class="code">Модуль&nbsp;для&nbsp;управления&nbsp;звуками&nbsp;и&nbsp;их&nbsp;настройками.</span></p>
+<p>
+<table class="section">
+<tr class="decor pkg-content-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Modules</strong></td></tr>
+    
+<tr><td class="decor pkg-content-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><table><tr><td class="multicolumn"><a href="json.html">json</a><br>
+</td><td class="multicolumn"><a href="os.html">os</a><br>
+</td><td class="multicolumn"><a href="pyray.html">pyray</a><br>
+</td><td class="multicolumn"><a href="shutil.html">shutil</a><br>
+</td></tr></table></td></tr></table><p>
+<table class="section">
+<tr class="decor index-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Classes</strong></td></tr>
+    
+<tr><td class="decor index-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><dl>
+<dt class="heading-text"><a href="builtins.html#object">builtins.object</a>
+</dt><dd>
+<dl>
+<dt class="heading-text"><a href="ui.sound_manager.html#SoundManager">SoundManager</a>
+</dt></dl>
+</dd>
+</dl>
+ <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="SoundManager">class <strong>SoundManager</strong></a>(<a href="builtins.html#object">builtins.object</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#SoundManager">SoundManager</a>(settings_file:&nbsp;str&nbsp;=&nbsp;'sound_settings.json')<br>
+&nbsp;<br>
+Менеджер&nbsp;звуков&nbsp;и&nbsp;настроек&nbsp;звука.<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn">Methods defined here:<br>
+<dl><dt><a name="SoundManager-__init__"><strong>__init__</strong></a>(self, settings_file: str = 'sound_settings.json')</dt><dd><span class="code">Инициализирует&nbsp;менеджер&nbsp;звуков.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;settings_file&nbsp;(str):&nbsp;Путь&nbsp;к&nbsp;файлу&nbsp;настроек&nbsp;звука.</span></dd></dl>
+
+<dl><dt><a name="SoundManager-apply_settings"><strong>apply_settings</strong></a>(self)</dt><dd><span class="code">Применяет&nbsp;текущие&nbsp;настройки&nbsp;звука&nbsp;ко&nbsp;всем&nbsp;загруженным&nbsp;звукам&nbsp;и&nbsp;музыке.<br>
+Включает&nbsp;обработку&nbsp;ошибок&nbsp;для&nbsp;надежной&nbsp;работы&nbsp;с&nbsp;аудио-ресурсами.</span></dd></dl>
+
+<dl><dt><a name="SoundManager-get_settings"><strong>get_settings</strong></a>(self)</dt><dd><span class="code">Возвращает&nbsp;текущие&nbsp;настройки&nbsp;звука.<br>
+&nbsp;<br>
+Returns:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;dict:&nbsp;Словарь&nbsp;с&nbsp;настройками&nbsp;звука.</span></dd></dl>
+
+<dl><dt><a name="SoundManager-load_music"><strong>load_music</strong></a>(self, music_id: str, file_path: str)</dt><dd><span class="code">Загружает&nbsp;музыку&nbsp;в&nbsp;память.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;music_id&nbsp;(str):&nbsp;Идентификатор&nbsp;музыки.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;file_path&nbsp;(str):&nbsp;Путь&nbsp;к&nbsp;файлу&nbsp;музыки.</span></dd></dl>
+
+<dl><dt><a name="SoundManager-load_settings"><strong>load_settings</strong></a>(self)</dt><dd><span class="code">Загружает&nbsp;настройки&nbsp;звука&nbsp;из&nbsp;файла&nbsp;с&nbsp;расширенной&nbsp;проверкой&nbsp;целостности.<br>
+Если&nbsp;основной&nbsp;файл&nbsp;поврежден,&nbsp;попытается&nbsp;использовать&nbsp;резервную&nbsp;копию.</span></dd></dl>
+
+<dl><dt><a name="SoundManager-load_sound"><strong>load_sound</strong></a>(self, sound_id: str, file_path: str)</dt><dd><span class="code">Загружает&nbsp;звук&nbsp;в&nbsp;память.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;sound_id&nbsp;(str):&nbsp;Идентификатор&nbsp;звука.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;file_path&nbsp;(str):&nbsp;Путь&nbsp;к&nbsp;файлу&nbsp;звука.</span></dd></dl>
+
+<dl><dt><a name="SoundManager-play_music"><strong>play_music</strong></a>(self, music_id: str)</dt><dd><span class="code">Безопасно&nbsp;воспроизводит&nbsp;музыку&nbsp;с&nbsp;обработкой&nbsp;ошибок.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;music_id&nbsp;(str):&nbsp;Идентификатор&nbsp;музыки.</span></dd></dl>
+
+<dl><dt><a name="SoundManager-play_sound"><strong>play_sound</strong></a>(self, sound_id: str)</dt><dd><span class="code">Безопасно&nbsp;воспроизводит&nbsp;звук&nbsp;с&nbsp;обработкой&nbsp;ошибок.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;sound_id&nbsp;(str):&nbsp;Идентификатор&nbsp;звука.</span></dd></dl>
+
+<dl><dt><a name="SoundManager-reset_settings"><strong>reset_settings</strong></a>(self)</dt><dd><span class="code">Сбрасывает&nbsp;настройки&nbsp;звука&nbsp;на&nbsp;значения&nbsp;по&nbsp;умолчанию.</span></dd></dl>
+
+<dl><dt><a name="SoundManager-save_settings"><strong>save_settings</strong></a>(self)</dt><dd><span class="code">Сохраняет&nbsp;настройки&nbsp;звука&nbsp;в&nbsp;файл.<br>
+Включает&nbsp;дополнительные&nbsp;проверки&nbsp;безопасности&nbsp;и&nbsp;резервное&nbsp;копирование.</span></dd></dl>
+
+<dl><dt><a name="SoundManager-set_master_volume"><strong>set_master_volume</strong></a>(self, volume: float)</dt><dd><span class="code">Устанавливает&nbsp;общую&nbsp;громкость.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;volume&nbsp;(float):&nbsp;Громкость&nbsp;от&nbsp;0.0&nbsp;до&nbsp;1.0.</span></dd></dl>
+
+<dl><dt><a name="SoundManager-set_music_volume"><strong>set_music_volume</strong></a>(self, volume: float)</dt><dd><span class="code">Устанавливает&nbsp;громкость&nbsp;музыки.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;volume&nbsp;(float):&nbsp;Громкость&nbsp;от&nbsp;0.0&nbsp;до&nbsp;1.0.</span></dd></dl>
+
+<dl><dt><a name="SoundManager-set_sound_volume"><strong>set_sound_volume</strong></a>(self, volume: float)</dt><dd><span class="code">Устанавливает&nbsp;громкость&nbsp;звуков.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;volume&nbsp;(float):&nbsp;Громкость&nbsp;от&nbsp;0.0&nbsp;до&nbsp;1.0.</span></dd></dl>
+
+<dl><dt><a name="SoundManager-stop_music"><strong>stop_music</strong></a>(self, music_id: str = None)</dt><dd><span class="code">Останавливает&nbsp;воспроизведение&nbsp;музыки.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;music_id&nbsp;(str,&nbsp;optional):&nbsp;Идентификатор&nbsp;музыки.&nbsp;Если&nbsp;None,&nbsp;останавливает&nbsp;всю&nbsp;музыку.</span></dd></dl>
+
+<dl><dt><a name="SoundManager-toggle_music"><strong>toggle_music</strong></a>(self, enabled: bool = None)</dt><dd><span class="code">Включает/выключает&nbsp;музыку.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;enabled&nbsp;(bool,&nbsp;optional):&nbsp;Если&nbsp;указано,&nbsp;устанавливает&nbsp;конкретное&nbsp;значение.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Если&nbsp;не&nbsp;указано,&nbsp;переключает&nbsp;текущее&nbsp;значение.</span></dd></dl>
+
+<dl><dt><a name="SoundManager-toggle_sound"><strong>toggle_sound</strong></a>(self, enabled: bool = None)</dt><dd><span class="code">Включает/выключает&nbsp;звуки.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;enabled&nbsp;(bool,&nbsp;optional):&nbsp;Если&nbsp;указано,&nbsp;устанавливает&nbsp;конкретное&nbsp;значение.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Если&nbsp;не&nbsp;указано,&nbsp;переключает&nbsp;текущее&nbsp;значение.</span></dd></dl>
+
+<dl><dt><a name="SoundManager-unload_resources"><strong>unload_resources</strong></a>(self)</dt><dd><span class="code">Безопасно&nbsp;выгружает&nbsp;все&nbsp;звуки&nbsp;и&nbsp;музыку&nbsp;из&nbsp;памяти&nbsp;с&nbsp;подробной&nbsp;обработкой&nbsp;ошибок.<br>
+Метод&nbsp;гарантирует&nbsp;очистку&nbsp;ресурсов&nbsp;и&nbsp;корректное&nbsp;завершение&nbsp;работы.<br>
+Интегрирован&nbsp;с&nbsp;AudioResourceManager,&nbsp;если&nbsp;доступен.</span></dd></dl>
+
+<dl><dt><a name="SoundManager-update_music"><strong>update_music</strong></a>(self)</dt><dd><span class="code">Обновляет&nbsp;воспроизведение&nbsp;музыки.&nbsp;Должно&nbsp;вызываться&nbsp;в&nbsp;основном&nbsp;цикле.</span></dd></dl>
+
+<hr>
+Data descriptors defined here:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+</td></tr></table></td></tr></table><p>
+<table class="section">
+<tr class="decor data-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Data</strong></td></tr>
+    
+<tr><td class="decor data-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><strong>use_resource_manager</strong> = False</td></tr></table>
+</body></html>

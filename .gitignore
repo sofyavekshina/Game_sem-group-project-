@@ -2,3 +2,6 @@
 __pycache__
 *.pyc
 test.py
+sound_settings.json
+test_settings.json.tmp
+.coverage
