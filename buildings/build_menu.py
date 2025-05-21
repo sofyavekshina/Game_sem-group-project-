@@ -2,12 +2,14 @@
 
 from copy import copy, deepcopy
 import pyray
+from baselogic.events import event, use_events
 from baselogic.math import Vector2
 from baselogic.objects import ImageObject, RectObject, TextObject
-from baselogic.render import PyrayRenderImage, PyrayRenderRect, PyrayRenderText
+from baselogic.render import PyrayRenderImage, PyrayRenderRect
 from baselogic.scene import SceneManager
-from buildings import Building, BuildState
+from buildings.buildings import Building
 from coins.coins import CoinCounter
+from field.field import Field
 
 
 class BuildButtonImage(ImageObject):
@@ -18,26 +20,19 @@ class BuildButtonImage(ImageObject):
         build_button_size: float = 50,
         build_button_position: Vector2 = Vector2(),
         path="",
-        name="build image",
-        position=Vector2(),
-        scale=1,
-        z_index=2,
-        display=PyrayRenderImage,
         is_active=True,
-        color=None,
-        tags=None,
     ):
         super().__init__(
             path,
-            name,
-            position,
-            scale,
-            z_index,
+            "build image",
+            Vector2(),
+            1,
+            2,
             None,
-            display,
+            PyrayRenderImage,
             is_active,
-            color,
-            tags,
+            None,
+            None,
         )
 
         self.build_button_size: float = build_button_size
@@ -63,32 +58,71 @@ class BuildButtonImage(ImageObject):
         )
 
 
+class BuildButtonText(RectObject):
+    def __init__(
+        self,
+        font_path: str = "",
+        text: str = "",
+        size=Vector2(),
+        font_size: float = 15,
+        spacing: float = 0,
+        is_active=False,
+        color=None,
+        text_color: list[int] = None,
+    ):
+        super().__init__(
+            "build text field",
+            Vector2(),
+            size,
+            0,
+            None,
+            PyrayRenderRect,
+            is_active,
+            color,
+            None,
+        )
+
+        self.text: TextObject = TextObject(
+            font_path,
+            "build text",
+            text,
+            font_size,
+            spacing,
+            z_index=1,
+            is_active=is_active,
+            color=text_color,
+        )
+
+    def awake(self):
+        self.text.position = self.position + 5
+        SceneManager().current_scene.uiobjects.add(self.text, False)
+
+
+@use_events
 class BuildButton(RectObject):
     """Класс кнопки постройки здания"""
 
     def __init__(
         self,
         building: Building = None,
-        name="build button",
+        text: BuildButtonText = BuildButtonText(),
+        border_size: float = 5,
         position=Vector2(),
         size: float = 50,
-        z_index=1,
-        display=PyrayRenderRect,
         is_active=True,
         can_buy_color: list[int] = None,
         cannot_buy_color: list[int] = None,
-        tags=None,
     ):
         super().__init__(
-            name,
+            "build button",
             position,
             Vector2(size, size),
-            z_index,
+            1,
             None,
-            display,
+            PyrayRenderRect,
             is_active,
             can_buy_color,
-            tags,
+            None,
         )
 
         self.building: Building = building
@@ -96,17 +130,11 @@ class BuildButton(RectObject):
         self.image: BuildButtonImage = BuildButtonImage(
             self.size.x, self.position, building.path
         )
-        self.text: TextObject = TextObject(
-            font_size=15,
-            font_path="assets/Roboto-Regular.ttf",
-            text=f"Price: {self.building.price}\nHealth: {self.building.health}",
-            position=self.position,
-            spacing=1,
-            z_index=2,
-            color=[0, 0, 0, 255],
+        self.text: BuildButtonText = text
+        self.text.position = Vector2(
+            self.position.x + (self.size.x / 2) - (self.text.size.x / 2),
+            self.position.y - self.text.size.y - border_size * 2,
         )
-        self.text.position += Vector2(3, 5 + self.size.y)
-        self.objects_added: bool = False
         self.build_button: pyray.MouseButton = pyray.MouseButton.MOUSE_BUTTON_LEFT
         self.coins: CoinCounter
         self.can_buy_color: list[int] = (
@@ -115,18 +143,15 @@ class BuildButton(RectObject):
         self.cannot_buy_color: list[int] = (
             [200, 100, 100, 255] if cannot_buy_color is None else copy(cannot_buy_color)
         )
+        self._is_building = False
 
         self.no_copy.append("coins")
         self.add_tag("build-button")
 
-    def start(self):
-        """start"""
-        if not self.objects_added:
-            SceneManager().current_scene.uiobjects.add(self.image, False)
-            self.image.start()
-            SceneManager().current_scene.uiobjects.add(self.text, False)
-            self.text.start()
-            self.objects_added = True
+    def awake(self):
+        """awake"""
+        SceneManager().current_scene.uiobjects.add(self.image, False)
+        SceneManager().current_scene.uiobjects.add(self.text, False)
         self.coins = SceneManager().current_scene.uiobjects.get_first_by_tag("coins")
 
     def update(self):
@@ -136,17 +161,35 @@ class BuildButton(RectObject):
         else:
             self.color = self.cannot_buy_color
 
-    def on_hover(self, cursor_position):
-        """on_hover"""
+    def on_hover_enter(self, cursor_position):
+        """on_hover_enter"""
+        self.text.is_active = True
+        self.text.text.is_active = True
+
+    def on_hover_exit(self, cursor_position):
+        """on_hover_exit"""
+        self.text.is_active = False
+        self.text.text.is_active = False
+
+    @event
+    def building_event(self, is_building: bool) -> None:
+        """Событие, которое определяет, строится сейчас здание или нет
+
+        :param is_building: True, если строится, иначе False
+        :type is_building: bool
+        """
+        self._is_building = is_building
+
+    def on_hover_stay(self, cursor_position):
+        """on_hover_stay"""
         if (
             pyray.is_mouse_button_pressed(self.build_button)
             and self.coins.coins >= self.building.price
-            and not BuildState().is_building
+            and not self._is_building
         ):
             self.coins.coins -= self.building.price
             building = deepcopy(self.building)
             SceneManager().current_scene.objects.add(building, False)
-            building.start()
 
 
 class BuildMenu(RectObject):
@@ -154,29 +197,24 @@ class BuildMenu(RectObject):
 
     def __init__(
         self,
-        name="build menu",
         position=Vector2(),
         button_size: float = 50,
+        border_size: float = 5,
         can_buy_color: list[int] = None,
         cannot_buy_color: list[int] = None,
-        border_size: float = 5,
-        text_height: float = 35,
-        z_index=0,
-        display=PyrayRenderRect,
         is_active=True,
         color=None,
-        tags=None,
     ):
         super().__init__(
-            name,
+            "build menu",
             position,
-            Vector2(border_size, border_size * 2 + button_size + text_height),
-            z_index,
+            Vector2(border_size, border_size * 2 + button_size),
+            0,
             None,
-            display,
+            PyrayRenderRect,
             is_active,
             color,
-            tags,
+            None,
         )
 
         self.build_buttons: list[BuildButton] = []
@@ -191,7 +229,7 @@ class BuildMenu(RectObject):
 
         self.add_tag("build-menu")
 
-    def add_building(self, building: Building) -> None:
+    def add_building(self, building: Building, text: BuildButtonText) -> None:
         """Добавить кнопку добавления здания
 
         :param building: Здание
@@ -200,17 +238,83 @@ class BuildMenu(RectObject):
 
         build_button = BuildButton(
             building,
-            size=self.button_size,
-            position=Vector2(
+            text,
+            self.border_size,
+            Vector2(
                 self.position.x
                 + (self.border_size + self.button_size) * len(self.build_buttons)
                 + self.border_size,
                 self.position.y + self.border_size,
             ),
-            can_buy_color=self.can_buy_color,
-            cannot_buy_color=self.cannot_buy_color,
+            self.button_size,
+            self.is_active,
+            self.can_buy_color,
+            self.cannot_buy_color,
         )
         self.build_buttons.append(build_button)
         self._size.x += self.button_size + self.border_size
         SceneManager().current_scene.uiobjects.add(build_button, False)
-        build_button.start()
+
+
+class SellBuilding(RectObject):
+    """Класс кнопки продажи здания"""
+
+    def __init__(
+        self,
+        position=Vector2(),
+        size=Vector2(),
+        color=None,
+        is_active=True,
+    ):
+        super().__init__(
+            "sell building button",
+            position,
+            size,
+            0,
+            None,
+            PyrayRenderRect,
+            is_active,
+            color,
+            None,
+        )
+
+        self.text: TextObject = TextObject(
+            "assets/Roboto-Regular.ttf",
+            "sell building text",
+            "Sell",
+            20,
+            0,
+            self.position + self.size / 2,
+            self.size,
+            1,
+        )
+        self.text.add_tag("no-hover")
+        self.sell_button: pyray.MouseButton = pyray.MouseButton.MOUSE_BUTTON_LEFT
+        self.field: Field
+        self.coins: CoinCounter
+
+        self.no_copy += ["field", "coins"]
+        self.add_tag("sell-building-button")
+
+    def awake(self):
+        """awake"""
+        self.field = SceneManager().current_scene.objects.get_first_by_tag("field")
+        self.coins = SceneManager().current_scene.uiobjects.get_first_by_tag("coins")
+        SceneManager().current_scene.uiobjects.add(self.text, False)
+
+    def update(self):
+        """update"""
+        if len(self.field.selected_units) > 0:
+            self.display = PyrayRenderRect
+            self.text.is_active = True
+        else:
+            self.display = None
+            self.text.is_active = False
+
+    def on_hover_stay(self, cursor_position):
+        """on_hover_stay"""
+        if pyray.is_mouse_button_down(self.sell_button):
+            for unit in self.field.selected_units:
+                unit.destroy()
+                self.field.selected_units.remove_by_id(unit.id)
+                self.coins.coins += unit.price // 2

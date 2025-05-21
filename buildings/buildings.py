@@ -1,30 +1,15 @@
 """Модуль с классами построек"""
 
 from copy import copy
-from typing import Self
 
 import pyray
 from baselogic.colliders import Collider
+from baselogic.events import EventManager
 from baselogic.math import Vector2, Vector2Int, vector_max, vector_min
 from baselogic.objects import Camera, ImageObject
 from baselogic.render import PyrayRenderImage
 from baselogic.scene import SceneManager
 from field.field import Field
-
-
-class BuildState:
-    """Класс-singleton для того, чтобы можно было узнать, строится сейчас здание или нет"""
-
-    __instance: Self = None
-
-    def __new__(cls) -> Self:
-        if cls.__instance is None:
-            cls.__instance = super().__new__(cls)
-            cls.__instance.is_building = False
-        return cls.__instance
-
-    def __init__(self) -> None:
-        self.is_building: bool
 
 
 class BuildingPreview(ImageObject):
@@ -113,9 +98,8 @@ class Building(ImageObject):
         path="",
         max_health: int = 12,
         price: int = 2,
-        name="building",
-        position=Vector2(),
         size_tiles: Vector2Int = Vector2Int(1, 1),
+        name="building",
         scale=1,
         z_index=0,
         collider=Collider(),
@@ -128,7 +112,7 @@ class Building(ImageObject):
         super().__init__(
             path,
             name,
-            position,
+            Vector2(),
             scale,
             z_index,
             collider,
@@ -156,7 +140,7 @@ class Building(ImageObject):
     def start(self) -> None:
         """start"""
         super().start()
-        BuildState().is_building = True
+        EventManager().building_event.activate(True)
         self.is_active = False
         self.field = SceneManager().current_scene.objects.get_first_by_tag("field")
         self.field.can_select = False
@@ -170,7 +154,7 @@ class Building(ImageObject):
         :param position: Позиция тайла
         :type position: Vector2
         """
-        BuildState().is_building = False
+        EventManager().building_event.activate(False)
         self.is_active = True
         self.position_tiles = Vector2Int(
             position.x // self.field.tile_size.x, position.y // self.field.tile_size.y
@@ -179,7 +163,7 @@ class Building(ImageObject):
         self.field.change_passability_rect(self.position_tiles, self.size_tiles, 0)
         self.field.can_select = True
 
-    def destory(self) -> None:
+    def destroy(self) -> None:
         self.field.change_passability_rect(self.position_tiles, self.size_tiles, 1)
         self.is_active = False
         self.add_tag("delete")
@@ -187,7 +171,7 @@ class Building(ImageObject):
     def update(self) -> None:
         """update"""
         if self.health <= 0:
-            self.destory()
+            self.destroy()
         if self.check_tag("selected"):
             self.color = self.selected_color
         else:

@@ -67,6 +67,7 @@ class GameObject:
         self.tags: set[str] = set() if tags is None else copy.copy(tags)
         self.collizions: set[int] = set()
         self.awakened: bool = False
+        self.hovered: bool = False
         self.object_list: Any | None = None
         self.object_list_index: int | None = None
         self.no_copy: list[str] = ["object_list", "object_list_index", "id"]
@@ -148,8 +149,22 @@ class GameObject:
         :type object: Self
         """
 
-    def on_hover(self, cursor_position: Vector2) -> None:
+    def on_hover_enter(self, cursor_position: Vector2) -> None:
+        """Функция, которая выполняется один раз при наведении курсора на объект
+
+        :param cursor_position: Текущая позиция курсора
+        :type cursor_position: Vector2
+        """
+
+    def on_hover_stay(self, cursor_position: Vector2) -> None:
         """Функция, которая выполняется при наведении курсора на объект
+
+        :param cursor_position: Текущая позиция курсора
+        :type cursor_position: Vector2
+        """
+
+    def on_hover_exit(self, cursor_position: Vector2) -> None:
+        """Функция, которая выполняется один раз, когда курсор уходит с объекта
 
         :param cursor_position: Текущая позиция курсора
         :type cursor_position: Vector2
