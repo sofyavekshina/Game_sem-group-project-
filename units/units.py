@@ -498,6 +498,7 @@ class Projectile(AbstractProjectile, ImageObject):
         self.position.y += delta_y
         self.__distance -= self.__speed
         ImageObject.update(self)
+        self.collider.update_absolute_position()
 
     def end(self):
         self.tags.add("delete")
@@ -525,41 +526,41 @@ class Projectile(AbstractProjectile, ImageObject):
             #print("hi")
             self.hit(gameobject)
 
-# class BaseUnit(AbstractUnit, ImageObject):
-#     '''базовый юнит'''
-#     def __init__(self, **kwargs):
-#         ImageObject.__init__(
-#             self,
-#             kwargs["path"],
-#             kwargs["pos"],
-#             kwargs["scale"],
-#             kwargs["z_index"],
-#             kwargs["collider"],
-#             kwargs["is_active"],
-#             kwargs["color"],
-#         )
-#         self._hp = kwargs["hp"]
-#         self._name = kwargs["name"]
+class BaseUnit(AbstractUnit, ImageObject):
+    '''базовый юнит'''
+    def __init__(self, **kwargs):
+        ImageObject.__init__(
+            self,
+            kwargs["path"],
+            kwargs["pos"],
+            kwargs["scale"],
+            kwargs["z_index"],
+            kwargs["collider"],
+            kwargs["is_active"],
+            kwargs["color"],
+        )
+        self._hp = kwargs["hp"]
+        self._name = kwargs["name"]
 
-#     def start(self):
-#         ImageObject.start(self)
+    def start(self):
+        ImageObject.start(self)
 
-#     def update(self):
-#         pass
+    def update(self):
+        pass
 
-#     def end(self):
-#         ImageObject.end()
+    def end(self):
+        ImageObject.end()
 
-#     def change_hp(self, delta_hp):
-#         self._hp += delta_hp
-#         if self._hp<=0: self.kill()
+    def change_hp(self, delta_hp):
+        self._hp += delta_hp
+        if self._hp<=0: self.kill()
 
-#     def get_hp(self):
-#         return self._hp
+    def get_hp(self):
+        return self._hp
 
-#     def kill(self):
-#         self.add_tag("delete")
-#         self.end()
+    def kill(self):
+        self.add_tag("delete")
+        self.end()
 
 
 # class MovingUnit(BaseUnit, AbstractMovingBehaviour):
