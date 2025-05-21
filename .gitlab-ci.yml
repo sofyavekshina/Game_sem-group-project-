@@ -133,7 +133,7 @@ commit_changes:
     - git clone --branch ${CI_COMMIT_REF_NAME} "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_REPOSITORY_URL#*@}" ./temp_repo
     - cd ./temp_repo
   script:
-    - cp -r ../${CI_PROJECT_NAME}/* .
+    - ls -l
     - git add .
     - |
       if [ -n "$(git status --porcelain)" ]; then
