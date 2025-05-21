@@ -36,9 +36,9 @@ class Selectable(RectObject):
         )
         self.hp = hp
         self.add_tag("unit", "selectable")
-        if position.x != 0 and position.y != 0:
+        #if position.x != 0 and position.y != 0:
             #print(position/ Vector2(16, 16))
-            g_field.scene1.objects.get_first_by_name("field").change_passability_rect(vector2_to_vector2int(position/ Vector2(16, 16)) , Vector2Int(1, 1), 0)
+        g_field.scene1.objects.get_first_by_name("field").change_passability_rect(vector2_to_vector2int(position/ Vector2(16, 16)) , Vector2Int(1, 1), 0)
 
     def update(self):
         if self.check_tag("selected"):
@@ -48,6 +48,7 @@ class Selectable(RectObject):
         #print(self.hp)
         if self.hp <= 0:
             self.tags.add("delete")
+            g_field.scene1.objects.get_first_by_name("field").change_passability_rect(vector2_to_vector2int(self.position/ Vector2(16, 16)) , Vector2Int(1, 1), 1)
 
     def get_hp(self):
         return self.hp
@@ -75,20 +76,20 @@ def main() -> None:
 
     g_field.scene1.objects.add(Field(field_size=Vector2Int(x, y)))
     #g_field.scene1.objects.add(Walker())
-    for k in range(0):
+    for k in range(63):
         print(f"№{k}")
         g_field.scene1.objects.add(
             Selectable(
                 name="rect",
                 position=Vector2(
-                    randint(0, x - 1) * 16, randint(0, y - 1) * 16
+                    k * 16, 0 * 16
                 ),
                 size=Vector2(15, 15),
                 color=[233, 67, 105, 255],
                 tags = {"unit", "can_capture", "good", "building"}
             ), 
         )
-    g_field.scene1.objects.add(
+    """g_field.scene1.objects.add(
         Selectable(
             name="rect",
             position=Vector2(
@@ -98,7 +99,7 @@ def main() -> None:
             color=[233, 67, 105, 255],
             tags = {"unit", "can_capture", "good", "building"}
         ), 
-    )
+    )"""
     g_field.scene1.objects.add(
         CameraMover(max_scale=4, min_scale=1.5, max_bound=Vector2(16 * x, 16 * y))
     )

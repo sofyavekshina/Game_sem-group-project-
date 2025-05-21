@@ -160,7 +160,7 @@ class Slider(Mushroom):
         kwargs = {}
         kwargs["path"] = "textures/slider1.png"
         kwargs["max_hp"] = 1
-        kwargs["speed"] = 7 # 1
+        kwargs["speed"] = 1
         kwargs["name"] = "slider"
         kwargs["projectile_damage"] = 1
         kwargs["projectile_rate"] = 1

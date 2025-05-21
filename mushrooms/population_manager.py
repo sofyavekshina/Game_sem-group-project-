@@ -86,9 +86,9 @@ class MushroomPopulationManager(AbstractPopulationManager):
         position : Vector2 = find_spawn()
         chance = rand()
         creature : Creature
-        if chance <= 0: #0.4
+        if chance <= 0.4: #0.4
             creature = Walker(self.display, position)
-        elif chance <= 0: #0.7
+        elif chance <= 0.7: #0.7
             creature = Longlegger(self.display, position)
         else:
             creature = Slider(self.display, position)

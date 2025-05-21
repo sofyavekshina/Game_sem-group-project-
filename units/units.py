@@ -297,8 +297,8 @@ def check_passability_to(to : Vector2Int,
                         moving : MovingBehaviour,
                         unit : AbstractUnit) -> bool:
     '''проверка, что к этой клеточке можно подойти'''
-    for x in range(radius + 1):
-        for y in range(radius + 1):
+    for x in range(-radius, radius + 1):
+        for y in range(-radius, radius + 1):
             if moving.action(unit, to + Vector2Int(x, y)) != "error":
                 return True
     return False

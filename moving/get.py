@@ -5,8 +5,6 @@ import os
 import subprocess
 #from field import demomain   <- ТЕСТОВОЕ ПОЛЕ, ЗАМЕНИТЬ НА ОСНОВНОЕ, КОГДА ПОЯВИТСЯ
 from baselogic.math import Vector2Int
-import demomain
-#ТЕСТОВОЕ ПОЛЕ, ЗАМЕНИТЬ НА ОСНОВНОЕ, КОГДА ПОЯВИТСЯ
 class File:
     '''Обменник между питоном и с++'''
     def __init__(self):
@@ -73,11 +71,12 @@ class File:
         self.print_file.flush()
         #print('write', string)
 
-    def write_map(self, scene):
-        '''запись карты проходимостей для плюсов'''
+    def write_map(self, scene, reverse = True):
+        '''запись карты проходимостей для плюсов; reverse - нужно ли "переворачивать" матричку'''
         with open("moving/passability_map.txt", 'w', encoding='utf-8'):
             pass
         pass_map = scene.objects.get_first_by_name("field").get_map()
+        pass_map = [list(row) for row in zip(*pass_map)]
         with open("moving/passability_map.txt", "r+", encoding='utf-8') as map_file:
             field = scene.objects.get_first_by_name("field")
             map_file.write(f"{field.field_size.y} {field.field_size.x}\n")
