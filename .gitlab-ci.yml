@@ -7,6 +7,37 @@ before_script:
 stages:
   - tests
   - lint
+  - create-documentation
+  - commit-changes
+
+create-documentation:
+  stage: create-documentation
+  image: python:3.12
+  script:
+    - pip install -r requirements.txt
+    - python create_doc.py
+  artifacts:
+    paths:
+      - .
+    expire_in: 1 hour
+
+commit_changes:
+  stage: commit-changes
+  image: python 3.12
+  before_script:
+    - git config --global user.name "GitLab CI"
+    - git config --global user.email "gitlab-ci@example.com"
+  script:
+    - |
+      if [ -n "$(git status --porcelain)" ]; then
+        git add .
+        git commit -m "Auto-commit CI changes [skip ci]"
+        git push "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_REPOSITORY_URL#*@}" HEAD:${CI_COMMIT_REF_NAME}
+      else
+        echo "Нет изменений для коммита"
+      fi
+  needs:
+    - create-documentation
 
 run_tests:
   stage: tests
@@ -31,6 +62,8 @@ run_tests:
           exit 1
       fi
       exit 0
+
+
 
 pylint_check:
   stage: lint
