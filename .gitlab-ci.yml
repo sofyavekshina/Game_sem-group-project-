@@ -33,8 +33,6 @@ run_tests:
       fi
       exit 0
 
-
-
 pylint_check:
   stage: lint
 
@@ -86,8 +84,6 @@ cpplint_check:
         done
       fi
       exit 0
-stages:
-  - generate
 
 generate:
   stage: generate
