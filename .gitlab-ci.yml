@@ -1,4 +1,4 @@
-image: python:3.12
+# image: python:3.12
 
 # before_script:
 #   - pip install --upgrade pip
@@ -123,6 +123,7 @@ variables:
 
 run_script:
   stage: run-script
+  image: python:3.9
   script:
     - pip install -r requirements.txt
     - python create_doc.py
@@ -133,20 +134,18 @@ run_script:
 
 commit_changes:
   stage: commit-changes
+  image: alpine/git:latest
   before_script:
-    - git config --global user.name "GitLab CI Bot"
-    - git config --global user.email "gitlab-ci-bot@example.com"
-    - git status
+    - git config --global user.name "GitLab CI"
+    - git config --global user.email "gitlab-ci@example.com"
   script:
     - |
       if [ -z "$(git status --porcelain)" ]; then
         echo "Нет изменений для коммита"
         exit 0
       fi
-      
       git add .
-      git commit -m "Автоматический коммит изменений CI/CD [skip ci]"
-      
-      git push "https://${Miron Samokhvalov}:${KAsg918tMTqCjoqpDXsH}@${CI_REPOSITORY_URL#*@}" HEAD:${CI_COMMIT_REF_NAME}
+      git commit -m "Автоматический коммит изменений после CI/CD [skip ci]"
+      git push "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_REPOSITORY_URL#*@}" HEAD:${CI_COMMIT_REF_NAME}
   needs:
     - run_script
