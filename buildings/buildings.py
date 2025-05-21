@@ -5,12 +5,13 @@ from copy import copy
 import pyray
 from baselogic.colliders import Collider
 from baselogic.events import EventManager
-from baselogic.math import Vector2, Vector2Int, vector_max, vector_min
+from baselogic.math import Vector2, Vector2Int, vector_max, vector_min, vector2_to_vector2int
 from baselogic.objects import Camera, ImageObject
 from baselogic.render import PyrayRenderImage
 from baselogic.scene import SceneManager
 from field.field import Field
-
+from baselogic.render import PyrayRenderRect
+import g_field
 
 class BuildingPreview(ImageObject):
     """Класс предварительного просмотра постройки здания"""
@@ -182,3 +183,25 @@ class Building(ImageObject):
     
     def change_hp(self, delta):
         self.health += delta
+
+class MainBuilding(Building):
+    def __init__(
+        self,
+        position=Vector2(),
+        z_index=0,
+        collider=Collider(Vector2(0, 0), Vector2(1, 1), 0),
+        display=PyrayRenderRect,
+        is_active=True,
+        color=None,
+        tags=None,
+        hp = 5
+    ):
+        name="main-building"
+        super().__init__(
+            "textures/ultrasonicfurnace1.png", 1, 0, Vector2Int(1, 1), name, 1, z_index, collider, display, is_active, color, None, tags
+        )
+        self.add_tag("unit", "can_capture", "good", "building")
+        #if position.x != 0 and position.y != 0:
+            #print(position/ Vector2(16, 16))
+        field = g_field.scene1.objects.get_first_by_name("field")
+        g_field.scene1.objects.get_first_by_name("field").change_passability_rect(vector2_to_vector2int(position/ field.tile_size) , Vector2Int(1, 1), 0)

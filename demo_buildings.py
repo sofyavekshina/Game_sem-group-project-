@@ -18,7 +18,7 @@ from baselogic.utils import CameraMover
 from baselogic.fps import FPSmanager
 from field.field import Field
 from coins.coins import CoinCounter
-from buildings.buildings import Building
+from buildings.buildings import Building, MainBuilding
 from buildings.build_menu import BuildButtonText, BuildMenu, SellBuilding
 from mushrooms.population_manager import MushroomPopulationManager
 from mushrooms import get_coefficient
@@ -170,6 +170,7 @@ def main() -> None:
             text_color=[0, 0, 0, 255],
         ),
     )
+    g_field.scene1.objects.add(MainBuilding(Vector2(30 * 16, 30 * 16)))
     g_field.scene1.uiobjects.add(build_menu, False)
     get.request("new", scene = g_field.scene1)
     while not pyray.window_should_close():
