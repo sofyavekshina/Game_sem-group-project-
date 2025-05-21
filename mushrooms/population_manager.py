@@ -4,24 +4,46 @@
 #sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from abc import ABC, abstractmethod
 from random import random as rand
+from random import randint
 from mushrooms.get_coefficient import request, probability_per_frame
-from mushrooms.creature import Creature, Walker, Longlegger #, Smallcolony, Middlecolony, Largecolony, Slider
-from baselogic.math import Vector2Int, Vector2
-from baselogic.colliders import Collider
+from mushrooms.creature import Creature, Walker, Longlegger, Slider #, Smallcolony, Middlecolony, Largecolony
+from baselogic.math import Vector2, Vector2Int
 from baselogic.scene import Scene
+from baselogic.render import PyrayRenderImage, Render
+from baselogic.objects import GameObject, Collider
+import g_field
+
+def find_spawn() -> Vector2:
+    '''находит клетку, где мог бы заспавнится гриб
+    Return (Vector2): координата клетки
+    
+    Я не знаю, почему это не работает с камерой, но я оставляю в знак попытки'''
+    field = g_field.scene1.objects.get_first_by_name("field")
+    max_x = field.field_size.x
+    max_y = field.field_size.y
+    passmap = field.get_map()
+    while True:
+        vector = Vector2Int(randint(0, max_x - 1), randint(0, max_y - 1))
+        #gameobject = GameObject(position=vector, collider=Collider(position=vector), size=Vector2(1, 1))
+        #if not g_field.scene1.camera.check_object(gameobject) and passmap[vector.x][vector.y] == 1:
+        if passmap[vector.x][vector.y] == 1:
+            #print(str(vector))
+            return Vector2(vector.x, vector.y)
 
 class AbstractPopulationManager(ABC):
     '''абстрактный класс слежки за популяцией '''
     @abstractmethod
-    def __init__(self, max_count_of_creatures : int, scene : Scene):
+    def __init__(self, max_count_of_creatures : int, scene : Scene, display : Render):
         '''конструктор
 
         Args:
             max_count_of_creatures (int): максимальное кол-во особей данной популяции
             scene (Scene): сцена, для которой предназаначен этот менеджер
+            display (Render): рендер изображений
         '''
         self.max_count_of_creatures : int = max_count_of_creatures
         self.scene = scene
+        self.display = display
         self.species = []
 
     @abstractmethod
@@ -43,53 +65,35 @@ class AbstractPopulationManager(ABC):
         self.scene.objects.remove_by_id(id)
 
     @abstractmethod
-    def update(self):
+    def check(self):
         '''обновление'''
 
     @abstractmethod
-    def check(self):
+    def update(self):
         '''проверка/тик'''
 
 class MushroomPopulationManager(AbstractPopulationManager):
     '''слежка за грибной популяцией '''
     def __init__(self, scene : Scene):
         '''конструктор'''
-        super().__init__(100, scene) # <- Возможно, придется поменять 100 на поменьше
+        super().__init__(20, scene, PyrayRenderImage) # <- Возможно, придется поменять 100 на поменьше
         self.add_probability : int
-        self.species = [Walker, Longlegger]
+        self.species = [Slider, Walker, Longlegger]
         self.check()
 
     def add(self):
-        '''добавление новой особи
-        '''
-        kwargs = {}
-        kwargs["pos"] = Vector2(31, 31)
+        '''добавление новой особи '''
+        position : Vector2 = find_spawn()
         chance = rand()
         creature : Creature
-        if chance <= 0.5:
-            creature = Walker(**kwargs)
+        if chance <= 0.4: #0.4
+            creature = Walker(self.display, position)
+        elif chance <= 0.7: #0.7
+            creature = Longlegger(self.display, position)
         else:
-            creature = Longlegger(**kwargs)
+            creature = Slider(self.display, position)
         creature.start()               # <- костыль??!
         super().add(creature)
-        """if chance < 0.15:
-            creature = Slider(**kwargs)
-            super().add(Slider(), creature)
-        elif chance < 0.4:
-            creature = Smallcolony(**kwargs)
-            super().add(Smallcolony, creature)
-        elif chance < 0.6:
-            creature = Walker(**kwargs)
-            super().add(Walker, creature)
-        elif chance < 0.8:
-            creature = Middlecolony(**kwargs)
-            super().add(Middlecolony, creature)
-        elif chance < 0.95:
-            creature = Longlegger(**kwargs)
-            super().add(Longlegger, creature)
-        else:
-            creature = Largecolony(**kwargs)
-            super().add(Largecolony, creature)"""
 
     def check(self):
         '''обновление'''

@@ -1,7 +1,7 @@
 """Модуль обмена данными с C++ для расчёта коэффициентов"""
 import subprocess
+from baselogic.fps import FPSmanager
 
-FPS = 30
 
 def probability_per_frame(probability : float, seconds : float):
     '''Вероятность в одном кадре
@@ -13,7 +13,7 @@ def probability_per_frame(probability : float, seconds : float):
     Returns:
         float: вероятность за кадр
     '''
-    return 1 - (1 - probability) ** (1 / (FPS * seconds))
+    return 1 - (1 - probability) ** (1 / (FPSmanager().get_fps() * seconds))
 
 class File:
     '''Обменник между питоном и с++'''

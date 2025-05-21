@@ -322,6 +322,13 @@ class ImageObject(GameObject):
         imageobject_textures.load(self.path)
         self.update_size()
 
+    def end(self) -> None:
+        """Функция, которая выполняется при отгрузке объекта со сцены"""
+        super().end()
+
+    def update(self) -> None:
+        self.collider.update_absolute_position()
+
     @property
     def scale(self) -> float:
         """Мастштаб изображения"""

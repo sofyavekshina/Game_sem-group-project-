@@ -115,9 +115,9 @@ class Field(GameObject):
 
         self.tile_path: str = tile_path
         self.tile_image: ProImageObject
-        self.tile_size: Vector2 = copy.copy(tile_size)
-        self.field_size: Vector2Int = copy.copy(field_size)
-        self._passability_map: list[list[float]] = [
+        self.tile_size: Vector2 = copy.copy(tile_size) #        <-
+        self.field_size: Vector2Int = copy.copy(field_size) #   <-
+        self._passability_map: list[list[float]] = [ #          <-
             [float(1) for _ in range(field_size.y)] for _ in range(field_size.x)
         ]
         self.selection_frame: SelectionFrame
