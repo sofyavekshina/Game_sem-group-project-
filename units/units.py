@@ -1,5 +1,7 @@
 '''Абстрактный юнит и action'ы'''
 import abc
+import sys
+import os
 from copy import deepcopy
 #from dataclasses import dataclass <- не используется
 from math import sqrt
@@ -87,128 +89,128 @@ class AbstractUnit(abc.ABC):
 #         pass
 
 
-class AbstractWeapon(abc.ABC):
-    """Абстрактный класс оружия"""
-    @abc.abstractmethod
-    def __init__(self):
-        """Инициализация"""
+# class AbstractWeapon(abc.ABC):
+#     """Абстрактный класс оружия"""
+#     @abc.abstractmethod
+#     def __init__(self):
+#         """Инициализация"""
 
-    @abc.abstractmethod
-    def shoot(self, position : Vector2, aim : Vector2, shoot_type : bool):
-        """Выстрел из оружия
+#     @abc.abstractmethod
+#     def shoot(self, position : Vector2, aim : Vector2, shoot_type : bool):
+#         """Выстрел из оружия
 
-        Args:
-            position (Vector2): откуда стреляем
-            aim (Vector2): куда стреляем
-            shoot_type (bool): True - снаряд принадлежит "хорошему" юниту, False - "плохому"
-        """
-
-
-class BaseWeapon(AbstractWeapon):
-    """Базовый класс оружия"""
-    def __init__(self,
-        damage : int | float = 0,
-        precision : int | float = 0,
-        path : str = "",
-        z_index : int = 0,
-        size : Vector2 = Vector2(0, 0),
-        speed : int | float = 0,
-        tags : set[str] = {}
-    ):
-        """Инициализация
-
-        Args:
-            damage (int | float, optional): Урон за попадание снарядом. Defaults to 0.
-            precision (int | float, optional): Разброс (в градусах). Defaults to 0.
-            path (str, optional): Путь к текстуре. Defaults to "".
-            z_index (int, optional): z_index. Defaults to 0.
-            size (Vector2, optional): Размер снаряда (для коллайдера). Defaults to (0, 0).
-            speed (int | float): Скорость снаряда. Defaults to 0.
-            tags (set[str]) : тэги, нужные снарядам. Defaults to {"projectile"}.
-        """
-
-        self.damage : int | float = damage
-        self.precision : int | float = precision
-        self.path : str = path
-        self.z_index : int = z_index
-        self.size : Vector2 = size
-        self.speed : int | float = speed
-        self.tags : set[str] = tags
-
-    def shoot(self, position : Vector2,
-              aim : Vector2, shoot_type : bool) -> None:
-        """Выстрел из оружия
-
-        Args:
-            position (Vector2): откуда стреляем
-            aim (Vector2): куда стреляем
-            shoot_type (bool): True - снаряд принадлежит "хорошему" юниту, False - "плохому"
-        """
-
-        x_distance = aim.x - position.x
-        y_distance = aim.y - position.y
-        distance = sqrt(x_distance**2 + y_distance**2)
-        new_projectile : Projectile = Projectile(
-            path=self.path,
-            pos= position,
-            scale= SceneManager().current_scene.camera.scale,
-            z_index= self.z_index,
-            collider= Collider(position, self.size, self.z_index),
-            is_active= True,
-            color= None,
-            aim=aim,
-            distance=distance,
-            damage=self.damage,
-            hit_probability=0.8,
-            speed=self.speed,
-            tags=self.tags,
-            shoot_type=shoot_type
-        )
-        SceneManager().current_scene.objects.add(new_projectile)
-
-    def shoot_with_precision(self, position : Vector2,
-                             aim : Vector2, shoot_type : bool):
-        """Выстрел из оружия с разбросом
-
-        Args:
-            position (Vector2): откуда стреляем
-            aim (Vector2): куда стреляем
-            shoot_type (bool): True - снаряд принадлежит "хорошему" юниту, False - "плохому"
-        """
-
-        precision : int | float = randint(-self.precision / 2, self.precision / 2)
-        vector_aim : Vector2 = aim - position
-        vector_aim.rotate(precision)
-        aim = position + vector_aim
-        x_distance = aim.x - position.x
-        y_distance = aim.y - position.y
-        distance = sqrt(x_distance**2 + y_distance**2)
-        new_projectile : Projectile = Projectile(
-            path=self.path,
-            pos= position,
-            scale= SceneManager().current_scene.camera.scale,
-            z_index= self.z_index,
-            collider= Collider(position, self.size, self.z_index),
-            is_active= True,
-            color= None,
-            aim=aim,
-            distance=distance,
-            damage=self.damage,
-            hit_probability=0.8,
-            speed=self.speed,
-            tags=self.tags,
-            shoot_type=shoot_type
-        )
-        SceneManager().current_scene.objects.add(new_projectile)
+#         Args:
+#             position (Vector2): откуда стреляем
+#             aim (Vector2): куда стреляем
+#             shoot_type (bool): True - снаряд принадлежит "хорошему" юниту, False - "плохому"
+#         """
 
 
-class ShootingBehaviour(AbstractAction):
-    '''Действие стреляния'''
-    def __init__(self):
-        self.weapons = list["AbstractWeapon"]
+# class BaseWeapon(AbstractWeapon):
+#     """Базовый класс оружия"""
+#     def __init__(self,
+#         damage : int | float = 0,
+#         precision : int | float = 0,
+#         path : str = "",
+#         z_index : int = 0,
+#         size : Vector2 = Vector2(0, 0),
+#         speed : int | float = 0,
+#         tags : set[str] = {}
+#     ):
+#         """Инициализация
 
-    def tick(self, unit: AbstractUnit):
-        pass  # ждать до AbstractWeapon
+#         Args:
+#             damage (int | float, optional): Урон за попадание снарядом. Defaults to 0.
+#             precision (int | float, optional): Разброс (в градусах). Defaults to 0.
+#             path (str, optional): Путь к текстуре. Defaults to "".
+#             z_index (int, optional): z_index. Defaults to 0.
+#             size (Vector2, optional): Размер снаряда (для коллайдера). Defaults to (0, 0).
+#             speed (int | float): Скорость снаряда. Defaults to 0.
+#             tags (set[str]) : тэги, нужные снарядам. Defaults to {"projectile"}.
+#         """
+
+#         self.damage : int | float = damage
+#         self.precision : int | float = precision
+#         self.path : str = path
+#         self.z_index : int = z_index
+#         self.size : Vector2 = size
+#         self.speed : int | float = speed
+#         self.tags : set[str] = tags
+
+#     def shoot(self, position : Vector2,
+#               aim : Vector2, shoot_type : bool) -> None:
+#         """Выстрел из оружия
+
+#         Args:
+#             position (Vector2): откуда стреляем
+#             aim (Vector2): куда стреляем
+#             shoot_type (bool): True - снаряд принадлежит "хорошему" юниту, False - "плохому"
+#         """
+
+#         x_distance = aim.x - position.x
+#         y_distance = aim.y - position.y
+#         distance = sqrt(x_distance**2 + y_distance**2)
+#         new_projectile : Projectile = Projectile(
+#             path=self.path,
+#             pos= position,
+#             scale= SceneManager().current_scene.camera.scale,
+#             z_index= self.z_index,
+#             collider= Collider(position, self.size, self.z_index),
+#             is_active= True,
+#             color= None,
+#             aim=aim,
+#             distance=distance,
+#             damage=self.damage,
+#             hit_probability=0.8,
+#             speed=self.speed,
+#             tags=self.tags,
+#             shoot_type=shoot_type
+#         )
+#         SceneManager().current_scene.objects.add(new_projectile)
+
+#     def shoot_with_precision(self, position : Vector2,
+#                              aim : Vector2, shoot_type : bool):
+#         """Выстрел из оружия с разбросом
+
+#         Args:
+#             position (Vector2): откуда стреляем
+#             aim (Vector2): куда стреляем
+#             shoot_type (bool): True - снаряд принадлежит "хорошему" юниту, False - "плохому"
+#         """
+
+#         precision : int | float = randint(-self.precision / 2, self.precision / 2)
+#         vector_aim : Vector2 = aim - position
+#         vector_aim.rotate(precision)
+#         aim = position + vector_aim
+#         x_distance = aim.x - position.x
+#         y_distance = aim.y - position.y
+#         distance = sqrt(x_distance**2 + y_distance**2)
+#         new_projectile : Projectile = Projectile(
+#             path=self.path,
+#             pos= position,
+#             scale= SceneManager().current_scene.camera.scale,
+#             z_index= self.z_index,
+#             collider= Collider(position, self.size, self.z_index),
+#             is_active= True,
+#             color= None,
+#             aim=aim,
+#             distance=distance,
+#             damage=self.damage,
+#             hit_probability=0.8,
+#             speed=self.speed,
+#             tags=self.tags,
+#             shoot_type=shoot_type
+#         )
+#         SceneManager().current_scene.objects.add(new_projectile)
+
+
+# class ShootingBehaviour(AbstractAction):
+#     '''Действие стреляния'''
+#     def __init__(self):
+#         self.weapons = list["AbstractWeapon"]
+
+#     def tick(self, unit: AbstractUnit):
+#         pass  # ждать до AbstractWeapon
 
 
 class MovingBehaviour(AbstractAction):  # НЕ ТРОТЕСТИРОВАНО
@@ -219,35 +221,46 @@ class MovingBehaviour(AbstractAction):  # НЕ ТРОТЕСТИРОВАНО
         self.step_id : dict[AbstractUnit : int] = {}
         self.last_move : dict[AbstractUnit : datetime] = {}
 
-    def action(self, unit: AbstractUnit, to: Vector2Int):
-        from moving.get import request
-        self.moveto[unit] = to
-        self.path[unit] = request("path",
-                                start = vector2_to_vector2int(unit.position),
-                                finish = self.moveto[unit])
-        self.step_id[unit] = 0
-        if unit not in self.last_move:
-            self.last_move[unit] = datetime.now()
-        if self.path[unit][0] == -1:
-            return "error"
-        return "ok"
+#     def action(self, unit: AbstractUnit, to: Vector2Int):
+#         if unit not in self.moveto:
+#             self.moveto[unit] = None
+#             self.path[unit] = None
+#             self.step_id[unit] = 0
+#             self.last_move[unit] = datetime.now()
+#         from moving.get import request
+#         self.moveto[unit] = to
+#         self.path[unit] = request("path",
+#                                 start = vector2_to_vector2int(unit.position / Vector2(16, 16)),
+#                                 finish = self.moveto[unit],
+#                                 field_size = Vector2Int(63, 63),
+#                                 )
+#         self.step_id[unit] = 0
+#         if unit not in self.last_move:
+#             self.last_move[unit] = datetime.now()
+#         if self.path[unit][0] == -1:
+#             return "error"
+#         #print(self.path[unit][-1])
+#         return "ok"
 
-    def tick(self, unit: AbstractUnit) -> str:
-        from moving.get import request
-        from moving import g_field  # <- ЗАМЕНИТЬ ЗДЕСЬ НА ОСНОВНОЕ ПОЛЕ, КОГДА ПОЯВИТСЯ
-        if g_field.passability_changed:
-            g_field.passability_changed = False
-            request("new")
-            return self.action(unit, self.moveto[unit])
+#     def tick(self, unit: AbstractUnit) -> str:
+#         from moving.get import request
+#         import g_field
+#         field = g_field.scene1.objects.get_first_by_name("field")
+#         #print(field.passability_changed)
+#         if field.passability_changed:
+#             field.passability_changed = False
+#             request("new", scene = g_field.scene1)
+#             return self.action(unit, self.moveto[unit])
 
-        if self.step_id[unit] == len(self.path[unit]) - 1:
-            return "finish"
-        if self.last_move[unit] + timedelta(seconds = 1 / unit.speed) >= datetime.now():
-            self.step_id[unit] += 1
-            new_coordinate = self.path[unit][self.step_id[unit]]
-            unit.position = Vector2(new_coordinate.x, new_coordinate.y)
-            self.last_move[unit] = datetime.now()
-        return "ok"
+#         if self.step_id[unit] == len(self.path[unit]) - 1:
+#             return "finish"
+#         #print(self.last_move[unit] + timedelta(seconds = 5), datetime.now())
+#         if self.last_move[unit] + timedelta(seconds = 1 / unit.speed) <= datetime.now():
+#             self.step_id[unit] += 1
+#             new_coordinate = self.path[unit][self.step_id[unit]]
+#             unit.position = Vector2(new_coordinate.x * 16, new_coordinate.y * 16)
+#             self.last_move[unit] = datetime.now()
+#         return "ok"
 
 class AbstractAi(AbstractAction):  # НЕ ТРОТЕСТИРОВАНО
     '''абстрактный ИИ'''
@@ -262,16 +275,16 @@ class AbstractAi(AbstractAction):  # НЕ ТРОТЕСТИРОВАНО
     def tick(self, unit: AbstractUnit) -> None | str:
         pass
 
-def check_passability_to(to : Vector2Int,
-                        radius : int,
-                        moving : MovingBehaviour,
-                        unit : AbstractUnit) -> bool:
-    '''проверка, что к этой клеточке можно подойти'''
-    for x in range(radius + 1):
-        for y in range(radius + 1):
-            if moving.action(unit, to + Vector2Int(x, y)) != -1:
-                return True
-    return False
+# def check_passability_to(to : Vector2Int,
+#                         radius : int,
+#                         moving : MovingBehaviour,
+#                         unit : AbstractUnit) -> bool:
+#     '''проверка, что к этой клеточке можно подойти'''
+#     for x in range(radius + 1):
+#         for y in range(radius + 1):
+#             if moving.action(unit, to + Vector2Int(x, y)) != -1:
+#                 return True
+#     return False
 
 class MushroomAi(AbstractAi):  # НЕ ПРОТЕСТИРОВАНО;
     '''ИИ для грибов'''
@@ -279,216 +292,229 @@ class MushroomAi(AbstractAi):  # НЕ ПРОТЕСТИРОВАНО;
     # поэтому в грибы их добавлять не нужно
     def __init__(self):
         super().__init__()
-        self.attacked_unit = dict[AbstractUnit : AbstractUnit]
+        self.attacked_unit : dict[AbstractUnit : AbstractUnit] = {}
         self.moving = MovingBehaviour()
 
-    def action(self, unit: AbstractUnit, scene : Scene):
-        if unit.is_aggresive:
-            attacked_units : GameObjectList = scene.objects.get_all_by_tag("can_capture")
-            for u in attacked_units:
-                if check_passability_to(u.position, 1, self.moving, unit):
-                    self.attacked_unit[unit] = u
-                    self.mood[unit] = "walking"
-                    break
-        else:
-            if random() < 1 - (1 - 0,3) ** (1 / (FPS * 2)):
-                self.mood[unit] = "standing"
-            else:
-                from moving.get import request
-                to = request("finish", start = vector2_to_vector2int(unit.position))
-                if to == -1:
-                    self.mood[unit] = "standing"
-                else:
-                    self.moving.action(unit, to)
-
-    def tick(self, unit: AbstractUnit, scene : Scene) -> None | str:
-        if self.mood[unit] == "shooting":
-            # ВСТАВИТЬ СЮДА ShootingBehaviour КОГДА БУДЕТ ГОТОВ
-            if self.attacked_unit[unit].get_hp() == 0:
-                self.mood[unit] = "standing"
-
-        elif self.mood[unit] == "walking":
-            result = self.moving.tick(unit)
-            if result == "finish":
-                if unit.is_aggresive:
-                    self.mood[unit] = "shooting"
-                else:
-                    self.mood[unit] = "standing"
-            elif result == "error":
-                self.mood[unit] = "standing"
-            elif result == "ok":
-                pass
-
-        elif self.mood[unit] == "standing":
-            self.action(unit, scene)
+    # def action(self, unit: AbstractUnit):
+    #     import g_field
+    #     scene = g_field.scene1
+    #     #print(str(unit.position))
+    #     if unit.is_aggresive:
+    #         attacked_units : GameObjectList = scene.objects.get_all_by_tag("can_capture")
+    #         for u in attacked_units:
+    #             if check_passability_to(u.position, 1, self.moving, unit):
+    #                 self.attacked_unit[unit] = u
+    #                 self.mood[unit] = "walking"
+    #                 break
+    #         unit.is_aggresive = False
+    #     else:
+    #         if random() < 1 - (1 - 0.9999) ** (1 / (FPS * 10)):
+    #             self.mood[unit] = "standing"
+    #         else:
+    #             #print("gg")
+    #             from moving.get import request
+    #             to = request("finish", start = vector2_to_vector2int(unit.position / Vector2(16, 16)), field_size = Vector2Int(63, 63))
+    #             if to == -1:
+    #                 self.mood[unit] = "standing"
+    #             else:
+    #                 if self.moving.action(unit, to) == "ok":
+    #                     self.mood[unit] = "walking"
 
 
-def dist(a: Vector2, b: Vector2):
-    '''Рассчитать дистанцию'''
-    return ((a.x - b.x) ** 2 + (a.y - b.y) ** 2) ** 0.5
+    # def tick(self, unit: AbstractUnit) -> None | str:
+    #     if unit not in self.mood:
+    #         self.mood[unit] = "standing"
+    #         self.attacked_unit[unit] = None
+    #     #print(str(unit.position), self.mood[unit])
+    #     if self.mood[unit] == "shooting":
+    #         # ВСТАВИТЬ СЮДА ShootingBehaviour КОГДА БУДЕТ ГОТОВ
+    #         if self.attacked_unit[unit] is None or self.attacked_unit[unit].get_hp() == 0:
+    #             self.mood[unit] = "standing"
+
+    #     elif self.mood[unit] == "walking":
+    #         result = self.moving.tick(unit)
+    #         #print(result)
+    #         if result == "finish":
+    #             if unit.is_aggresive:
+    #                 self.mood[unit] = "shooting"
+    #             else:
+    #                 self.mood[unit] = "standing"
+    #         elif result == "error":
+    #             self.mood[unit] = "standing"
+    #         elif result == "ok":
+    #             pass
+    #         #print(self.mood[unit])
+
+    #     elif self.mood[unit] == "standing":
+    #         self.action(unit)
 
 
-class ProducingBehaviour(AbstractAction):
-    '''действие изготовления'''
-    def __init__(
-        self, input_item_name: dict[str, int], result_item: AbstractItem, time=30
-    ):
-        """time - время на рецепт в секундах
-        result_item - прототип результатного предмета
-        input_item_name - соотношение названия предмета к нужному количеству"""
-        self.progress = 0
-        self.time = time
-        self.producing = False
-        self.item_requirements: dict[str, tuple[int, int]] = {
-            input_item_name[k]: (0, v) for k, v in input_item_name
-        }
-        self.result_item = deepcopy(result_item)
-
-    def tick(self, unit: AbstractUnit, **kwargs):
-        if not self.producing:
-            for i in self.item_requirements:
-                if self.item_requirements[i][0] < self.item_requirements[i][1]:
-                    break
-            else:
-                self.producing = True
-
-        if self.producing:
-            self.progress += pyray.get_frame_time()
-            if self.progress >= self.time:
-                self.result_item.position = Vector2(
-                    self.result_item.position.x,
-                    unit.position.y - 2
-                )
-                SceneManager().current_scene.objects.add(self.result_item, do_copy=True)
-        else:
-            for i in filter(
-                lambda x: dist(unit.position, x.position)
-                and isinstance(x, AbstractItem)
-                and x.name in self.item_requirements.keys,
-                SceneManager().current_scene.objects,
-            ):
-                self.item_requirements[i.name][0] += 1
-                i.add_tag("to_delete")
-                SceneManager().current_scene.objects.remove_all_by_tag("to_delete")
+# def dist(a: Vector2, b: Vector2):
+#     '''Рассчитать дистанцию'''
+#     return ((a.x - b.x) ** 2 + (a.y - b.y) ** 2) ** 0.5
 
 
-def try_get_key(d: dict, n: str):
-    '''получить данные из словаря
+# class ProducingBehaviour(AbstractAction):
+#     '''действие изготовления'''
+#     def __init__(
+#         self, input_item_name: dict[str, int], result_item: AbstractItem, time=30
+#     ):
+#         """time - время на рецепт в секундах
+#         result_item - прототип результатного предмета
+#         input_item_name - соотношение названия предмета к нужному количеству"""
+#         self.progress = 0
+#         self.time = time
+#         self.producing = False
+#         self.item_requirements: dict[str, tuple[int, int]] = {
+#             input_item_name[k]: (0, v) for k, v in input_item_name
+#         }
+#         self.result_item = deepcopy(result_item)
 
-    Args:
-        d (dict): словарь
-        n (str): ключ
+#     def tick(self, unit: AbstractUnit, **kwargs):
+#         if not self.producing:
+#             for i in self.item_requirements:
+#                 if self.item_requirements[i][0] < self.item_requirements[i][1]:
+#                     break
+#             else:
+#                 self.producing = True
 
-    Returns:
-        None | Any: если данный ключ присутсвует - возвращает содержимое
-                    иначе - None
-    '''
-    if n in d.keys():
-        return d[n]
-    return None
-
-
-class Projectile(AbstractProjectile, ImageObject):
-
-    def __init__(self, **kwargs):
-        ImageObject.__init__(
-            self,
-            kwargs["path"],
-            kwargs["pos"],
-            kwargs["scale"],
-            kwargs["z_index"],
-            kwargs["collider"],
-            kwargs["is_active"],
-            kwargs["color"],
-        )
-        self.__aim = try_get_key(kwargs, "aim")
-        self.__distance = (
-            try_get_key(kwargs, "distance") or 0
-        )  # и остальные желательно так сделать
-        self.__damage = try_get_key(kwargs, "damage") or 0
-        self.__hit_probability = try_get_key(kwargs, "hit_probability") or 1
-        self.__speed = try_get_key(kwargs, "speed") or 0
-        if try_get_key(kwargs, "shoot_type") or False:
-            self.tags.add("good")
-        else:
-            self.tags.add("bad")
-        for tag in try_get_key(kwargs, "shoot_type") or {}:
-            self.tags.add(tag)
-
-    def start(self):
-        ImageObject.start(self)
-
-    def update(self):
-
-        if self.__distance <= 0:
-            self.end()
-
-        x_distance = self.__aim.x - self.position.x
-        y_distance = self.__aim.y - self.position.y
-        distance = sqrt(x_distance**2 + y_distance**2)
-        delta_x = x_distance / distance * self.__speed
-        delta_y = y_distance / distance * self.__speed
-        self.position.x += delta_x
-        self.position.y += delta_y
-        self.__distance -= self.__speed
-
-    def end(self):
-        ImageObject.end()
-
-    def hit(self, enemy: AbstractUnit):
-        if random() <= self.__hit_probability:
-            enemy.change_hp(-self.__damage)
-        self.end()
-
-    def __delete__(self):
-        self.end()
-
-    def on_collision_enter(self, gameobject : GameObject):
-        if "unit" not in gameobject.tags:
-            return
-
-        if ("bad" in gameobject.tags and
-            "good" in self.tags or "good" in gameobject.tags and
-            "bad" in self.tags):
-            self.hit(gameobject)
+#         if self.producing:
+#             self.progress += pyray.get_frame_time()
+#             if self.progress >= self.time:
+#                 self.result_item.position = Vector2(
+#                     self.result_item.position.x,
+#                     unit.position.y - 2
+#                 )
+#                 SceneManager().current_scene.objects.add(self.result_item, do_copy=True)
+#         else:
+#             for i in filter(
+#                 lambda x: dist(unit.position, x.position)
+#                 and isinstance(x, AbstractItem)
+#                 and x.name in self.item_requirements.keys,
+#                 SceneManager().current_scene.objects,
+#             ):
+#                 self.item_requirements[i.name][0] += 1
+#                 i.add_tag("to_delete")
+#                 SceneManager().current_scene.objects.remove_all_by_tag("to_delete")
 
 
+# def try_get_key(d: dict, n: str):
+#     '''получить данные из словаря
 
-class BaseUnit(AbstractUnit, ImageObject):
-    '''базовый юнит'''
-    def __init__(self, **kwargs):
-        ImageObject.__init__(
-            self,
-            kwargs["path"],
-            kwargs["pos"],
-            kwargs["scale"],
-            kwargs["z_index"],
-            kwargs["collider"],
-            kwargs["is_active"],
-            kwargs["color"],
-        )
-        self._hp = kwargs["hp"]
-        self._name = kwargs["name"]
+#     Args:
+#         d (dict): словарь
+#         n (str): ключ
 
-    def start(self):
-        ImageObject.start(self)
+#     Returns:
+#         None | Any: если данный ключ присутсвует - возвращает содержимое
+#                     иначе - None
+#     '''
+#     if n in d.keys():
+#         return d[n]
+#     return None
 
-    def update(self):
-        pass
 
-    def end(self):
-        ImageObject.end()
+# class Projectile(AbstractProjectile, ImageObject):
 
-    def change_hp(self, delta_hp):
-        self._hp += delta_hp
-        if self._hp<=0: self.kill()
+#     def __init__(self, **kwargs):
+#         ImageObject.__init__(
+#             self,
+#             kwargs["path"],
+#             kwargs["pos"],
+#             kwargs["scale"],
+#             kwargs["z_index"],
+#             kwargs["collider"],
+#             kwargs["is_active"],
+#             kwargs["color"],
+#         )
+#         self.__aim = try_get_key(kwargs, "aim")
+#         self.__distance = (
+#             try_get_key(kwargs, "distance") or 0
+#         )  # и остальные желательно так сделать
+#         self.__damage = try_get_key(kwargs, "damage") or 0
+#         self.__hit_probability = try_get_key(kwargs, "hit_probability") or 1
+#         self.__speed = try_get_key(kwargs, "speed") or 0
+#         if try_get_key(kwargs, "shoot_type") or False:
+#             self.tags.add("good")
+#         else:
+#             self.tags.add("bad")
+#         for tag in try_get_key(kwargs, "shoot_type") or {}:
+#             self.tags.add(tag)
 
-    def get_hp(self):
-        return self._hp
+#     def start(self):
+#         ImageObject.start(self)
 
-    def kill(self):
-        self.add_tag("delete")
-        self.end()
+#     def update(self):
+
+#         if self.__distance <= 0:
+#             self.end()
+
+#         x_distance = self.__aim.x - self.position.x
+#         y_distance = self.__aim.y - self.position.y
+#         distance = sqrt(x_distance**2 + y_distance**2)
+#         delta_x = x_distance / distance * self.__speed
+#         delta_y = y_distance / distance * self.__speed
+#         self.position.x += delta_x
+#         self.position.y += delta_y
+#         self.__distance -= self.__speed
+
+#     def end(self):
+#         ImageObject.end()
+
+#     def hit(self, enemy: AbstractUnit):
+#         if random() <= self.__hit_probability:
+#             enemy.change_hp(-self.__damage)
+#         self.end()
+
+#     def __delete__(self):
+#         self.end()
+
+#     def on_collision_enter(self, gameobject : GameObject):
+#         if "unit" not in gameobject.tags:
+#             return
+
+#         if ("bad" in gameobject.tags and
+#             "good" in self.tags or "good" in gameobject.tags and
+#             "bad" in self.tags):
+#             self.hit(gameobject)
+
+
+
+# class BaseUnit(AbstractUnit, ImageObject):
+#     '''базовый юнит'''
+#     def __init__(self, **kwargs):
+#         ImageObject.__init__(
+#             self,
+#             kwargs["path"],
+#             kwargs["pos"],
+#             kwargs["scale"],
+#             kwargs["z_index"],
+#             kwargs["collider"],
+#             kwargs["is_active"],
+#             kwargs["color"],
+#         )
+#         self._hp = kwargs["hp"]
+#         self._name = kwargs["name"]
+
+#     def start(self):
+#         ImageObject.start(self)
+
+#     def update(self):
+#         pass
+
+#     def end(self):
+#         ImageObject.end()
+
+#     def change_hp(self, delta_hp):
+#         self._hp += delta_hp
+#         if self._hp<=0: self.kill()
+
+#     def get_hp(self):
+#         return self._hp
+
+#     def kill(self):
+#         self.add_tag("delete")
+#         self.end()
 
 
 # class MovingUnit(BaseUnit, AbstractMovingBehaviour):

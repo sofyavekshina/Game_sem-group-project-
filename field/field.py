@@ -9,7 +9,7 @@ from baselogic.objects import Camera, GameObject, ProImageObject, RectObject
 from baselogic.render import PyrayRenderRect
 from baselogic.scene import GameObjectList, SceneManager
 from tiles.tiles import Tile
-from units.units import MovingBehaviour
+from units.units import MovingBehaviour, AbstractUnit
 
 
 class SelectionFrame(RectObject):
