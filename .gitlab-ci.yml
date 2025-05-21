@@ -1,8 +1,8 @@
-# image: python:3.12
+image: python:3.12
 
-# before_script:
-#   - pip install --upgrade pip
-#   - pip install -r requirements.txt
+before_script:
+  - pip install --upgrade pip
+  - pip install -r requirements.txt
 
 # stages:
 #   - tests
@@ -114,35 +114,31 @@
 #       fi
 #       exit 0
 stages:
-  - run-script
-  - commit-changes
+  - generate
+  - commit
 
-variables:
-  GIT_STRATEGY: clone
-  GIT_DEPTH: 0
-
-run_script:
-  stage: run-script
-  image: python:3.9
+generate_docs:
+  stage: generate
   script:
-    - pip install -r requirements.txt
     - python create_doc.py
   artifacts:
     paths:
       - .
-    expire_in: 1 hour
 
 commit_changes:
-  stage: commit-changes
-  image: alpine/git:latest
+  stage: commit
   before_script:
-    - git config --global user.name "GitLab CI"
-    - git config --global user.email "gitlab-ci@example.com"
+    - git config --global user.email "ci-bot@example.com"
+    - git config --global user.name "CI Bot"
+    - git clone --branch ${CI_COMMIT_REF_NAME} "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_REPOSITORY_URL#*@}" ./temp_repo
+    - cd ./temp_repo
   script:
-    - git status
-    - 'if [ -z "$(git status --porcelain)" ]; then echo "Нет изменений для коммита"; exit 0; fi'
+    - cp -r ../${CI_PROJECT_NAME}/* .
     - git add .
-    - git commit -m "Автоматический коммит изменений после CI/CD [skip ci]"
-    - git push "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_REPOSITORY_URL#*@}" HEAD:${CI_COMMIT_REF_NAME}
-  needs:
-    - run_script
+    - |
+      if [ -n "$(git status --porcelain)" ]; then
+        git commit -m "Автоматическая генерация документации с помощью ci/cd"
+        git push origin ${CI_COMMIT_REF_NAME}
+      else
+        echo "Нет изменений для коммита."
+      fi
