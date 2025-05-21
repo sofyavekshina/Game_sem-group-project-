@@ -24,9 +24,6 @@ create-documentation:
 commit_changes:
   stage: commit-changes
   image: python:3.12
-  before_script:
-    - git config --global user.name "GitLab CI"
-    - git config --global user.email "gitlab-ci@example.com"
   script:
     - |
       if [ -n "$(git status --porcelain)" ]; then
