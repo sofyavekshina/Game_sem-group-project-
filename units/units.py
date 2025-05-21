@@ -299,7 +299,7 @@ def check_passability_to(to : Vector2Int,
     '''проверка, что к этой клеточке можно подойти'''
     for x in range(radius + 1):
         for y in range(radius + 1):
-            if moving.action(unit, to + Vector2Int(x, y)) != -1:
+            if moving.action(unit, to + Vector2Int(x, y)) != "error":
                 return True
     return False
 
@@ -327,6 +327,7 @@ class MushroomAi(AbstractAi):
             for u in attacked_units:
                 if check_passability_to(vector2_to_vector2int(u.position // field.tile_size), 1, self.moving, unit):
                     self.attacked_unit[unit] = u
+                    #print(u.position)
                     self.mood[unit] = "walking"
                     #print("find", str(u.position))
                     return
@@ -455,6 +456,7 @@ class Projectile(AbstractProjectile, ImageObject):
             kwargs["color"],
         )
         self.__aim = try_get_key(kwargs, "aim")
+        #print(self.__aim)
         self.__distance = (
             try_get_key(kwargs, "distance") or 0
         )  # и остальные желательно так сделать
@@ -475,7 +477,7 @@ class Projectile(AbstractProjectile, ImageObject):
         ImageObject.start(self)
 
     def update(self):
-        #print(self.__distance, self.__distance <= 0, self.__distance == 0)
+        #print(self.__distance)
         if self.__distance <= 0:
             #print("gg")
             if self.last_time_error is None:
@@ -496,6 +498,7 @@ class Projectile(AbstractProjectile, ImageObject):
         self.position.x += delta_x
         self.position.y += delta_y
         self.__distance -= self.__speed
+        ImageObject.update(self)
 
     def end(self):
         self.tags.add("delete")
@@ -516,10 +519,11 @@ class Projectile(AbstractProjectile, ImageObject):
         #    print(gameobject.name)
         if "unit" not in gameobject.tags:
             return
-        #print("hit")
+        #print(gameobject.name, "good" in gameobject.tags, "bad" in self.tags)
         if ("bad" in gameobject.tags and
             "good" in self.tags or "good" in gameobject.tags and
             "bad" in self.tags):
+            #print("hi")
             self.hit(gameobject)
 
 

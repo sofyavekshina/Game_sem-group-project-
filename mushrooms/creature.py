@@ -111,8 +111,8 @@ class Mushroom(Creature):
             "textures/test_p.png",
             kwargs["z_index"],
             Vector2(0, 0),
-            3,
-            {},
+            1,
+            {"bad", "mushroom"},
             PyrayRenderImage
         )
         super().__init__(**kwargs)

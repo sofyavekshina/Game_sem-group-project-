@@ -4,18 +4,16 @@ from random import randint
 import sys
 import os
 import pyray
-import time
 sys.path.append(os.getcwd())
 from baselogic.colliders import Collider
 from baselogic.math import Vector2, Vector2Int, vector2_to_vector2int
-from baselogic.objects import Camera, RectObject
+from baselogic.objects import RectObject
 from baselogic.render import PyrayRenderRect
-from baselogic.scene import Scene, SceneManager
+from baselogic.scene import SceneManager
 from baselogic.utils import CameraMover
 from baselogic.fps import FPSmanager
 from field.field import Field
 from mushrooms.population_manager import MushroomPopulationManager
-from mushrooms.creature import Walker
 from mushrooms import get_coefficient
 from moving import get
 import g_field
@@ -38,8 +36,9 @@ class Selectable(RectObject):
         )
         self.hp = hp
         self.add_tag("unit", "selectable")
-        #print(position/ Vector2(16, 16))
-        #g_field.scene1.objects.get_first_by_name("field").change_passability_rect(vector2_to_vector2int(position/ Vector2(16, 16)) , Vector2Int(1, 1), 0)
+        if position.x != 0 and position.y != 0:
+            #print(position/ Vector2(16, 16))
+            g_field.scene1.objects.get_first_by_name("field").change_passability_rect(vector2_to_vector2int(position/ Vector2(16, 16)) , Vector2Int(1, 1), 0)
 
     def update(self):
         if self.check_tag("selected"):
@@ -76,7 +75,8 @@ def main() -> None:
 
     g_field.scene1.objects.add(Field(field_size=Vector2Int(x, y)))
     #g_field.scene1.objects.add(Walker())
-    for _ in range((x + y) // 2 + 1):
+    for k in range(0):
+        print(f"№{k}")
         g_field.scene1.objects.add(
             Selectable(
                 name="rect",
@@ -88,7 +88,17 @@ def main() -> None:
                 tags = {"unit", "can_capture", "good", "building"}
             ), 
         )
-        
+    g_field.scene1.objects.add(
+        Selectable(
+            name="rect",
+            position=Vector2(
+                3 * 16, 3 * 16
+            ),
+            size=Vector2(15, 15),
+            color=[233, 67, 105, 255],
+            tags = {"unit", "can_capture", "good", "building"}
+        ), 
+    )
     g_field.scene1.objects.add(
         CameraMover(max_scale=4, min_scale=1.5, max_bound=Vector2(16 * x, 16 * y))
     )

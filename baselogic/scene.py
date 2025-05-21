@@ -394,7 +394,10 @@ class Scene:
         """
 
         is_collision = check_collision_force(object1.collider, object2.collider)
-        #if object2.name == "rect" and object1.name == "projectile": print("proj-to-rec", is_collision)
+        #if object2.name == "rect" and object1.name == "projectile":
+            #print("proj-to-rec", is_collision)
+            #print(object1.collider.absolute_position, object1.collider.absolute_size)
+            #print(object2.collider.absolute_position, object2.collider.absolute_size)
         if is_collision and not object2.id in object1.collizions:
             object1.collizions.add(object2.id)
             object1.on_collision_enter(object2)
