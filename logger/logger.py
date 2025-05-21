@@ -4,7 +4,6 @@ import os
 import sys
 from datetime import datetime
 from typing import TextIO, Optional, Callable
-from functools import wraps
 from pathlib import Path
 from enum import Enum
 

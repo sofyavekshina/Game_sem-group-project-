@@ -1,6 +1,6 @@
 import pyray as pr
 from ui_manager import UIManager
-from logger.logger import logger
+from logger.logger import Logger
 import traceback
 
 def main():
