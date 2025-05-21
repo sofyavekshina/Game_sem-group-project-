@@ -135,7 +135,7 @@ class Building(ImageObject):
         self.field: Field
 
         self.no_copy.append("field")
-        self.add_tag("building", "unit", "selectable", "can_capture")
+        self.add_tag("building", "unit", "selectable", "can_capture", "good")
 
     def start(self) -> None:
         """start"""
