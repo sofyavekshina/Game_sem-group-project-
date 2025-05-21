@@ -13,4 +13,5 @@ if __name__ == "__main__":
     else:
         subprocess.run(["rm", "-f", "documentation/*.html"], check=True)
         subprocess.run(["python3", "-m", "pydoc", "-w", "./"], check=True)
+        subprocess.run(["ls", "-l"], check=True)
         subprocess.run(["mv", "*.html", "documentation/"], check=True, shell=True)
