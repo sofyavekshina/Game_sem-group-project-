@@ -176,3 +176,9 @@ class Building(ImageObject):
             self.color = self.selected_color
         else:
             self.color = self.usual_color
+
+    def get_hp(self):
+        return self.health
+    
+    def change_hp(self, delta):
+        self.health += delta

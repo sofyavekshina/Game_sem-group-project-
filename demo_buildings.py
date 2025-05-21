@@ -20,7 +20,10 @@ from field.field import Field
 from coins.coins import CoinCounter
 from buildings.buildings import Building
 from buildings.build_menu import BuildButtonText, BuildMenu, SellBuilding
-
+from mushrooms.population_manager import MushroomPopulationManager
+from mushrooms import get_coefficient
+from moving import get
+import g_field
 
 class Selectable(RectObject):
     """Класс прямоугольника, который можно выбрать"""
@@ -64,14 +67,15 @@ def main() -> None:
 
     manager = SceneManager()
     fpsmanager = FPSmanager()
-    fpsmanager.set_fps(60)
+    fpsmanager.set_fps(30)
     fpsmanager.rare_event_frames = 5
+    mushroomsmanager = MushroomPopulationManager(g_field.scene1)
 
-    scene1 = Scene(name="scene1", camera=Camera(size=window_size))
+    #scene1 = Scene(name="scene1", camera=Camera(size=window_size))
 
-    scene1.objects.add(Field(field_size=Vector2Int(x, y)))
-    for _ in range((x + y) // 2 + 1):
-        scene1.objects.add(
+    g_field.scene1.objects.add(Field(field_size=Vector2Int(x, y)))
+    """for _ in range((x + y) // 2 + 1):
+        g_field.scene1.objects.add(
             Selectable(
                 name="rect",
                 position=Vector2(
@@ -80,11 +84,11 @@ def main() -> None:
                 size=Vector2(15, 15),
                 color=[233, 67, 105, 255],
             )
-        )
-    scene1.objects.add(
+        )"""
+    g_field.scene1.objects.add(
         CameraMover(max_scale=4, min_scale=1.5, max_bound=Vector2(16 * x, 16 * y))
     )
-    scene1.uiobjects.add(CoinCounter(position=Vector2(window_size.x - 350, 15)))
+    g_field.scene1.uiobjects.add(CoinCounter(position=Vector2(window_size.x - 350, 15)))
 
     sell_button = SellBuilding(
         Vector2(window_size.x - 60, window_size.y - 60),
@@ -92,12 +96,12 @@ def main() -> None:
         [230, 100, 100, 255],
     )
     sell_button.text.position -= Vector2(14, 9)
-    scene1.uiobjects.add(sell_button, False)
+    g_field.scene1.uiobjects.add(sell_button, False)
 
     build_menu = BuildMenu(button_size=70, border_size=5)
     build_menu.position = Vector2(10, window_size.y - 10 - build_menu.size.y)
 
-    manager.add_scene(scene1)
+    manager.add_scene(g_field.scene1)
     manager.change_scene("scene1")
 
     build_menu.add_building(
@@ -166,10 +170,11 @@ def main() -> None:
             text_color=[0, 0, 0, 255],
         ),
     )
-    scene1.uiobjects.add(build_menu, False)
-
+    g_field.scene1.uiobjects.add(build_menu, False)
+    get.request("new", scene = g_field.scene1)
     while not pyray.window_should_close():
         if fpsmanager.tick():
+            mushroomsmanager.update()
             manager.current_scene.update()
             pyray.begin_drawing()
             pyray.clear_background((0, 0, 0, 255))
@@ -178,4 +183,10 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    get_coefficient.request("start")
+    get.request("start")
+    try:
+        main()
+    finally:
+        get_coefficient.request("stop")
+        get.request("stop")
