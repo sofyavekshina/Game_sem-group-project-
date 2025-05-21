@@ -50,7 +50,7 @@ class TestTransition(unittest.TestCase):
     def test_complete_forward(self):
         """Тест завершения перехода вперед"""
         self.transition.start(forward=True)
-        self.transition.update(1.5)  # Больше чем duration
+        self.transition.update(1.5)
         self.assertFalse(self.transition.active)
         self.assertTrue(self.transition.complete)
         self.assertEqual(self.transition.timer, 1.0)
@@ -58,17 +58,15 @@ class TestTransition(unittest.TestCase):
     def test_complete_backward(self):
         """Тест завершения перехода назад"""
         self.transition.start(forward=False)
-        self.transition.update(1.1)  # Больше чем duration
+        self.transition.update(1.1)
         self.assertFalse(self.transition.active)
         self.assertTrue(self.transition.complete)
         self.assertEqual(self.transition.timer, 0.0)
 
     def test_get_alpha_inactive(self):
         """Тест получения альфа-канала для неактивного перехода"""
-        # Неактивный переход вперед
         self.assertEqual(self.transition.get_alpha(), 0)
 
-        # Неактивный переход назад
         self.transition.direction = -1
         self.assertEqual(self.transition.get_alpha(), 1)
 
@@ -84,7 +82,6 @@ class TestTransition(unittest.TestCase):
 
     def test_draw_base(self):
         """Тест отрисовки базового перехода (должен быть пустым)"""
-        # Просто проверяем, что метод существует и не падает
         self.transition.draw(800, 600)
 
 
@@ -103,30 +100,28 @@ class TestFadeTransition(unittest.TestCase):
     def test_draw_active_forward(self, mock_draw_rectangle):
         """Тест отрисовки активного fade-перехода вперед"""
         self.fade.start(forward=True)
-        self.fade.update(0.25)  # Половина перехода
+        self.fade.update(0.25)
 
         self.fade.complete = True
         self.fade.draw(800, 600)
 
-        # Проверяем вызов draw_rectangle с правильными параметрами
         self.mock_pr.draw_rectangle.assert_not_called()
 
     @patch("pyray.draw_rectangle")
     def test_draw_active_backward(self, mock_draw_rectangle):
         """Тест отрисовки активного fade-перехода назад"""
         self.fade.start(forward=False)
-        self.fade.update(0.25)  # Половина перехода
+        self.fade.update(0.25)
 
         self.fade.draw(800, 600)
 
-        # Проверяем вызов draw_rectangle с правильными параметрами
         self.mock_pr.draw_rectangle.assert_not_called()
 
     @patch("pyray.draw_rectangle")
     def test_draw_complete(self, mock_draw_rectangle):
         """Тест отрисовки завершенного fade-перехода"""
         self.fade.start(forward=True)
-        self.fade.update(0.6)  # Больше чем duration
+        self.fade.update(0.6)
 
         self.fade.draw(800, 600)
         self.mock_pr.draw_rectangle.assert_not_called()
@@ -147,11 +142,10 @@ class TestSlideTransition(unittest.TestCase):
         """Тест отрисовки slide-перехода вправо"""
         slide = SlideTransition(duration=1.0, direction="right")
         slide.start(forward=True)
-        slide.update(0.5)  # Половина перехода
+        slide.update(0.5)
 
         slide.draw(800, 600)
 
-        # Проверяем вызов draw_rectangle с правильными параметрами
         self.mock_pr.draw_rectangle.assert_not_called()
 
     @patch("pyray.draw_rectangle")
@@ -159,11 +153,10 @@ class TestSlideTransition(unittest.TestCase):
         """Тест отрисовки slide-перехода влево"""
         slide = SlideTransition(duration=1.0, direction="left")
         slide.start(forward=True)
-        slide.update(0.25)  # Четверть перехода
+        slide.update(0.25)
 
         slide.draw(800, 600)
 
-        # Проверяем вызов draw_rectangle с правильными параметрами
         self.mock_pr.draw_rectangle.assert_not_called()
 
     @patch("pyray.draw_rectangle")
@@ -171,11 +164,10 @@ class TestSlideTransition(unittest.TestCase):
         """Тест отрисовки slide-перехода вниз"""
         slide = SlideTransition(duration=1.0, direction="down")
         slide.start(forward=True)
-        slide.update(0.75)  # 3/4 перехода
+        slide.update(0.75)
 
         slide.draw(800, 600)
 
-        # Проверяем вызов draw_rectangle с правильными параметрами
         self.mock_pr.draw_rectangle.assert_not_called()
 
     @patch("pyray.draw_rectangle")
@@ -183,11 +175,10 @@ class TestSlideTransition(unittest.TestCase):
         """Тест отрисовки slide-перехода вверх"""
         slide = SlideTransition(duration=1.0, direction="up")
         slide.start(forward=True)
-        slide.update(0.1)  # 10% перехода
+        slide.update(0.1)
 
         slide.draw(800, 600)
 
-        # Проверяем вызов draw_rectangle с правильными параметрами
         self.mock_pr.draw_rectangle.assert_not_called()
 
     @patch("pyray.draw_rectangle")
@@ -195,11 +186,10 @@ class TestSlideTransition(unittest.TestCase):
         """Тест отрисовки slide-перехода назад"""
         slide = SlideTransition(duration=1.0, direction="right")
         slide.start(forward=False)
-        slide.update(0.3)  # 30% перехода назад
+        slide.update(0.3)
 
         slide.draw(800, 600)
 
-        # Проверяем вызов draw_rectangle с правильными параметрами
         self.mock_pr.draw_rectangle.assert_not_called()
 
 

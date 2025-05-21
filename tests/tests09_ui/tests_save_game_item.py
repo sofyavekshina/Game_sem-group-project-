@@ -33,7 +33,6 @@ class TestSaveGameItem(unittest.TestCase):
             on_select=self.on_select_mock,
         )
 
-        # Патчим необходимые зависимости
         self.pr_patch = patch("ui.save_game_item.pr")
         self.mock_pr = self.pr_patch.start()
 
@@ -86,12 +85,12 @@ class TestSaveGameItem(unittest.TestCase):
     def test_update_hover(self, mock_frame_time):
         """Тестирование обновления при наведении"""
         mock_frame_time.return_value = 0.1
-        mouse_pos = Vector2(150, 250)  # Внутри элемента
+        mouse_pos = Vector2(150, 250)
 
         self.item.update(mouse_pos)
 
         self.assertTrue(self.item.hovered)
-        self.assertAlmostEqual(self.item.hover_animation_time, 0.5)  # 0.1 * 5.0
+        self.assertAlmostEqual(self.item.hover_animation_time, 0.5)
 
     @patch("ui.save_game_item.pr.get_frame_time")
     def test_update_unhover(self, mock_frame_time):
@@ -100,11 +99,11 @@ class TestSaveGameItem(unittest.TestCase):
         self.item.hovered = True
         self.item.hover_animation_time = 1.0
 
-        mouse_pos = Vector2(50, 150)  # Вне элемента
+        mouse_pos = Vector2(50, 150)
         self.item.update(mouse_pos)
 
         self.assertFalse(self.item.hovered)
-        self.assertAlmostEqual(self.item.hover_animation_time, 0.5)  # 1.0 - 0.1 * 5.0
+        self.assertAlmostEqual(self.item.hover_animation_time, 0.5)
 
     @patch("ui.save_game_item.pr.draw_rectangle")
     @patch("ui.save_game_item.pr.draw_rectangle_lines")
@@ -114,11 +113,10 @@ class TestSaveGameItem(unittest.TestCase):
         """Тестирование отрисовки элемента"""
         self.item.draw()
 
-        # Проверяем основные вызовы отрисовки
-        mock_rect.assert_called()  # Фон элемента
-        mock_circle.assert_called()  # Звезды
-        mock_lines.assert_called()  # Рамка
-        mock_text.assert_called()  # Текст
+        mock_rect.assert_called()
+        mock_circle.assert_called()
+        mock_lines.assert_called()
+        mock_text.assert_called()
 
     @patch("ui.save_game_item.pr.draw_rectangle")
     @patch("ui.save_game_item.pr.draw_rectangle_lines")
@@ -131,11 +129,10 @@ class TestSaveGameItem(unittest.TestCase):
 
         self.item.draw()
 
-        # Проверяем, что эффекты наведения применены
         args, _ = mock_rect.call_args
         self.assertGreater(
             args[1], self.item.bg_color[3]
-        )  # Проверяем увеличение прозрачности
+        )
 
 
 if __name__ == "__main__":

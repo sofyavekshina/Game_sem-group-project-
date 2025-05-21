@@ -5,8 +5,8 @@ import pyray
 
 class FontSizeCollection:
     '''коллекция шрифтов'''
-    def __init__(self, fonts: dict[int, pyray.Font] | None = None):
-        self.__fonts: dict[int, pyray.Font] = fonts or {}
+    def __init__(self, fonts: dict[int, 'pyray.Font'] | None = None):
+        self.__fonts: dict[int, 'pyray.Font'] = fonts or {}
 
     def __del__(self):
         for i in self.__fonts.values():
@@ -27,7 +27,7 @@ class FontSizeCollection:
     def __getitem__(self, size: int):
         return self.__fonts[size]
 
-    def __setitem__(self, size: int, font: pyray.Font):
+    def __setitem__(self, size: int, font: 'pyray.Font'):
         if size in self:
             return
         self.__fonts[size] = font
@@ -47,7 +47,7 @@ class FontManager:
         return cls.__instance
 
     def __init__(self):
-        self.__fonts: dict[str, dict[int, pyray.Font]]
+        self.__fonts: dict[str, dict[int, 'pyray.Font']]
 
     def __getitem__(self, path: str):
         return self.__fonts[path]
