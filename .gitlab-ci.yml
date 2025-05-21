@@ -115,15 +115,6 @@ before_script:
 #       exit 0
 stages:
   - generate
-  - commit
-
-generate_docs:
-  stage: generate
-  script:
-    - python create_doc.py
-  artifacts:
-    paths:
-      - .
 
 commit_changes:
   stage: commit
@@ -134,6 +125,7 @@ commit_changes:
     - cd ./temp_repo
   script:
     - ls -l
+    - python create_doc.py
     - git add .
     - |
       if [ -n "$(git status --porcelain)" ]; then
