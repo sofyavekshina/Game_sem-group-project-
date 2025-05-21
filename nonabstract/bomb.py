@@ -1,6 +1,6 @@
 from baselogic.scene import SceneManager
 from buildings.buildings import Building
-from units.units import BaseUnit
+from units.units import BaseUnit, AbstractUnit
 
 
 class Bomb(Building):
@@ -12,12 +12,16 @@ class Bomb(Building):
             self.blast_radius * self.field.tile_size.x
         ) ** 2  # оптимизация (корни сложно)
         for i in SceneManager().current_scene.objects:
-            if not isinstance(i, BaseUnit):
+            print(i.name)
+            if not isinstance(i, AbstractUnit):
                 continue
+            print(f"finally: {i.name}")
             p1 = i.position
             p2 = self.position
             if (p1.x - p2.x) ** 2 + (p1.y - p2.y) ** 2 <= square_dist:
+                print(f"FINALLY: {i.name}", end = "")
                 i.change_hp(-self.blast_power)
+                print(i.get_hp())
         self.destroy()
 
         # TODO: звук бубух

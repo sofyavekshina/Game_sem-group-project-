@@ -29,7 +29,7 @@ class Creature(ImageObject, units.AbstractUnit):
         self.max_hp = kwargs["max_hp"]
         self.hp : int = self.max_hp
         self.speed = kwargs["speed"]
-        self.restoring_speed = kwargs["restoring_speed"]
+        self.restoring_speed = 1 #kwargs["restoring_speed"]
         self.collider = kwargs["collider"]
         units.AbstractUnit.__init__(
             self,
@@ -64,7 +64,8 @@ class Creature(ImageObject, units.AbstractUnit):
 
     def end(self):
         '''завершение'''
-        ImageObject.end()
+        ImageObject.end(self)
+        self.tags.add("delete")
 
     def change_hp(self, delta_hp : int) -> None:
         '''изменение хп
@@ -72,11 +73,13 @@ class Creature(ImageObject, units.AbstractUnit):
         Args:
             delta_hp (int): на сколько единиц меняем хп
         '''
+        #print(f"CHANGE {self.name} ", end = "")
         self.hp += delta_hp
         if self.hp > self.max_hp:
             self.hp = self.max_hp
         elif self.hp < 0:
             self.hp = 0
+        #print(self.hp)
 
     def get_hp(self) -> int:
         '''Получить хп
@@ -135,10 +138,12 @@ class Mushroom(Creature):
 
     def update(self):
         '''проверка/тик'''
+        if self.hp <= 0:
+            self.end()
         for i in self.actions:
             i.tick(unit = self)
-        if rand() < probability_per_frame(1, self.restoring_speed):
-            self.change_hp(1)
+        #if rand() < probability_per_frame(1, self.restoring_speed):
+        #    self.change_hp(1)
         if self.is_aggresive:
             return
         if rand() < probability_per_frame(0.1, 3):
