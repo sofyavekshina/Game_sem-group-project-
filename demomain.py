@@ -7,7 +7,7 @@ import pyray
 import time
 sys.path.append(os.getcwd())
 from baselogic.colliders import Collider
-from baselogic.math import Vector2, Vector2Int
+from baselogic.math import Vector2, Vector2Int, vector2_to_vector2int
 from baselogic.objects import Camera, RectObject
 from baselogic.render import PyrayRenderRect
 from baselogic.scene import Scene, SceneManager
@@ -38,6 +38,8 @@ class Selectable(RectObject):
         )
         self.hp = hp
         self.add_tag("unit", "selectable")
+        #print(position/ Vector2(16, 16))
+        #g_field.scene1.objects.get_first_by_name("field").change_passability_rect(vector2_to_vector2int(position/ Vector2(16, 16)) , Vector2Int(1, 1), 0)
 
     def update(self):
         if self.check_tag("selected"):
@@ -73,19 +75,20 @@ def main() -> None:
     fpsmanager.rare_event_frames = 5
 
     g_field.scene1.objects.add(Field(field_size=Vector2Int(x, y)))
-    #sssssg_field.scene1.objects.add(Walker())
+    #g_field.scene1.objects.add(Walker())
     for _ in range((x + y) // 2 + 1):
         g_field.scene1.objects.add(
             Selectable(
                 name="rect",
                 position=Vector2(
-                    randint(0, x - 1) * 16 + 1, randint(0, y - 1) * 16 + 1
+                    randint(0, x - 1) * 16, randint(0, y - 1) * 16
                 ),
                 size=Vector2(15, 15),
                 color=[233, 67, 105, 255],
-                tags = {"unit", "can_capture", "good"}
+                tags = {"unit", "can_capture", "good", "building"}
             ), 
         )
+        
     g_field.scene1.objects.add(
         CameraMover(max_scale=4, min_scale=1.5, max_bound=Vector2(16 * x, 16 * y))
     )

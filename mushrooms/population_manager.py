@@ -23,7 +23,7 @@ def find_spawn() -> Vector2:
     max_y = field.field_size.y
     passmap = field.get_map()
     while True:
-        vector = Vector2Int(randint(0, max_x), randint(0, max_y))
+        vector = Vector2Int(randint(0, max_x - 1), randint(0, max_y - 1))
         #gameobject = GameObject(position=vector, collider=Collider(position=vector), size=Vector2(1, 1))
         #if not g_field.scene1.camera.check_object(gameobject) and passmap[vector.x][vector.y] == 1:
         if passmap[vector.x][vector.y] == 1:
@@ -86,9 +86,9 @@ class MushroomPopulationManager(AbstractPopulationManager):
         position : Vector2 = find_spawn()
         chance = rand()
         creature : Creature
-        if chance <= 0.4:
+        if chance <= 0: #0.4
             creature = Walker(self.display, position)
-        elif chance <= 0.7:
+        elif chance <= 0: #0.7
             creature = Longlegger(self.display, position)
         else:
             creature = Slider(self.display, position)

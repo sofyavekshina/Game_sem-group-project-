@@ -13,6 +13,7 @@ from baselogic.colliders import Collider
 from items.items import AbstractItem
 from units.action import AbstractAction
 from baselogic.fps import FPSmanager
+import g_field
 
 class AbstractProjectile(abc.ABC):
 
@@ -245,10 +246,11 @@ class MovingBehaviour(AbstractAction):
             self.last_move[unit] = datetime.now()
         from moving.get import request
         self.moveto[unit] = to
+        field = g_field.scene1.objects.get_first_by_name("field")
         self.path[unit] = request("path",
-                                start = vector2_to_vector2int(unit.position / Vector2(16, 16)),
+                                start = vector2_to_vector2int(unit.position / field.tile_size),
                                 finish = self.moveto[unit],
-                                field_size = Vector2Int(63, 63),
+                                field_size = field.field_size,
                                 )
         self.step_id[unit] = 0
         if unit not in self.last_move:
@@ -260,7 +262,6 @@ class MovingBehaviour(AbstractAction):
 
     def tick(self, unit: AbstractUnit) -> str:
         from moving.get import request
-        import g_field
         field = g_field.scene1.objects.get_first_by_name("field")
         #print(field.passability_changed)
         if field.passability_changed:
@@ -274,7 +275,7 @@ class MovingBehaviour(AbstractAction):
         if self.last_move[unit] + timedelta(seconds = 1 / unit.speed) <= datetime.now():
             self.step_id[unit] += 1
             new_coordinate = self.path[unit][self.step_id[unit]]
-            unit.position = Vector2(new_coordinate.x * 16, new_coordinate.y * 16)
+            unit.position = Vector2(new_coordinate.x, new_coordinate.y) * field.tile_size
             self.last_move[unit] = datetime.now()
         return "ok"
 
@@ -313,8 +314,8 @@ class MushroomAi(AbstractAi):
         self.shooting = ShootingBehaviour()
 
     def action(self, unit: AbstractUnit):
-        import g_field
         scene = g_field.scene1
+        field = scene.objects.get_first_by_name("field")
         #print(unit.is_aggresive)
         if unit.is_aggresive:
             #print(type(self.attacked_unit[unit]))
@@ -324,7 +325,7 @@ class MushroomAi(AbstractAi):
             attacked_units : GameObjectList = scene.objects.get_all_by_tag("can_capture")
             attacked_units.shuffle()
             for u in attacked_units:
-                if check_passability_to(vector2_to_vector2int(u.position // Vector2(16, 16)), 1, self.moving, unit):
+                if check_passability_to(vector2_to_vector2int(u.position // field.tile_size), 1, self.moving, unit):
                     self.attacked_unit[unit] = u
                     self.mood[unit] = "walking"
                     #print("find", str(u.position))
@@ -336,7 +337,7 @@ class MushroomAi(AbstractAi):
             else:
                 #print("gg")
                 from moving.get import request
-                to = request("finish", start = vector2_to_vector2int(unit.position / Vector2(16, 16)), field_size = Vector2Int(63, 63))
+                to = request("finish", start = vector2_to_vector2int(unit.position / field.tile_size), field_size = field.field_size)
                 if to == -1:
                     self.mood[unit] = "standing"
                 else:
@@ -474,17 +475,22 @@ class Projectile(AbstractProjectile, ImageObject):
         ImageObject.start(self)
 
     def update(self):
-        #print(self.__distance)
+        #print(self.__distance, self.__distance <= 0, self.__distance == 0)
         if self.__distance <= 0:
+            #print("gg")
             if self.last_time_error is None:
+                #print("GG-if")
                 self.last_time_error = datetime.now()
             elif self.last_time_error + timedelta(seconds = 1) <= datetime.now(): # <- очень очень большой костыль
                 self.end()
-                #print("gg")
-
+                #print("GG-elif")
+            return
+        #print("jj")
+        #print(self.__speed)
         x_distance = self.__aim.x - self.position.x
         y_distance = self.__aim.y - self.position.y
         distance = sqrt(x_distance**2 + y_distance**2)
+        #print(x_distance**2, y_distance**2)
         delta_x = x_distance / distance * self.__speed
         delta_y = y_distance / distance * self.__speed
         self.position.x += delta_x
