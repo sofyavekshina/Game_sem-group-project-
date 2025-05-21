@@ -116,8 +116,8 @@ before_script:
 stages:
   - generate
 
-commit_changes:
-  stage: commit
+generate:
+  stage: generate
   before_script:
     - git config --global user.email "ci-bot@example.com"
     - git config --global user.name "CI Bot"
