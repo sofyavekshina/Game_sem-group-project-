@@ -5,12 +5,12 @@
 """
 if __name__ == "__main__":
     import subprocess
-    import sys
-    if sys.platform.startswith('win'):
+    import os
+    if os.name == "nt":
         subprocess.run(["cmd", "/c", "del", "/q", "documentation\\*"], shell=True)
         subprocess.run(["python", "-m", "pydoc", "-w", ".\\"])
         subprocess.run(["cmd", "/c", "move", "*.html", "documentation"], shell=True)
     else:
-        subprocess.run(["rm", "-rf", "documentation/*"])
-        subprocess.run(["python","-m","pydoc","-w","./"])
-        subprocess.run(["mv", "*.html", "documentation"])
+        subprocess.run(["rm", "-f", "documentation/*.html"], check=True)
+        subprocess.run(["python3", "-m", "pydoc", "-w", "./"], check=True)
+        subprocess.run(["mv", "*.html", "documentation/"], check=True)
