@@ -6,7 +6,17 @@ from datetime import datetime
 from typing import TextIO, Optional, Callable
 from functools import wraps
 from pathlib import Path
+from enum import Enum
 
+class LogLevel(Enum):
+    CRITICAL = 50
+    FATAL = CRITICAL
+    ERROR = 40
+    WARNING = 30
+    WARN = WARNING
+    INFO = 20
+    DEBUG = 10
+    NOTSET = 0
 
 class Logger:
     _instance: Optional["Logger"] = None
@@ -76,43 +86,38 @@ class Logger:
 
     def log_function(
         self,
-        func: Optional[Callable] = None,
-        *,
         log_args: bool = False,
         log_result: bool = False,
+        func: Optional[Callable] = None,
     ) -> Callable:
         """Декоратор для логирования вызовов функций
 
         Args:
-            func (Optional[Callable], optional): Функция. Defaults to None.
             log_args (bool, optional): Логировать ли вызов. Defaults to False.
             log_result (bool, optional): Логировать ли возвращаемый результат. Defaults to False.
         """
         if func is None:
-            return lambda f: self.log_function(
-                f, log_args=log_args, log_result=log_result
-            )
+            return lambda f: self.log_function(log_args, log_result,f)
 
-        @wraps(func)
         def wrapper(*args, **kwargs):
             if log_args:
-                args_repr = [repr(a) for a in args]
-                kwargs_repr = [f"{k}={v!r}" for k, v in kwargs.items()]
-                signature = ", ".join(args_repr + kwargs_repr)
+                args_repr = ", ".join(map(repr,args))
+                kwargs_repr = ", ".join(map(lambda k,v:f"{k}={v!r}",kwargs))
+                if len(kwargs_repr)==0:
+                    signature = args_repr
+                elif len(args_repr)==0:
+                    signature = kwargs_repr
+                else:
+                    signature = f"{args_repr}, {kwargs_repr}"
                 self._logger.info(
-                    f"Calling {func.__name__}({log_unknown_objects(signature)})"
+                    f"Calling {func.__name__}({signature})"
                 )
             try:
 
                 result = func(*args, **kwargs)
-
                 if log_result:
                     self._logger.info(
-                        f"Function '{func.__name__}' returned: {log_unknown_objects(result)}"
-                    )
-                else:
-                    self._logger.info(
-                        f"Function '{func.__name__}' completed successfully"
+                        f"Function '{func.__name__}' returned: {repr(result)}"
                     )
 
                 return result
@@ -122,109 +127,31 @@ class Logger:
 
         return wrapper
 
-    def log_error(
-        self, func: Optional[Callable] = None, *, log_args: bool = False
-    ) -> Callable:
-        """Декоратор для логирования только ошибок
-
-        Args:
-            func (Optional[Callable], optional): Функция. Defaults to None.
-            log_args (bool, optional): Логировать ли вызов, если будет ошибка. Defaults to False.
-        """
-        if func is None:
-            return lambda f: self.log_error(f, log_args=log_args)
-
-        @wraps(func)
-        def wrapper(*args, **kwargs):
-            try:
-                return func(*args, **kwargs)
-            except Exception as e:
-                if log_args:
-                    args_repr = [repr(a) for a in args]
-                    kwargs_repr = [f"{k}={v!r}" for k, v in kwargs.items()]
-                    signature = ", ".join(args_repr + kwargs_repr)
-                    self._logger.info(
-                        f"Calling {func.__name__}({log_unknown_objects(signature)})"
-                    )
-                self._logger.error(f"Error in {func.__name__}: {str(e)}", exc_info=True)
-                raise
-
-        return wrapper
-
-    def log_message(self, message: str, level: str = "info"):
+    def log_message(self, message: str, level: LogLevel = LogLevel.INFO):
         """Логирование произвольного сообщения"""
-        level = level.lower()
-        if level == "debug":
-            self._logger.debug(message)
-        elif level == "info":
-            self._logger.info(message)
-        elif level == "warning":
-            self._logger.warning(message)
-        elif level == "error":
-            self._logger.error(message)
-        elif level == "critical":
+        if level.value>=LogLevel.CRITICAL.value:
             self._logger.critical(message)
-        else:
-            self._logger.info(message)
+            return
+        [self._logger.debug,self._logger.info,
+         self._logger.warning,self._logger.error][level.value//10-1](message)
 
+    def set_level(self,level: LogLevel):
+        self._logger.setLevel(level.value)
     @property
     def log_file(self):
         return self._log_file
 
 
-logger = Logger()
+if __name__ == "__main__":
+    l = Logger()
+    l2 = Logger()
+    l2.set_level(LogLevel.DEBUG)
+    l.log_message(l is l2,LogLevel.CRITICAL)
 
-
-def safe_repr(obj) -> str:
-    """
-    Универсальное представление объекта с обработкой всех типов:
-    - Сначала пытается использовать repr()
-    - Если возникает исключение, использует str()
-    - Если и это не работает, возвращает информацию о типе
-    - Обрезает слишком длинные строки
-    """
-    try:
-        # Пробуем repr() сначала
-        result = repr(obj)
-        return result
-    except Exception:
-        try:
-            result = str(obj)
-            return f"[str] {result}"
-        except Exception:
-            return f"<unrepresentable object of type {type(obj)}>"
-
-
-def log_unknown_objects(*args):
-    """
-    Логирует произвольные объекты с безопасным преобразованием в строку
-    """
-    parts = []
-    for obj in args:
-        if isinstance(obj, (list, tuple, set, dict)):
-            parts.append(process_collection(obj))
-        else:
-            parts.append(safe_repr(obj))
-
-    return " ".join(parts)
-
-
-def process_collection(collection) -> str:
-    """Обработка вложенных коллекций"""
-    if isinstance(collection, dict):
-        items = [f"{safe_repr(k)}: {safe_repr(v)}" for k, v in collection.items()]
-        return "{" + ", ".join(items) + "}"
-    elif isinstance(collection, (list, tuple, set)):
-        opener = (
-            "["
-            if isinstance(collection, list)
-            else "(" if isinstance(collection, tuple) else "{"
-        )
-        closer = (
-            "]"
-            if isinstance(collection, list)
-            else ")" if isinstance(collection, tuple) else "}"
-        )
-        items = [safe_repr(item) for item in collection]
-        return opener + ", ".join(items) + closer
-    return safe_repr(collection)
+    @l.log_function()
+    def add(a,b):
+        return a+b
+    
+    add(4,6)
+    add("hi"," abc")
+    add(4,"abc")
