@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Python: module engine.pyreyadapter</title>
+</head><body>
+
+<table class="heading">
+<tr class="heading-text decor">
+<td class="title">&nbsp;<br><strong class="title"><a href="engine.html" class="white">engine</a>.pyreyadapter</strong></td>
+<td class="extra"><a href=".">index</a><br><a href="file:/builds/2024-2025/online/s112/game_sem_proj_group1/temp_repo/engine/pyreyadapter.py">/builds/2024-2025/online/s112/game_sem_proj_group1/temp_repo/engine/pyreyadapter.py</a></td></tr></table>
+    <p><span class="code">Адаптер&nbsp;pyray</span></p>
+<p>
+<table class="section">
+<tr class="decor pkg-content-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Modules</strong></td></tr>
+    
+<tr><td class="decor pkg-content-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><table><tr><td class="multicolumn"><a href="pyray.html">pyray</a><br>
+</td><td class="multicolumn"></td><td class="multicolumn"></td><td class="multicolumn"></td></tr></table></td></tr></table><p>
+<table class="section">
+<tr class="decor index-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Classes</strong></td></tr>
+    
+<tr><td class="decor index-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><dl>
+<dt class="heading-text"><a href="engine.preengine.html#PREngine">engine.preengine.PREngine</a>(<a href="abc.html#ABC">abc.ABC</a>)
+</dt><dd>
+<dl>
+<dt class="heading-text"><a href="engine.pyreyadapter.html#PyRayAdapter">PyRayAdapter</a>
+</dt></dl>
+</dd>
+</dl>
+ <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="PyRayAdapter">class <strong>PyRayAdapter</strong></a>(<a href="engine.preengine.html#PREngine">engine.preengine.PREngine</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code">Адаптер&nbsp;pyray<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn"><dl><dt>Method resolution order:</dt>
+<dd><a href="engine.pyreyadapter.html#PyRayAdapter">PyRayAdapter</a></dd>
+<dd><a href="engine.preengine.html#PREngine">engine.preengine.PREngine</a></dd>
+<dd><a href="abc.html#ABC">abc.ABC</a></dd>
+<dd><a href="builtins.html#object">builtins.object</a></dd>
+</dl>
+<hr>
+Methods defined here:<br>
+<dl><dt><a name="PyRayAdapter-begin_drawing"><strong>begin_drawing</strong></a>(self)</dt><dd><span class="code">Настройка&nbsp;холста,&nbsp;чтобы&nbsp;начать&nbsp;рисовать</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-clear_background"><strong>clear_background</strong></a>(self, color)</dt><dd><span class="code">Установить&nbsp;цвет&nbsp;фона&nbsp;(цвет&nbsp;очистки&nbsp;буфера&nbsp;кадра)</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-close_window"><strong>close_window</strong></a>(self)</dt><dd><span class="code">закрыть&nbsp;окно</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-draw_circle"><strong>draw_circle</strong></a>(self, x, y, radius, color)</dt><dd><span class="code">нарисовать&nbsp;круг&nbsp;цвета&nbsp;color,&nbsp;радиуса&nbsp;radius<br>
+с&nbsp;центром&nbsp;в&nbsp;x,&nbsp;y</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-draw_circle_lines"><strong>draw_circle_lines</strong></a>(self, x, y, radius, color)</dt><dd><span class="code">нарисовать&nbsp;окружность&nbsp;цвета&nbsp;color,&nbsp;радиуса&nbsp;radius<br>
+с&nbsp;центром&nbsp;в&nbsp;x,&nbsp;y</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-draw_ellipse"><strong>draw_ellipse</strong></a>(self, x, y, width, height, color)</dt><dd><span class="code">нарисовать&nbsp;элипс&nbsp;цвета&nbsp;color,&nbsp;высотой&nbsp;height,<br>
+шириной&nbsp;width&nbsp;и&nbsp;с&nbsp;центром&nbsp;в&nbsp;x,&nbsp;y</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-draw_ellipse_lines"><strong>draw_ellipse_lines</strong></a>(self, x, y, width, height, color)</dt><dd><span class="code">нарисовать&nbsp;элипс&nbsp;из&nbsp;линий&nbsp;цвета&nbsp;color,&nbsp;высотой&nbsp;height,<br>
+шириной&nbsp;width&nbsp;и&nbsp;с&nbsp;центром&nbsp;в&nbsp;x,&nbsp;y</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-draw_line"><strong>draw_line</strong></a>(self, start_x, start_y, end_x, end_y, color)</dt><dd><span class="code">нарисовать&nbsp;отрезок&nbsp;цвета&nbsp;color,<br>
+начинающийся&nbsp;в&nbsp;(start_x,&nbsp;start_y)&nbsp;и&nbsp;заканчивающий&nbsp;в&nbsp;(end_x,&nbsp;end_y)</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-draw_line_thickness"><strong>draw_line_thickness</strong></a>(self, start_x, start_y, end_x, end_y, thickness, color)</dt><dd><span class="code">нарисовать&nbsp;отрезок&nbsp;толщиной&nbsp;thickness&nbsp;цвета&nbsp;color,<br>
+начинающийся&nbsp;в&nbsp;(start_x,&nbsp;start_y)&nbsp;и&nbsp;заканчивающий&nbsp;в&nbsp;(end_x,&nbsp;end_y)</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-draw_pixel"><strong>draw_pixel</strong></a>(self, x, y, color)</dt><dd><span class="code">нарисовать&nbsp;пиксель&nbsp;цвета&nbsp;color&nbsp;в&nbsp;координатах&nbsp;(x,&nbsp;y)</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-draw_poly"><strong>draw_poly</strong></a>(self, center_x, center_y, sides, radius, rotation, color)</dt><dd><span class="code">нарисовать&nbsp;правильный&nbsp;многоугольник&nbsp;цвета&nbsp;color&nbsp;под&nbsp;углом&nbsp;rotation<br>
+с&nbsp;sides&nbsp;сторонами,&nbsp;радиуса&nbsp;описанной&nbsp;окружности&nbsp;radius&nbsp;с&nbsp;центром&nbsp;в&nbsp;(center_x,&nbsp;center_y)</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-draw_poly_lines"><strong>draw_poly_lines</strong></a>(self, center_x, center_y, sides, radius, rotation, color)</dt><dd><span class="code">нарисовать&nbsp;правильный&nbsp;многоугольник&nbsp;из&nbsp;линий&nbsp;цвета&nbsp;color&nbsp;под&nbsp;углом&nbsp;rotation<br>
+с&nbsp;sides&nbsp;сторонами,&nbsp;радиуса&nbsp;описанной&nbsp;окружности&nbsp;radius&nbsp;с&nbsp;центром&nbsp;в&nbsp;(center_x,&nbsp;center_y)</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-draw_rectangle"><strong>draw_rectangle</strong></a>(self, x, y, width, height, color)</dt><dd><span class="code">нарисовать&nbsp;прямоугольник&nbsp;цвета&nbsp;color&nbsp;с&nbsp;левым&nbsp;верхним&nbsp;углов&nbsp;в&nbsp;(x,&nbsp;y),<br>
+шириной&nbsp;width,&nbsp;высотой&nbsp;height</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-draw_rectangle_lines"><strong>draw_rectangle_lines</strong></a>(self, x, y, width, height, color)</dt><dd><span class="code">нарисовать&nbsp;прямоугольник&nbsp;из&nbsp;линий&nbsp;цвета&nbsp;color&nbsp;с&nbsp;левым&nbsp;верхним&nbsp;углов&nbsp;в&nbsp;(x,&nbsp;y),<br>
+шириной&nbsp;width,&nbsp;высотой&nbsp;height</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-draw_rectangle_rounded"><strong>draw_rectangle_rounded</strong></a>(self, x, y, width, height, roundness, segments, color)</dt><dd><span class="code">нарисовать&nbsp;прямоугольник&nbsp;цвета&nbsp;color&nbsp;с&nbsp;левым&nbsp;верхним&nbsp;углов&nbsp;в&nbsp;(x,&nbsp;y),<br>
+шириной&nbsp;width,&nbsp;высотой&nbsp;height&nbsp;со&nbsp;скругленными&nbsp;краями:<br>
+коэффициент&nbsp;скругленности&nbsp;roundness,&nbsp;с&nbsp;segments&nbsp;сегментами</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-draw_rectangle_rounded_lines"><strong>draw_rectangle_rounded_lines</strong></a>(self, x, y, width, height, roundness, segments, line_thickness, color)</dt><dd><span class="code">нарисовать&nbsp;прямоугольник&nbsp;со&nbsp;скругленными&nbsp;краями&nbsp;<br>
+из&nbsp;линий&nbsp;толщиной&nbsp;line_thickness&nbsp;цвета&nbsp;color&nbsp;<br>
+с&nbsp;левым&nbsp;верхним&nbsp;углов&nbsp;в&nbsp;(x,&nbsp;y),&nbsp;шириной&nbsp;width,&nbsp;высотой&nbsp;height&nbsp;<br>
+коэффициент&nbsp;скругленности&nbsp;roundness,&nbsp;с&nbsp;segments&nbsp;сегментами</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-draw_ring"><strong>draw_ring</strong></a>(self, center_x, center_y, inner_radius, outer_radius, start_angle, end_angle, segments, color)</dt><dd><span class="code">нарисовать&nbsp;кольцо&nbsp;с&nbsp;цеторм&nbsp;в&nbsp;(center_x,&nbsp;center_y)&nbsp;цвета&nbsp;color,<br>
+состоящее&nbsp;из&nbsp;segments&nbsp;сегментов,&nbsp;<br>
+начинающееся&nbsp;под&nbsp;углом&nbsp;start_angle&nbsp;и&nbsp;заканчивающееся&nbsp;под&nbsp;углом&nbsp;end_angle,<br>
+с&nbsp;внутренним&nbsp;радиусом&nbsp;inner_radius&nbsp;и&nbsp;внешним&nbsp;-&nbsp;outer_radius</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-draw_ring_lines"><strong>draw_ring_lines</strong></a>(self, center_x, center_y, inner_radius, outer_radius, start_angle, end_angle, segments, color)</dt><dd><span class="code">нарисовать&nbsp;кольцо&nbsp;из&nbsp;линий&nbsp;с&nbsp;цеторм&nbsp;в&nbsp;(center_x,&nbsp;center_y)&nbsp;цвета&nbsp;color,<br>
+состоящее&nbsp;из&nbsp;segments&nbsp;сегментов,&nbsp;<br>
+начинающееся&nbsp;под&nbsp;углом&nbsp;start_angle&nbsp;и&nbsp;заканчивающееся&nbsp;под&nbsp;углом&nbsp;end_angle,<br>
+с&nbsp;внутренним&nbsp;радиусом&nbsp;inner_radius&nbsp;и&nbsp;внешним&nbsp;-&nbsp;outer_radius</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-draw_text"><strong>draw_text</strong></a>(self, text, x, y, font_size, color)</dt><dd><span class="code">написать&nbsp;текст&nbsp;text&nbsp;с&nbsp;левым&nbsp;верхним&nbsp;углом&nbsp;в&nbsp;координатах&nbsp;(х,&nbsp;у)<br>
+размера&nbsp;font_size&nbsp;и&nbsp;цвета&nbsp;color</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-draw_text_centered"><strong>draw_text_centered</strong></a>(self, text, x, y, font_size, color)</dt><dd><span class="code">написать&nbsp;текст&nbsp;text&nbsp;с&nbsp;центром&nbsp;в&nbsp;координатах&nbsp;(х,&nbsp;у)<br>
+размера&nbsp;font_size&nbsp;и&nbsp;цвета&nbsp;color</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-draw_texture"><strong>draw_texture</strong></a>(self, texture, pos_x, pos_y, color)</dt><dd><span class="code">нарисовать&nbsp;текстуру&nbsp;texture&nbsp;цвета&nbsp;color<br>
+с&nbsp;верхним&nbsp;левым&nbsp;углом&nbsp;в&nbsp;(pos_x,&nbsp;pos_y)</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-draw_texture_ex"><strong>draw_texture_ex</strong></a>(self, texture, pos_x, pos_y, rotation, scale, color)</dt><dd><span class="code">нарисовать&nbsp;текстуру&nbsp;texture&nbsp;цвета&nbsp;color<br>
+с&nbsp;верхним&nbsp;левым&nbsp;углом&nbsp;в&nbsp;(pos_x,&nbsp;pos_y)&nbsp;под&nbsp;углом&nbsp;rotation<br>
+в&nbsp;соотношении&nbsp;с&nbsp;реальной&nbsp;картиной&nbsp;scale</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-draw_texture_rec"><strong>draw_texture_rec</strong></a>(self, texture, source_rec, pos_x, pos_y, color)</dt><dd><span class="code">Нариовать&nbsp;часть&nbsp;текстуры&nbsp;texture,&nbsp;обозначенную&nbsp;прямоугольником</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-draw_triangle"><strong>draw_triangle</strong></a>(self, x1, y1, x2, y2, x3, y3, color)</dt><dd><span class="code">нарисовать&nbsp;треугольник&nbsp;цвета&nbsp;color&nbsp;с&nbsp;вершинами&nbsp;в&nbsp;точках:<br>
+(x1,&nbsp;y1),&nbsp;(x2,&nbsp;y2),&nbsp;(x3,&nbsp;y3)</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-draw_triangle_lines"><strong>draw_triangle_lines</strong></a>(self, x1, y1, x2, y2, x3, y3, color)</dt><dd><span class="code">нарисовать&nbsp;треугольник&nbsp;из&nbsp;линий&nbsp;цвета&nbsp;color&nbsp;с&nbsp;вершинами&nbsp;в&nbsp;точках:<br>
+(x1,&nbsp;y1),&nbsp;(x2,&nbsp;y2),&nbsp;(x3,&nbsp;y3)</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-end_drawing"><strong>end_drawing</strong></a>(self)</dt><dd><span class="code">Завершить&nbsp;рисование&nbsp;холста</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-get_screen_height"><strong>get_screen_height</strong></a>(self)</dt><dd><span class="code">Получить&nbsp;текущую&nbsp;высоту&nbsp;экрана</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-get_screen_width"><strong>get_screen_width</strong></a>(self)</dt><dd><span class="code">Получить&nbsp;текущую&nbsp;ширину&nbsp;экрана</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-get_texture_height"><strong>get_texture_height</strong></a>(self, texture)</dt><dd><span class="code">Получить&nbsp;высоту&nbsp;текстуры</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-get_texture_width"><strong>get_texture_width</strong></a>(self, texture)</dt><dd><span class="code">Получить&nbsp;ширину&nbsp;текстуры</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-get_window_position"><strong>get_window_position</strong></a>(self)</dt><dd><span class="code">Получить&nbsp;положение&nbsp;окна&nbsp;XY&nbsp;на&nbsp;мониторе</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-get_window_scale_dpi"><strong>get_window_scale_dpi</strong></a>(self)</dt><dd><span class="code">Получить&nbsp;коэффициент&nbsp;DPI&nbsp;масштабирования&nbsp;окна</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-image_to_texture"><strong>image_to_texture</strong></a>(self, image)</dt><dd><span class="code">Загрузить&nbsp;текстуру&nbsp;из&nbsp;данного&nbsp;изображения&nbsp;image</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-init_window"><strong>init_window</strong></a>(self, width, height, title)</dt><dd><span class="code">инициализация&nbsp;окна</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-is_window_focused"><strong>is_window_focused</strong></a>(self)</dt><dd><span class="code">находится&nbsp;ли&nbsp;окно&nbsp;в&nbsp;фокусе</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-is_window_fullscreen"><strong>is_window_fullscreen</strong></a>(self)</dt><dd><span class="code">находится&nbsp;ли&nbsp;окно&nbsp;на&nbsp;весь&nbsp;экран</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-is_window_hidden"><strong>is_window_hidden</strong></a>(self)</dt><dd><span class="code">скрыто&nbsp;ли&nbsp;окно</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-is_window_maximized"><strong>is_window_maximized</strong></a>(self)</dt><dd><span class="code">развернуто&nbsp;ли&nbsp;окно</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-is_window_minimized"><strong>is_window_minimized</strong></a>(self)</dt><dd><span class="code">свернуто&nbsp;ли&nbsp;окно</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-is_window_ready"><strong>is_window_ready</strong></a>(self)</dt><dd><span class="code">готово&nbsp;ли&nbsp;окно</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-is_window_resized"><strong>is_window_resized</strong></a>(self)</dt><dd><span class="code">был&nbsp;ли&nbsp;изменен&nbsp;размер&nbsp;окна&nbsp;в&nbsp;последнем&nbsp;кадре</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-load_image"><strong>load_image</strong></a>(self, file_name)</dt><dd><span class="code">Загрузить&nbsp;изображение&nbsp;из&nbsp;файла&nbsp;file_name&nbsp;в&nbsp;память</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-load_texture"><strong>load_texture</strong></a>(self, file_name)</dt><dd><span class="code">Загрузить&nbsp;текстуру&nbsp;из&nbsp;файла&nbsp;file_name&nbsp;в&nbsp;память</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-measure_text"><strong>measure_text</strong></a>(self, text, font_size)</dt><dd><span class="code">получить&nbsp;ширину&nbsp;текста&nbsp;text&nbsp;для&nbsp;шрифта&nbsp;font_size</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-set_window_position"><strong>set_window_position</strong></a>(self, x, y)</dt><dd><span class="code">Установить&nbsp;положение&nbsp;окна&nbsp;на&nbsp;экране</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-set_window_size"><strong>set_window_size</strong></a>(self, width, height)</dt><dd><span class="code">установить&nbsp;размеры&nbsp;окна</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-set_window_title"><strong>set_window_title</strong></a>(self, title)</dt><dd><span class="code">установить&nbsp;заголовок&nbsp;для&nbsp;окна</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-unload_image"><strong>unload_image</strong></a>(self, image)</dt><dd><span class="code">Выгрузить&nbsp;изображение&nbsp;image&nbsp;из&nbsp;памяти</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-unload_texture"><strong>unload_texture</strong></a>(self, texture)</dt><dd><span class="code">Выгрузить&nbsp;текстуру&nbsp;texture&nbsp;из&nbsp;памяти</span></dd></dl>
+
+<dl><dt><a name="PyRayAdapter-window_should_close"><strong>window_should_close</strong></a>(self)</dt><dd><span class="code">Должно&nbsp;окно&nbsp;закрыться;&nbsp;возвращает&nbsp;bool</span></dd></dl>
+
+<hr>
+Data and other attributes defined here:<br>
+<dl><dt><strong>__abstractmethods__</strong> = frozenset()</dl>
+
+<hr>
+Data descriptors inherited from <a href="engine.preengine.html#PREngine">engine.preengine.PREngine</a>:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+<hr>
+Data and other attributes inherited from <a href="engine.preengine.html#PREngine">engine.preengine.PREngine</a>:<br>
+<dl><dt><strong>BEIGE</strong> = (211, 176, 131, 255)</dl>
+
+<dl><dt><strong>BLACK</strong> = (0, 0, 0, 255)</dl>
+
+<dl><dt><strong>BLANK</strong> = (0, 0, 0, 0)</dl>
+
+<dl><dt><strong>BLUE</strong> = (0, 121, 241, 255)</dl>
+
+<dl><dt><strong>BROWN</strong> = (127, 106, 79, 255)</dl>
+
+<dl><dt><strong>DARKBLUE</strong> = (0, 82, 172, 255)</dl>
+
+<dl><dt><strong>DARKBROWN</strong> = (76, 63, 47, 255)</dl>
+
+<dl><dt><strong>DARKGRAY</strong> = (80, 80, 80, 255)</dl>
+
+<dl><dt><strong>DARKGREEN</strong> = (0, 117, 44, 255)</dl>
+
+<dl><dt><strong>DARKPURPLE</strong> = (112, 31, 126, 255)</dl>
+
+<dl><dt><strong>GOLD</strong> = (255, 203, 0, 255)</dl>
+
+<dl><dt><strong>GRAY</strong> = (130, 130, 130, 255)</dl>
+
+<dl><dt><strong>GREEN</strong> = (0, 228, 48, 255)</dl>
+
+<dl><dt><strong>LIGHTGRAY</strong> = (200, 200, 200, 255)</dl>
+
+<dl><dt><strong>LIME</strong> = (0, 158, 47, 255)</dl>
+
+<dl><dt><strong>MAGENTA</strong> = (255, 0, 255, 255)</dl>
+
+<dl><dt><strong>MAROON</strong> = (190, 33, 55, 255)</dl>
+
+<dl><dt><strong>ORANGE</strong> = (255, 161, 0, 255)</dl>
+
+<dl><dt><strong>PINK</strong> = (255, 109, 194, 255)</dl>
+
+<dl><dt><strong>PURPLE</strong> = (200, 122, 255, 255)</dl>
+
+<dl><dt><strong>RAYWHITE</strong> = (245, 245, 245, 255)</dl>
+
+<dl><dt><strong>RED</strong> = (230, 41, 55, 255)</dl>
+
+<dl><dt><strong>SKYBLUE</strong> = (102, 191, 255, 255)</dl>
+
+<dl><dt><strong>VIOLET</strong> = (135, 60, 190, 255)</dl>
+
+<dl><dt><strong>WHITE</strong> = (255, 255, 255, 255)</dl>
+
+<dl><dt><strong>YELLOW</strong> = (253, 249, 0, 255)</dl>
+
+</td></tr></table></td></tr></table>
+</body></html>

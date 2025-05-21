@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Python: module ui.particle_system</title>
+</head><body>
+
+<table class="heading">
+<tr class="heading-text decor">
+<td class="title">&nbsp;<br><strong class="title"><a href="ui.html" class="white">ui</a>.particle_system</strong></td>
+<td class="extra"><a href=".">index</a><br><a href="file:/builds/2024-2025/online/s112/game_sem_proj_group1/temp_repo/ui/particle_system.py">/builds/2024-2025/online/s112/game_sem_proj_group1/temp_repo/ui/particle_system.py</a></td></tr></table>
+    <p><span class="code">Модуль&nbsp;для&nbsp;системы&nbsp;частиц.</span></p>
+<p>
+<table class="section">
+<tr class="decor pkg-content-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Modules</strong></td></tr>
+    
+<tr><td class="decor pkg-content-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><table><tr><td class="multicolumn"><a href="math.html">math</a><br>
+</td><td class="multicolumn"><a href="pyray.html">pyray</a><br>
+</td><td class="multicolumn"><a href="random.html">random</a><br>
+</td><td class="multicolumn"></td></tr></table></td></tr></table><p>
+<table class="section">
+<tr class="decor index-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Classes</strong></td></tr>
+    
+<tr><td class="decor index-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><dl>
+<dt class="heading-text"><a href="builtins.html#object">builtins.object</a>
+</dt><dd>
+<dl>
+<dt class="heading-text"><a href="ui.particle_system.html#Particle">Particle</a>
+</dt><dt class="heading-text"><a href="ui.particle_system.html#ParticleSystem">ParticleSystem</a>
+</dt></dl>
+</dd>
+</dl>
+ <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="Particle">class <strong>Particle</strong></a>(<a href="builtins.html#object">builtins.object</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#Particle">Particle</a>(position:&nbsp;baselogic.math.Vector2,&nbsp;velocity:&nbsp;baselogic.math.Vector2,&nbsp;color,&nbsp;size:&nbsp;float&nbsp;=&nbsp;2.0,&nbsp;life:&nbsp;float&nbsp;=&nbsp;1.0)<br>
+&nbsp;<br>
+Класс,&nbsp;представляющий&nbsp;отдельную&nbsp;частицу.<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn">Methods defined here:<br>
+<dl><dt><a name="Particle-__init__"><strong>__init__</strong></a>(self, position: baselogic.math.Vector2, velocity: baselogic.math.Vector2, color, size: float = 2.0, life: float = 1.0)</dt><dd><span class="code">Инициализирует&nbsp;частицу.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;position&nbsp;(Vector2):&nbsp;Начальная&nbsp;позиция&nbsp;частицы.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;velocity&nbsp;(Vector2):&nbsp;Скорость&nbsp;и&nbsp;направление&nbsp;движения&nbsp;частицы.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;color:&nbsp;Цвет&nbsp;частицы.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;size&nbsp;(float):&nbsp;Размер&nbsp;частицы.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;life&nbsp;(float):&nbsp;Время&nbsp;жизни&nbsp;частицы&nbsp;в&nbsp;секундах.</span></dd></dl>
+
+<dl><dt><a name="Particle-draw"><strong>draw</strong></a>(self)</dt><dd><span class="code">Отрисовывает&nbsp;частицу.</span></dd></dl>
+
+<dl><dt><a name="Particle-update"><strong>update</strong></a>(self, delta_time: float)</dt><dd><span class="code">Обновляет&nbsp;состояние&nbsp;частицы.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;delta_time&nbsp;(float):&nbsp;Время,&nbsp;прошедшее&nbsp;с&nbsp;последнего&nbsp;обновления.</span></dd></dl>
+
+<hr>
+Data descriptors defined here:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+</td></tr></table> <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="ParticleSystem">class <strong>ParticleSystem</strong></a>(<a href="builtins.html#object">builtins.object</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#ParticleSystem">ParticleSystem</a>(position:&nbsp;baselogic.math.Vector2,&nbsp;colors=None,&nbsp;emission_rate:&nbsp;float&nbsp;=&nbsp;5.0,&nbsp;particle_life:&nbsp;float&nbsp;=&nbsp;2.0,&nbsp;min_speed:&nbsp;float&nbsp;=&nbsp;10.0,&nbsp;max_speed:&nbsp;float&nbsp;=&nbsp;50.0,&nbsp;direction:&nbsp;baselogic.math.Vector2&nbsp;=&nbsp;None,&nbsp;spread_angle:&nbsp;float&nbsp;=&nbsp;360.0)<br>
+&nbsp;<br>
+Система&nbsp;управления&nbsp;частицами&nbsp;с&nbsp;расширенной&nbsp;настройкой&nbsp;движения.<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn">Methods defined here:<br>
+<dl><dt><a name="ParticleSystem-__init__"><strong>__init__</strong></a>(self, position: baselogic.math.Vector2, colors=None, emission_rate: float = 5.0, particle_life: float = 2.0, min_speed: float = 10.0, max_speed: float = 50.0, direction: baselogic.math.Vector2 = None, spread_angle: float = 360.0)</dt><dd><span class="code">Инициализирует&nbsp;систему&nbsp;частиц.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;position&nbsp;(Vector2):&nbsp;Позиция&nbsp;эмиттера&nbsp;частиц.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;colors:&nbsp;Список&nbsp;цветов&nbsp;для&nbsp;частиц.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;emission_rate&nbsp;(float):&nbsp;Количество&nbsp;частиц,&nbsp;создаваемых&nbsp;в&nbsp;секунду.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;particle_life&nbsp;(float):&nbsp;Среднее&nbsp;время&nbsp;жизни&nbsp;частицы&nbsp;в&nbsp;секундах.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;min_speed&nbsp;(float):&nbsp;Минимальная&nbsp;скорость&nbsp;частиц.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;max_speed&nbsp;(float):&nbsp;Максимальная&nbsp;скорость&nbsp;частиц.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;direction&nbsp;(Vector2):&nbsp;Базовое&nbsp;направление&nbsp;движения&nbsp;частиц.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Если&nbsp;None,&nbsp;частицы&nbsp;разлетаются&nbsp;во&nbsp;все&nbsp;стороны.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;spread_angle&nbsp;(float):&nbsp;Угол&nbsp;разброса&nbsp;частиц&nbsp;в&nbsp;градусах&nbsp;(0-360).<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;При&nbsp;0&nbsp;все&nbsp;частицы&nbsp;летят&nbsp;строго&nbsp;в&nbsp;одном&nbsp;направлении,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;при&nbsp;360&nbsp;-&nbsp;разлетаются&nbsp;случайно&nbsp;во&nbsp;все&nbsp;стороны.</span></dd></dl>
+
+<dl><dt><a name="ParticleSystem-draw"><strong>draw</strong></a>(self)</dt><dd><span class="code">Отрисовывает&nbsp;все&nbsp;частицы.</span></dd></dl>
+
+<dl><dt><a name="ParticleSystem-update"><strong>update</strong></a>(self, delta_time: float)</dt><dd><span class="code">Обновляет&nbsp;систему&nbsp;частиц.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;delta_time&nbsp;(float):&nbsp;Время,&nbsp;прошедшее&nbsp;с&nbsp;последнего&nbsp;обновления.</span></dd></dl>
+
+<hr>
+Data descriptors defined here:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+</td></tr></table></td></tr></table>
+</body></html>

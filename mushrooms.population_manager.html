@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Python: module mushrooms.population_manager</title>
+</head><body>
+
+<table class="heading">
+<tr class="heading-text decor">
+<td class="title">&nbsp;<br><strong class="title"><a href="mushrooms.html" class="white">mushrooms</a>.population_manager</strong></td>
+<td class="extra"><a href=".">index</a><br><a href="file:/builds/2024-2025/online/s112/game_sem_proj_group1/temp_repo/mushrooms/population_manager.py">/builds/2024-2025/online/s112/game_sem_proj_group1/temp_repo/mushrooms/population_manager.py</a></td></tr></table>
+    <p><span class="code">Популяция</span></p>
+<p>
+<table class="section">
+<tr class="decor index-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Classes</strong></td></tr>
+    
+<tr><td class="decor index-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><dl>
+<dt class="heading-text"><a href="abc.html#ABC">abc.ABC</a>(<a href="builtins.html#object">builtins.object</a>)
+</dt><dd>
+<dl>
+<dt class="heading-text"><a href="mushrooms.population_manager.html#AbstractPopulationManager">AbstractPopulationManager</a>
+</dt><dd>
+<dl>
+<dt class="heading-text"><a href="mushrooms.population_manager.html#MushroomPopulationManager">MushroomPopulationManager</a>
+</dt></dl>
+</dd>
+</dl>
+</dd>
+</dl>
+ <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="AbstractPopulationManager">class <strong>AbstractPopulationManager</strong></a>(<a href="abc.html#ABC">abc.ABC</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#AbstractPopulationManager">AbstractPopulationManager</a>(max_count_of_creatures:&nbsp;int,&nbsp;scene:&nbsp;baselogic.scene.Scene)<br>
+&nbsp;<br>
+абстрактный&nbsp;класс&nbsp;слежки&nbsp;за&nbsp;популяцией<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn"><dl><dt>Method resolution order:</dt>
+<dd><a href="mushrooms.population_manager.html#AbstractPopulationManager">AbstractPopulationManager</a></dd>
+<dd><a href="abc.html#ABC">abc.ABC</a></dd>
+<dd><a href="builtins.html#object">builtins.object</a></dd>
+</dl>
+<hr>
+Methods defined here:<br>
+<dl><dt><a name="AbstractPopulationManager-__init__"><strong>__init__</strong></a>(self, max_count_of_creatures: int, scene: baselogic.scene.Scene)</dt><dd><span class="code">конструктор<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;max_count_of_creatures&nbsp;(int):&nbsp;максимальное&nbsp;кол-во&nbsp;особей&nbsp;данной&nbsp;популяции<br>
+&nbsp;&nbsp;&nbsp;&nbsp;scene&nbsp;(Scene):&nbsp;сцена,&nbsp;для&nbsp;которой&nbsp;предназаначен&nbsp;этот&nbsp;менеджер</span></dd></dl>
+
+<dl><dt><a name="AbstractPopulationManager-add"><strong>add</strong></a>(self, creature: mushrooms.creature.Creature)</dt><dd><span class="code">добавление&nbsp;новой&nbsp;особи<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;creature&nbsp;(Creature):&nbsp;особь</span></dd></dl>
+
+<dl><dt><a name="AbstractPopulationManager-check"><strong>check</strong></a>(self)</dt><dd><span class="code">проверка/тик</span></dd></dl>
+
+<dl><dt><a name="AbstractPopulationManager-delete"><strong>delete</strong></a>(self, id: int)</dt><dd><span class="code">удаление&nbsp;данной&nbsp;особи<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;id&nbsp;(int):&nbsp;айди&nbsp;особи</span></dd></dl>
+
+<dl><dt><a name="AbstractPopulationManager-update"><strong>update</strong></a>(self)</dt><dd><span class="code">обновление</span></dd></dl>
+
+<hr>
+Data descriptors defined here:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+<hr>
+Data and other attributes defined here:<br>
+<dl><dt><strong>__abstractmethods__</strong> = frozenset({'__init__', 'add', 'check', 'update'})</dl>
+
+</td></tr></table> <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="MushroomPopulationManager">class <strong>MushroomPopulationManager</strong></a>(<a href="mushrooms.population_manager.html#AbstractPopulationManager">AbstractPopulationManager</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#MushroomPopulationManager">MushroomPopulationManager</a>(scene:&nbsp;baselogic.scene.Scene)<br>
+&nbsp;<br>
+слежка&nbsp;за&nbsp;грибной&nbsp;популяцией<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn"><dl><dt>Method resolution order:</dt>
+<dd><a href="mushrooms.population_manager.html#MushroomPopulationManager">MushroomPopulationManager</a></dd>
+<dd><a href="mushrooms.population_manager.html#AbstractPopulationManager">AbstractPopulationManager</a></dd>
+<dd><a href="abc.html#ABC">abc.ABC</a></dd>
+<dd><a href="builtins.html#object">builtins.object</a></dd>
+</dl>
+<hr>
+Methods defined here:<br>
+<dl><dt><a name="MushroomPopulationManager-__init__"><strong>__init__</strong></a>(self, scene: baselogic.scene.Scene)</dt><dd><span class="code">конструктор</span></dd></dl>
+
+<dl><dt><a name="MushroomPopulationManager-add"><strong>add</strong></a>(self)</dt><dd><span class="code">добавление&nbsp;новой&nbsp;особи</span></dd></dl>
+
+<dl><dt><a name="MushroomPopulationManager-check"><strong>check</strong></a>(self)</dt><dd><span class="code">обновление</span></dd></dl>
+
+<dl><dt><a name="MushroomPopulationManager-update"><strong>update</strong></a>(self)</dt><dd><span class="code">проверка/тик</span></dd></dl>
+
+<hr>
+Data and other attributes defined here:<br>
+<dl><dt><strong>__abstractmethods__</strong> = frozenset()</dl>
+
+<hr>
+Methods inherited from <a href="mushrooms.population_manager.html#AbstractPopulationManager">AbstractPopulationManager</a>:<br>
+<dl><dt><a name="MushroomPopulationManager-delete"><strong>delete</strong></a>(self, id: int)</dt><dd><span class="code">удаление&nbsp;данной&nbsp;особи<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;id&nbsp;(int):&nbsp;айди&nbsp;особи</span></dd></dl>
+
+<hr>
+Data descriptors inherited from <a href="mushrooms.population_manager.html#AbstractPopulationManager">AbstractPopulationManager</a>:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+</td></tr></table></td></tr></table><p>
+<table class="section">
+<tr class="decor functions-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Functions</strong></td></tr>
+    
+<tr><td class="decor functions-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><dl><dt><a name="-rand"><strong>rand</strong></a> = random()<span class="grey"><span class="heading-text"> method of <a href="random.html#Random">random.Random</a> instance</span></span></dt><dd><span class="code">random()&nbsp;-&gt;&nbsp;x&nbsp;in&nbsp;the&nbsp;interval&nbsp;[0,&nbsp;1).</span></dd></dl>
+</td></tr></table>
+</body></html>

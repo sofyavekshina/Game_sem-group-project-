@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Python: module baselogic.colliders</title>
+</head><body>
+
+<table class="heading">
+<tr class="heading-text decor">
+<td class="title">&nbsp;<br><strong class="title"><a href="baselogic.html" class="white">baselogic</a>.colliders</strong></td>
+<td class="extra"><a href=".">index</a><br><a href="file:/builds/2024-2025/online/s112/game_sem_proj_group1/temp_repo/baselogic/colliders.py">/builds/2024-2025/online/s112/game_sem_proj_group1/temp_repo/baselogic/colliders.py</a></td></tr></table>
+    <p><span class="code">Модуль&nbsp;с&nbsp;классами&nbsp;коллайдеров</span></p>
+<p>
+<table class="section">
+<tr class="decor pkg-content-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Modules</strong></td></tr>
+    
+<tr><td class="decor pkg-content-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><table><tr><td class="multicolumn"><a href="copy.html">copy</a><br>
+</td><td class="multicolumn"></td><td class="multicolumn"></td><td class="multicolumn"></td></tr></table></td></tr></table><p>
+<table class="section">
+<tr class="decor index-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Classes</strong></td></tr>
+    
+<tr><td class="decor index-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><dl>
+<dt class="heading-text"><a href="builtins.html#object">builtins.object</a>
+</dt><dd>
+<dl>
+<dt class="heading-text"><a href="baselogic.colliders.html#Collider">Collider</a>
+</dt></dl>
+</dd>
+</dl>
+ <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="Collider">class <strong>Collider</strong></a>(<a href="builtins.html#object">builtins.object</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#Collider">Collider</a>(position:&nbsp;baselogic.math.Vector2&nbsp;=&nbsp;&amp;lt;baselogic.math.Vector2&nbsp;<a href="builtins.html#object">object</a>&nbsp;at&nbsp;0x78e7f8dc00b0&amp;gt;,&nbsp;size:&nbsp;baselogic.math.Vector2&nbsp;=&nbsp;&amp;lt;baselogic.math.Vector2&nbsp;<a href="builtins.html#object">object</a>&nbsp;at&nbsp;0x78e7f8289100&amp;gt;,&nbsp;z_index:&nbsp;int&nbsp;=&nbsp;0,&nbsp;gameobject:&nbsp;typing.Any&nbsp;|&nbsp;None&nbsp;=&nbsp;None)<br>
+&nbsp;<br>
+Класс&nbsp;коллайдера.&nbsp;Используется&nbsp;для&nbsp;проверки&nbsp;столкновений&nbsp;между&nbsp;объектами<br>
+position&nbsp;-&nbsp;положение&nbsp;коллайдера&nbsp;относительно&nbsp;объекта<br>
+size&nbsp;-&nbsp;размер&nbsp;коллайдера&nbsp;относительно&nbsp;объекта&nbsp;(размер&nbsp;(1,&nbsp;1)&nbsp;значит,&nbsp;что&nbsp;размеры&nbsp;коллайдера&nbsp;равны&nbsp;размеру&nbsp;объекта)<br>
+z_index&nbsp;-&nbsp;уровень&nbsp;коллайдера&nbsp;(если&nbsp;у&nbsp;коллайдеров&nbsp;разные&nbsp;уровни,&nbsp;между&nbsp;ними&nbsp;не&nbsp;проверяются&nbsp;коллизии)<br>
+gameobject&nbsp;-&nbsp;объект,&nbsp;к&nbsp;которому&nbsp;принадлежит&nbsp;коллайдер<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn">Methods defined here:<br>
+<dl><dt><a name="Collider-__deepcopy__"><strong>__deepcopy__</strong></a>(self, memo: dict) -&gt; Self</dt></dl>
+
+<dl><dt><a name="Collider-__init__"><strong>__init__</strong></a>(self, position: baselogic.math.Vector2 = &lt;baselogic.math.Vector2 object at 0x78e7f8dc00b0&gt;, size: baselogic.math.Vector2 = &lt;baselogic.math.Vector2 object at 0x78e7f8289100&gt;, z_index: int = 0, gameobject: typing.Any | None = None)</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
+
+<dl><dt><a name="Collider-update_absolute_position"><strong>update_absolute_position</strong></a>(self) -&gt; None</dt></dl>
+
+<dl><dt><a name="Collider-update_absolute_size"><strong>update_absolute_size</strong></a>(self) -&gt; None</dt></dl>
+
+<dl><dt><a name="Collider-update_position"><strong>update_position</strong></a>(self) -&gt; None</dt></dl>
+
+<dl><dt><a name="Collider-update_size"><strong>update_size</strong></a>(self) -&gt; None</dt></dl>
+
+<hr>
+Data descriptors defined here:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+<dl><dt><strong>absolute_position</strong></dt>
+<dd><span class="code">Абсолютная&nbsp;позиция&nbsp;коллайдера</span></dd>
+</dl>
+<dl><dt><strong>absolute_size</strong></dt>
+<dd><span class="code">Абсолютный&nbsp;размер&nbsp;коллайдера</span></dd>
+</dl>
+<dl><dt><strong>position</strong></dt>
+<dd><span class="code">Относительная&nbsp;позиция&nbsp;коллайдера</span></dd>
+</dl>
+<dl><dt><strong>size</strong></dt>
+<dd><span class="code">Относительный&nbsp;размер&nbsp;коллайдера</span></dd>
+</dl>
+<dl><dt><strong>z_index</strong></dt>
+<dd><span class="code">Уровень&nbsp;коллайдера</span></dd>
+</dl>
+</td></tr></table></td></tr></table><p>
+<table class="section">
+<tr class="decor functions-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Functions</strong></td></tr>
+    
+<tr><td class="decor functions-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><dl><dt><a name="-check_collision"><strong>check_collision</strong></a>(collider_1: baselogic.colliders.Collider | None, collider_2: baselogic.colliders.Collider | None) -&gt; bool</dt><dd><span class="code">Проверяет&nbsp;коллизию&nbsp;двух&nbsp;коллайдеров<br>
+&nbsp;<br>
+:param&nbsp;collider_1:&nbsp;Первый&nbsp;коллайдер<br>
+:type&nbsp;colider_1:&nbsp;<a href="#Collider">Collider</a><br>
+:param&nbsp;collider_2:&nbsp;Второй&nbsp;коллайдер<br>
+:type&nbsp;collider_2:&nbsp;<a href="#Collider">Collider</a><br>
+:return:&nbsp;Возвращает&nbsp;True,&nbsp;если&nbsp;два&nbsp;коллайдера&nbsp;пересекаются,&nbsp;иначе&nbsp;возвращает&nbsp;False<br>
+:rtype:&nbsp;bool</span></dd></dl>
+ <dl><dt><a name="-check_collision_force"><strong>check_collision_force</strong></a>(collider_1: baselogic.colliders.Collider | None, collider_2: baselogic.colliders.Collider | None) -&gt; bool</dt><dd><span class="code">Проверяет&nbsp;коллизию&nbsp;двух&nbsp;коллайдеров&nbsp;не&nbsp;учитывая&nbsp;значение&nbsp;z_index<br>
+&nbsp;<br>
+:param&nbsp;collider_1:&nbsp;Первый&nbsp;коллайдер<br>
+:type&nbsp;colider_1:&nbsp;<a href="#Collider">Collider</a><br>
+:param&nbsp;collider_2:&nbsp;Второй&nbsp;коллайдер<br>
+:type&nbsp;collider_2:&nbsp;<a href="#Collider">Collider</a><br>
+:return:&nbsp;Возвращает&nbsp;True,&nbsp;если&nbsp;два&nbsp;коллайдера&nbsp;пересекаются,&nbsp;иначе&nbsp;возвращает&nbsp;False<br>
+:rtype:&nbsp;bool</span></dd></dl>
+</td></tr></table><p>
+<table class="section">
+<tr class="decor data-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Data</strong></td></tr>
+    
+<tr><td class="decor data-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><strong>Self</strong> = typing.Self</td></tr></table>
+</body></html>

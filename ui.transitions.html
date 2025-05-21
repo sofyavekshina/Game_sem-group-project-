@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Python: module ui.transitions</title>
+</head><body>
+
+<table class="heading">
+<tr class="heading-text decor">
+<td class="title">&nbsp;<br><strong class="title"><a href="ui.html" class="white">ui</a>.transitions</strong></td>
+<td class="extra"><a href=".">index</a><br><a href="file:/builds/2024-2025/online/s112/game_sem_proj_group1/temp_repo/ui/transitions.py">/builds/2024-2025/online/s112/game_sem_proj_group1/temp_repo/ui/transitions.py</a></td></tr></table>
+    <p><span class="code">Модуль&nbsp;для&nbsp;анимации&nbsp;переходов&nbsp;между&nbsp;экранами.</span></p>
+<p>
+<table class="section">
+<tr class="decor pkg-content-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Modules</strong></td></tr>
+    
+<tr><td class="decor pkg-content-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><table><tr><td class="multicolumn"><a href="pyray.html">pyray</a><br>
+</td><td class="multicolumn"></td><td class="multicolumn"></td><td class="multicolumn"></td></tr></table></td></tr></table><p>
+<table class="section">
+<tr class="decor index-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Classes</strong></td></tr>
+    
+<tr><td class="decor index-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><dl>
+<dt class="heading-text"><a href="builtins.html#object">builtins.object</a>
+</dt><dd>
+<dl>
+<dt class="heading-text"><a href="ui.transitions.html#Transition">Transition</a>
+</dt><dd>
+<dl>
+<dt class="heading-text"><a href="ui.transitions.html#FadeTransition">FadeTransition</a>
+</dt><dt class="heading-text"><a href="ui.transitions.html#SlideTransition">SlideTransition</a>
+</dt></dl>
+</dd>
+</dl>
+</dd>
+</dl>
+ <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="FadeTransition">class <strong>FadeTransition</strong></a>(<a href="ui.transitions.html#Transition">Transition</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#FadeTransition">FadeTransition</a>(duration:&nbsp;float&nbsp;=&nbsp;0.5)<br>
+&nbsp;<br>
+Переход&nbsp;затемнением&nbsp;(fade).<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn"><dl><dt>Method resolution order:</dt>
+<dd><a href="ui.transitions.html#FadeTransition">FadeTransition</a></dd>
+<dd><a href="ui.transitions.html#Transition">Transition</a></dd>
+<dd><a href="builtins.html#object">builtins.object</a></dd>
+</dl>
+<hr>
+Methods defined here:<br>
+<dl><dt><a name="FadeTransition-draw"><strong>draw</strong></a>(self, screen_width: int, screen_height: int)</dt><dd><span class="code">Отрисовывает&nbsp;эффект&nbsp;затемнения.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;screen_width&nbsp;(int):&nbsp;Ширина&nbsp;экрана.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;screen_height&nbsp;(int):&nbsp;Высота&nbsp;экрана.</span></dd></dl>
+
+<hr>
+Methods inherited from <a href="ui.transitions.html#Transition">Transition</a>:<br>
+<dl><dt><a name="FadeTransition-__init__"><strong>__init__</strong></a>(self, duration: float = 0.5)</dt><dd><span class="code">Инициализирует&nbsp;переход.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;duration&nbsp;(float):&nbsp;Продолжительность&nbsp;перехода&nbsp;в&nbsp;секундах.</span></dd></dl>
+
+<dl><dt><a name="FadeTransition-get_alpha"><strong>get_alpha</strong></a>(self)</dt><dd><span class="code">Возвращает&nbsp;текущее&nbsp;значение&nbsp;альфа-канала&nbsp;для&nbsp;перехода.<br>
+&nbsp;<br>
+Returns:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;float:&nbsp;Значение&nbsp;от&nbsp;0&nbsp;до&nbsp;1.</span></dd></dl>
+
+<dl><dt><a name="FadeTransition-start"><strong>start</strong></a>(self, forward: bool = True)</dt><dd><span class="code">Запускает&nbsp;переход.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;forward&nbsp;(bool):&nbsp;True&nbsp;для&nbsp;перехода&nbsp;вперед,&nbsp;False&nbsp;для&nbsp;перехода&nbsp;назад.</span></dd></dl>
+
+<dl><dt><a name="FadeTransition-update"><strong>update</strong></a>(self, delta_time: float)</dt><dd><span class="code">Обновляет&nbsp;состояние&nbsp;перехода.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;delta_time&nbsp;(float):&nbsp;Время,&nbsp;прошедшее&nbsp;с&nbsp;последнего&nbsp;обновления.</span></dd></dl>
+
+<hr>
+Data descriptors inherited from <a href="ui.transitions.html#Transition">Transition</a>:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+</td></tr></table> <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="SlideTransition">class <strong>SlideTransition</strong></a>(<a href="ui.transitions.html#Transition">Transition</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#SlideTransition">SlideTransition</a>(duration:&nbsp;float&nbsp;=&nbsp;0.5,&nbsp;direction:&nbsp;str&nbsp;=&nbsp;'right')<br>
+&nbsp;<br>
+Переход&nbsp;сдвигом&nbsp;(slide).<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn"><dl><dt>Method resolution order:</dt>
+<dd><a href="ui.transitions.html#SlideTransition">SlideTransition</a></dd>
+<dd><a href="ui.transitions.html#Transition">Transition</a></dd>
+<dd><a href="builtins.html#object">builtins.object</a></dd>
+</dl>
+<hr>
+Methods defined here:<br>
+<dl><dt><a name="SlideTransition-__init__"><strong>__init__</strong></a>(self, duration: float = 0.5, direction: str = 'right')</dt><dd><span class="code">Инициализирует&nbsp;переход.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;duration&nbsp;(float):&nbsp;Продолжительность&nbsp;перехода&nbsp;в&nbsp;секундах.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;direction&nbsp;(str):&nbsp;Направление&nbsp;перехода:&nbsp;"right",&nbsp;"left",&nbsp;"up",&nbsp;"down".</span></dd></dl>
+
+<dl><dt><a name="SlideTransition-draw"><strong>draw</strong></a>(self, screen_width: int, screen_height: int)</dt><dd><span class="code">Отрисовывает&nbsp;эффект&nbsp;сдвига.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;screen_width&nbsp;(int):&nbsp;Ширина&nbsp;экрана.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;screen_height&nbsp;(int):&nbsp;Высота&nbsp;экрана.</span></dd></dl>
+
+<hr>
+Methods inherited from <a href="ui.transitions.html#Transition">Transition</a>:<br>
+<dl><dt><a name="SlideTransition-get_alpha"><strong>get_alpha</strong></a>(self)</dt><dd><span class="code">Возвращает&nbsp;текущее&nbsp;значение&nbsp;альфа-канала&nbsp;для&nbsp;перехода.<br>
+&nbsp;<br>
+Returns:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;float:&nbsp;Значение&nbsp;от&nbsp;0&nbsp;до&nbsp;1.</span></dd></dl>
+
+<dl><dt><a name="SlideTransition-start"><strong>start</strong></a>(self, forward: bool = True)</dt><dd><span class="code">Запускает&nbsp;переход.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;forward&nbsp;(bool):&nbsp;True&nbsp;для&nbsp;перехода&nbsp;вперед,&nbsp;False&nbsp;для&nbsp;перехода&nbsp;назад.</span></dd></dl>
+
+<dl><dt><a name="SlideTransition-update"><strong>update</strong></a>(self, delta_time: float)</dt><dd><span class="code">Обновляет&nbsp;состояние&nbsp;перехода.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;delta_time&nbsp;(float):&nbsp;Время,&nbsp;прошедшее&nbsp;с&nbsp;последнего&nbsp;обновления.</span></dd></dl>
+
+<hr>
+Data descriptors inherited from <a href="ui.transitions.html#Transition">Transition</a>:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+</td></tr></table> <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="Transition">class <strong>Transition</strong></a>(<a href="builtins.html#object">builtins.object</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#Transition">Transition</a>(duration:&nbsp;float&nbsp;=&nbsp;0.5)<br>
+&nbsp;<br>
+Базовый&nbsp;класс&nbsp;для&nbsp;переходов&nbsp;между&nbsp;экранами.<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn">Methods defined here:<br>
+<dl><dt><a name="Transition-__init__"><strong>__init__</strong></a>(self, duration: float = 0.5)</dt><dd><span class="code">Инициализирует&nbsp;переход.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;duration&nbsp;(float):&nbsp;Продолжительность&nbsp;перехода&nbsp;в&nbsp;секундах.</span></dd></dl>
+
+<dl><dt><a name="Transition-draw"><strong>draw</strong></a>(self, screen_width: int, screen_height: int)</dt><dd><span class="code">Отрисовывает&nbsp;эффект&nbsp;перехода.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;screen_width&nbsp;(int):&nbsp;Ширина&nbsp;экрана.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;screen_height&nbsp;(int):&nbsp;Высота&nbsp;экрана.</span></dd></dl>
+
+<dl><dt><a name="Transition-get_alpha"><strong>get_alpha</strong></a>(self)</dt><dd><span class="code">Возвращает&nbsp;текущее&nbsp;значение&nbsp;альфа-канала&nbsp;для&nbsp;перехода.<br>
+&nbsp;<br>
+Returns:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;float:&nbsp;Значение&nbsp;от&nbsp;0&nbsp;до&nbsp;1.</span></dd></dl>
+
+<dl><dt><a name="Transition-start"><strong>start</strong></a>(self, forward: bool = True)</dt><dd><span class="code">Запускает&nbsp;переход.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;forward&nbsp;(bool):&nbsp;True&nbsp;для&nbsp;перехода&nbsp;вперед,&nbsp;False&nbsp;для&nbsp;перехода&nbsp;назад.</span></dd></dl>
+
+<dl><dt><a name="Transition-update"><strong>update</strong></a>(self, delta_time: float)</dt><dd><span class="code">Обновляет&nbsp;состояние&nbsp;перехода.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;delta_time&nbsp;(float):&nbsp;Время,&nbsp;прошедшее&nbsp;с&nbsp;последнего&nbsp;обновления.</span></dd></dl>
+
+<hr>
+Data descriptors defined here:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+</td></tr></table></td></tr></table>
+</body></html>

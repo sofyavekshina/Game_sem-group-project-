@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Python: module baselogic.render</title>
+</head><body>
+
+<table class="heading">
+<tr class="heading-text decor">
+<td class="title">&nbsp;<br><strong class="title"><a href="baselogic.html" class="white">baselogic</a>.render</strong></td>
+<td class="extra"><a href=".">index</a><br><a href="file:/builds/2024-2025/online/s112/game_sem_proj_group1/temp_repo/baselogic/render.py">/builds/2024-2025/online/s112/game_sem_proj_group1/temp_repo/baselogic/render.py</a></td></tr></table>
+    <p><span class="code">Модуль&nbsp;с&nbsp;классами&nbsp;отображения&nbsp;объектов</span></p>
+<p>
+<table class="section">
+<tr class="decor pkg-content-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Modules</strong></td></tr>
+    
+<tr><td class="decor pkg-content-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><table><tr><td class="multicolumn"><a href="abc.html">abc</a><br>
+</td><td class="multicolumn"><a href="pyray.html">pyray</a><br>
+</td><td class="multicolumn"></td><td class="multicolumn"></td></tr></table></td></tr></table><p>
+<table class="section">
+<tr class="decor index-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Classes</strong></td></tr>
+    
+<tr><td class="decor index-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><dl>
+<dt class="heading-text"><a href="abc.html#ABC">abc.ABC</a>(<a href="builtins.html#object">builtins.object</a>)
+</dt><dd>
+<dl>
+<dt class="heading-text"><a href="baselogic.render.html#Render">Render</a>
+</dt><dd>
+<dl>
+<dt class="heading-text"><a href="baselogic.render.html#RenderImage">RenderImage</a>
+</dt><dd>
+<dl>
+<dt class="heading-text"><a href="baselogic.render.html#PyrayRenderImage">PyrayRenderImage</a>
+</dt></dl>
+</dd>
+<dt class="heading-text"><a href="baselogic.render.html#RenderImagePro">RenderImagePro</a>
+</dt><dd>
+<dl>
+<dt class="heading-text"><a href="baselogic.render.html#PyrayRenderImagePro">PyrayRenderImagePro</a>
+</dt></dl>
+</dd>
+<dt class="heading-text"><a href="baselogic.render.html#RenderRect">RenderRect</a>
+</dt><dd>
+<dl>
+<dt class="heading-text"><a href="baselogic.render.html#PyrayRenderRect">PyrayRenderRect</a>
+</dt></dl>
+</dd>
+<dt class="heading-text"><a href="baselogic.render.html#RenderText">RenderText</a>
+</dt><dd>
+<dl>
+<dt class="heading-text"><a href="baselogic.render.html#PyrayRenderText">PyrayRenderText</a>
+</dt></dl>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd>
+</dl>
+ <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="PyrayRenderImage">class <strong>PyrayRenderImage</strong></a>(<a href="baselogic.render.html#RenderImage">RenderImage</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#PyrayRenderImage">PyrayRenderImage</a>()&nbsp;-&amp;gt;&nbsp;None<br>
+&nbsp;<br>
+Класс&nbsp;отображения&nbsp;изображения&nbsp;на&nbsp;экране&nbsp;с&nbsp;помощью&nbsp;библиотеки&nbsp;pyray<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn"><dl><dt>Method resolution order:</dt>
+<dd><a href="baselogic.render.html#PyrayRenderImage">PyrayRenderImage</a></dd>
+<dd><a href="baselogic.render.html#RenderImage">RenderImage</a></dd>
+<dd><a href="baselogic.render.html#Render">Render</a></dd>
+<dd><a href="abc.html#ABC">abc.ABC</a></dd>
+<dd><a href="builtins.html#object">builtins.object</a></dd>
+</dl>
+<hr>
+Methods defined here:<br>
+<dl><dt><a name="PyrayRenderImage-__eq__"><strong>__eq__</strong></a>(self, other)</dt><dd><span class="code">Return&nbsp;self==value.</span></dd></dl>
+
+<dl><dt><a name="PyrayRenderImage-__init__"><strong>__init__</strong></a>(self) -&gt; None</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
+
+<dl><dt><a name="PyrayRenderImage-__repr__"><strong>__repr__</strong></a>(self)</dt><dd><span class="code">Return&nbsp;repr(self).</span></dd></dl>
+
+<hr>
+Static methods defined here:<br>
+<dl><dt><a name="PyrayRenderImage-render"><strong>render</strong></a>(x=0, y=0, scale=0, image=None, color=[0, 0, 0, 0])</dt><dd><span class="code">Функция&nbsp;отображения&nbsp;изображения&nbsp;на&nbsp;экране<br>
+&nbsp;<br>
+:param&nbsp;x:&nbsp;Координата&nbsp;x&nbsp;левого&nbsp;верхнего&nbsp;угла&nbsp;изображения<br>
+:type&nbsp;x:&nbsp;int<br>
+:param&nbsp;y:&nbsp;Координата&nbsp;y&nbsp;левого&nbsp;верхнего&nbsp;угла&nbsp;изображения<br>
+:type&nbsp;y:&nbsp;int<br>
+:param&nbsp;scale:&nbsp;Масштаб&nbsp;изображения<br>
+:type&nbsp;scale:&nbsp;int<br>
+:param&nbsp;image:&nbsp;Изображение<br>
+:type&nbsp;image:&nbsp;Any<br>
+:param&nbsp;color:&nbsp;Цвет&nbsp;изображения<br>
+:type&nbsp;color:&nbsp;list</span></dd></dl>
+
+<hr>
+Data and other attributes defined here:<br>
+<dl><dt><strong>__abstractmethods__</strong> = frozenset()</dl>
+
+<dl><dt><strong>__dataclass_fields__</strong> = {}</dl>
+
+<dl><dt><strong>__dataclass_params__</strong> = _DataclassParams(init=True,repr=True,eq=True,ord...rue,kw_only=False,slots=False,weakref_slot=False)</dl>
+
+<dl><dt><strong>__hash__</strong> = None</dl>
+
+<dl><dt><strong>__match_args__</strong> = ()</dl>
+
+<hr>
+Data descriptors inherited from <a href="baselogic.render.html#Render">Render</a>:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+</td></tr></table> <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="PyrayRenderImagePro">class <strong>PyrayRenderImagePro</strong></a>(<a href="baselogic.render.html#RenderImagePro">RenderImagePro</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#PyrayRenderImagePro">PyrayRenderImagePro</a>()&nbsp;-&amp;gt;&nbsp;None<br>
+&nbsp;<br>
+Класс&nbsp;отображения&nbsp;изображения&nbsp;с&nbsp;расширенными<br>
+параметрами&nbsp;на&nbsp;экране&nbsp;с&nbsp;помощью&nbsp;библиотеки&nbsp;pyray<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn"><dl><dt>Method resolution order:</dt>
+<dd><a href="baselogic.render.html#PyrayRenderImagePro">PyrayRenderImagePro</a></dd>
+<dd><a href="baselogic.render.html#RenderImagePro">RenderImagePro</a></dd>
+<dd><a href="baselogic.render.html#Render">Render</a></dd>
+<dd><a href="abc.html#ABC">abc.ABC</a></dd>
+<dd><a href="builtins.html#object">builtins.object</a></dd>
+</dl>
+<hr>
+Methods defined here:<br>
+<dl><dt><a name="PyrayRenderImagePro-__eq__"><strong>__eq__</strong></a>(self, other)</dt><dd><span class="code">Return&nbsp;self==value.</span></dd></dl>
+
+<dl><dt><a name="PyrayRenderImagePro-__init__"><strong>__init__</strong></a>(self) -&gt; None</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
+
+<dl><dt><a name="PyrayRenderImagePro-__repr__"><strong>__repr__</strong></a>(self)</dt><dd><span class="code">Return&nbsp;repr(self).</span></dd></dl>
+
+<hr>
+Static methods defined here:<br>
+<dl><dt><a name="PyrayRenderImagePro-render"><strong>render</strong></a>(dest_pos=&lt;baselogic.math.Vector2 object at 0x78e7f8298050&gt;, dest_size=&lt;baselogic.math.Vector2 object at 0x78e7f8298830&gt;, origin_pos=&lt;baselogic.math.Vector2 object at 0x78e7f829a360&gt;, origin_size=&lt;baselogic.math.Vector2 object at 0x78e7f82987a0&gt;, rotation=0, image=None, color=[0, 0, 0, 0])</dt><dd><span class="code">Функция&nbsp;отображения&nbsp;изображения&nbsp;с&nbsp;расширенными&nbsp;параметрами&nbsp;на&nbsp;экране<br>
+&nbsp;<br>
+:param&nbsp;dest_pos:&nbsp;Позиция&nbsp;на&nbsp;экране<br>
+:type&nbsp;dest_pos:&nbsp;Vector2<br>
+:param&nbsp;dest_size:&nbsp;Размер&nbsp;на&nbsp;экране<br>
+:type&nbsp;dest_size:&nbsp;Vector2<br>
+:param&nbsp;origin_pos:&nbsp;Позиция&nbsp;взятой&nbsp;части&nbsp;изображения<br>
+:type&nbsp;origin_pos:&nbsp;Vector2<br>
+:param&nbsp;origin_size:&nbsp;Размер&nbsp;взятой&nbsp;части&nbsp;изображения<br>
+:type&nbsp;origin_size:&nbsp;Vector2<br>
+:param&nbsp;rotation:&nbsp;Поворот&nbsp;изображения<br>
+:type&nbsp;rotation:&nbsp;float<br>
+:param&nbsp;image:&nbsp;Изображение<br>
+:type&nbsp;image:&nbsp;Any<br>
+:param&nbsp;color:&nbsp;Цвет&nbsp;изображения<br>
+:type&nbsp;color:&nbsp;list</span></dd></dl>
+
+<hr>
+Data and other attributes defined here:<br>
+<dl><dt><strong>__abstractmethods__</strong> = frozenset()</dl>
+
+<dl><dt><strong>__dataclass_fields__</strong> = {}</dl>
+
+<dl><dt><strong>__dataclass_params__</strong> = _DataclassParams(init=True,repr=True,eq=True,ord...rue,kw_only=False,slots=False,weakref_slot=False)</dl>
+
+<dl><dt><strong>__hash__</strong> = None</dl>
+
+<dl><dt><strong>__match_args__</strong> = ()</dl>
+
+<hr>
+Data descriptors inherited from <a href="baselogic.render.html#Render">Render</a>:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+</td></tr></table> <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="PyrayRenderRect">class <strong>PyrayRenderRect</strong></a>(<a href="baselogic.render.html#RenderRect">RenderRect</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#PyrayRenderRect">PyrayRenderRect</a>()&nbsp;-&amp;gt;&nbsp;None<br>
+&nbsp;<br>
+Класс&nbsp;отображения&nbsp;прямоугольника&nbsp;на&nbsp;экране&nbsp;с&nbsp;помощью&nbsp;библиотеки&nbsp;pyray<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn"><dl><dt>Method resolution order:</dt>
+<dd><a href="baselogic.render.html#PyrayRenderRect">PyrayRenderRect</a></dd>
+<dd><a href="baselogic.render.html#RenderRect">RenderRect</a></dd>
+<dd><a href="baselogic.render.html#Render">Render</a></dd>
+<dd><a href="abc.html#ABC">abc.ABC</a></dd>
+<dd><a href="builtins.html#object">builtins.object</a></dd>
+</dl>
+<hr>
+Methods defined here:<br>
+<dl><dt><a name="PyrayRenderRect-__eq__"><strong>__eq__</strong></a>(self, other)</dt><dd><span class="code">Return&nbsp;self==value.</span></dd></dl>
+
+<dl><dt><a name="PyrayRenderRect-__init__"><strong>__init__</strong></a>(self) -&gt; None</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
+
+<dl><dt><a name="PyrayRenderRect-__repr__"><strong>__repr__</strong></a>(self)</dt><dd><span class="code">Return&nbsp;repr(self).</span></dd></dl>
+
+<hr>
+Static methods defined here:<br>
+<dl><dt><a name="PyrayRenderRect-render"><strong>render</strong></a>(x=0, y=0, width=0, height=0, color=[0, 0, 0, 0])</dt><dd><span class="code">Функция&nbsp;отображения&nbsp;прямоугольника&nbsp;на&nbsp;экране<br>
+&nbsp;<br>
+:param&nbsp;x:&nbsp;Координата&nbsp;x&nbsp;левого&nbsp;верхнего&nbsp;угла&nbsp;прямоугольника<br>
+:type&nbsp;x:&nbsp;int<br>
+:param&nbsp;y:&nbsp;Координата&nbsp;y&nbsp;левого&nbsp;верхнего&nbsp;угла&nbsp;прямоугольника<br>
+:type&nbsp;y:&nbsp;int<br>
+:param&nbsp;width:&nbsp;Ширина&nbsp;прямоугольника<br>
+:type&nbsp;width:&nbsp;int<br>
+:param&nbsp;height:&nbsp;Высота&nbsp;прямоугольника<br>
+:type&nbsp;height:&nbsp;int<br>
+:param&nbsp;color:&nbsp;Цвет&nbsp;прямоугольника<br>
+:type&nbsp;color:&nbsp;list</span></dd></dl>
+
+<hr>
+Data and other attributes defined here:<br>
+<dl><dt><strong>__abstractmethods__</strong> = frozenset()</dl>
+
+<dl><dt><strong>__dataclass_fields__</strong> = {}</dl>
+
+<dl><dt><strong>__dataclass_params__</strong> = _DataclassParams(init=True,repr=True,eq=True,ord...rue,kw_only=False,slots=False,weakref_slot=False)</dl>
+
+<dl><dt><strong>__hash__</strong> = None</dl>
+
+<dl><dt><strong>__match_args__</strong> = ()</dl>
+
+<hr>
+Data descriptors inherited from <a href="baselogic.render.html#Render">Render</a>:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+</td></tr></table> <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="PyrayRenderText">class <strong>PyrayRenderText</strong></a>(<a href="baselogic.render.html#RenderText">RenderText</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#PyrayRenderText">PyrayRenderText</a>()&nbsp;-&amp;gt;&nbsp;None<br>
+&nbsp;<br>
+Класс&nbsp;отображения&nbsp;текста&nbsp;на&nbsp;экране&nbsp;с&nbsp;помощью&nbsp;библиотеки&nbsp;pyray<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn"><dl><dt>Method resolution order:</dt>
+<dd><a href="baselogic.render.html#PyrayRenderText">PyrayRenderText</a></dd>
+<dd><a href="baselogic.render.html#RenderText">RenderText</a></dd>
+<dd><a href="baselogic.render.html#Render">Render</a></dd>
+<dd><a href="abc.html#ABC">abc.ABC</a></dd>
+<dd><a href="builtins.html#object">builtins.object</a></dd>
+</dl>
+<hr>
+Methods defined here:<br>
+<dl><dt><a name="PyrayRenderText-__eq__"><strong>__eq__</strong></a>(self, other)</dt><dd><span class="code">Return&nbsp;self==value.</span></dd></dl>
+
+<dl><dt><a name="PyrayRenderText-__init__"><strong>__init__</strong></a>(self) -&gt; None</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
+
+<dl><dt><a name="PyrayRenderText-__repr__"><strong>__repr__</strong></a>(self)</dt><dd><span class="code">Return&nbsp;repr(self).</span></dd></dl>
+
+<hr>
+Static methods defined here:<br>
+<dl><dt><a name="PyrayRenderText-render"><strong>render</strong></a>(x=0, y=0, text='', font=None, font_size=0, spacing=0, color=[0, 0, 0, 0])</dt><dd><span class="code">Функция&nbsp;отображения&nbsp;текста&nbsp;на&nbsp;экране<br>
+&nbsp;<br>
+:param&nbsp;x:&nbsp;Координата&nbsp;x&nbsp;левого&nbsp;верхнего&nbsp;угла&nbsp;текста<br>
+:type&nbsp;x:&nbsp;int&nbsp;|&nbsp;float<br>
+:param&nbsp;y:&nbsp;Координата&nbsp;y&nbsp;левого&nbsp;верхнего&nbsp;угла&nbsp;текста<br>
+:type&nbsp;y:&nbsp;int&nbsp;|&nbsp;float<br>
+:param&nbsp;text:&nbsp;Текст<br>
+:type&nbsp;text:&nbsp;str<br>
+:param&nbsp;font:&nbsp;Шрифт<br>
+:type&nbsp;font:&nbsp;Any<br>
+:param&nbsp;font_size:&nbsp;Размер&nbsp;шрифта<br>
+:type&nbsp;font_size:&nbsp;int&nbsp;|&nbsp;float<br>
+:param&nbsp;spacing:&nbsp;Расстояние&nbsp;между&nbsp;символами<br>
+:type&nbsp;spacing:&nbsp;int&nbsp;|&nbsp;float<br>
+:param&nbsp;color:&nbsp;Цвет<br>
+:type&nbsp;color:&nbsp;list</span></dd></dl>
+
+<hr>
+Data and other attributes defined here:<br>
+<dl><dt><strong>__abstractmethods__</strong> = frozenset()</dl>
+
+<dl><dt><strong>__dataclass_fields__</strong> = {}</dl>
+
+<dl><dt><strong>__dataclass_params__</strong> = _DataclassParams(init=True,repr=True,eq=True,ord...rue,kw_only=False,slots=False,weakref_slot=False)</dl>
+
+<dl><dt><strong>__hash__</strong> = None</dl>
+
+<dl><dt><strong>__match_args__</strong> = ()</dl>
+
+<hr>
+Data descriptors inherited from <a href="baselogic.render.html#Render">Render</a>:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+</td></tr></table> <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="Render">class <strong>Render</strong></a>(<a href="abc.html#ABC">abc.ABC</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#Render">Render</a>()&nbsp;-&amp;gt;&nbsp;None<br>
+&nbsp;<br>
+Абстрактный&nbsp;класс&nbsp;отображения&nbsp;объекта&nbsp;на&nbsp;экране<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn"><dl><dt>Method resolution order:</dt>
+<dd><a href="baselogic.render.html#Render">Render</a></dd>
+<dd><a href="abc.html#ABC">abc.ABC</a></dd>
+<dd><a href="builtins.html#object">builtins.object</a></dd>
+</dl>
+<hr>
+Methods defined here:<br>
+<dl><dt><a name="Render-__eq__"><strong>__eq__</strong></a>(self, other)</dt><dd><span class="code">Return&nbsp;self==value.</span></dd></dl>
+
+<dl><dt><a name="Render-__init__"><strong>__init__</strong></a>(self) -&gt; None</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
+
+<dl><dt><a name="Render-__repr__"><strong>__repr__</strong></a>(self)</dt><dd><span class="code">Return&nbsp;repr(self).</span></dd></dl>
+
+<hr>
+Static methods defined here:<br>
+<dl><dt><a name="Render-render"><strong>render</strong></a>() -&gt; None</dt><dd><span class="code">Функция&nbsp;отображения&nbsp;обекта&nbsp;на&nbsp;экране</span></dd></dl>
+
+<hr>
+Data descriptors defined here:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+<hr>
+Data and other attributes defined here:<br>
+<dl><dt><strong>__abstractmethods__</strong> = frozenset({'render'})</dl>
+
+<dl><dt><strong>__dataclass_fields__</strong> = {}</dl>
+
+<dl><dt><strong>__dataclass_params__</strong> = _DataclassParams(init=True,repr=True,eq=True,ord...rue,kw_only=False,slots=False,weakref_slot=False)</dl>
+
+<dl><dt><strong>__hash__</strong> = None</dl>
+
+<dl><dt><strong>__match_args__</strong> = ()</dl>
+
+</td></tr></table> <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="RenderImage">class <strong>RenderImage</strong></a>(<a href="baselogic.render.html#Render">Render</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#RenderImage">RenderImage</a>()&nbsp;-&amp;gt;&nbsp;None<br>
+&nbsp;<br>
+Абстрактный&nbsp;класс&nbsp;отображения&nbsp;изображения&nbsp;на&nbsp;экране<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn"><dl><dt>Method resolution order:</dt>
+<dd><a href="baselogic.render.html#RenderImage">RenderImage</a></dd>
+<dd><a href="baselogic.render.html#Render">Render</a></dd>
+<dd><a href="abc.html#ABC">abc.ABC</a></dd>
+<dd><a href="builtins.html#object">builtins.object</a></dd>
+</dl>
+<hr>
+Methods defined here:<br>
+<dl><dt><a name="RenderImage-__eq__"><strong>__eq__</strong></a>(self, other)</dt><dd><span class="code">Return&nbsp;self==value.</span></dd></dl>
+
+<dl><dt><a name="RenderImage-__init__"><strong>__init__</strong></a>(self) -&gt; None</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
+
+<dl><dt><a name="RenderImage-__repr__"><strong>__repr__</strong></a>(self)</dt><dd><span class="code">Return&nbsp;repr(self).</span></dd></dl>
+
+<hr>
+Static methods defined here:<br>
+<dl><dt><a name="RenderImage-render"><strong>render</strong></a>(x: int | float = 0, y: int | float = 0, scale: int | float = 0, image: Any = None, color: list = [0, 0, 0, 0]) -&gt; None</dt><dd><span class="code">Функция&nbsp;отображения&nbsp;изображения&nbsp;на&nbsp;экране<br>
+&nbsp;<br>
+:param&nbsp;x:&nbsp;Координата&nbsp;x&nbsp;левого&nbsp;верхнего&nbsp;угла&nbsp;изображения<br>
+:type&nbsp;x:&nbsp;int<br>
+:param&nbsp;y:&nbsp;Координата&nbsp;y&nbsp;левого&nbsp;верхнего&nbsp;угла&nbsp;изображения<br>
+:type&nbsp;y:&nbsp;int<br>
+:param&nbsp;scale:&nbsp;Масштаб&nbsp;изображения<br>
+:type&nbsp;scale:&nbsp;int<br>
+:param&nbsp;image:&nbsp;Изображение<br>
+:type&nbsp;image:&nbsp;Any<br>
+:param&nbsp;color:&nbsp;Цвет&nbsp;изображения<br>
+:type&nbsp;color:&nbsp;list</span></dd></dl>
+
+<hr>
+Data and other attributes defined here:<br>
+<dl><dt><strong>__abstractmethods__</strong> = frozenset({'render'})</dl>
+
+<dl><dt><strong>__dataclass_fields__</strong> = {}</dl>
+
+<dl><dt><strong>__dataclass_params__</strong> = _DataclassParams(init=True,repr=True,eq=True,ord...rue,kw_only=False,slots=False,weakref_slot=False)</dl>
+
+<dl><dt><strong>__hash__</strong> = None</dl>
+
+<dl><dt><strong>__match_args__</strong> = ()</dl>
+
+<hr>
+Data descriptors inherited from <a href="baselogic.render.html#Render">Render</a>:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+</td></tr></table> <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="RenderImagePro">class <strong>RenderImagePro</strong></a>(<a href="baselogic.render.html#Render">Render</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#RenderImagePro">RenderImagePro</a>()&nbsp;-&amp;gt;&nbsp;None<br>
+&nbsp;<br>
+Абстрактный&nbsp;класс&nbsp;отображения&nbsp;изображения&nbsp;с&nbsp;расширенными&nbsp;параметрами&nbsp;на&nbsp;экране<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn"><dl><dt>Method resolution order:</dt>
+<dd><a href="baselogic.render.html#RenderImagePro">RenderImagePro</a></dd>
+<dd><a href="baselogic.render.html#Render">Render</a></dd>
+<dd><a href="abc.html#ABC">abc.ABC</a></dd>
+<dd><a href="builtins.html#object">builtins.object</a></dd>
+</dl>
+<hr>
+Methods defined here:<br>
+<dl><dt><a name="RenderImagePro-__eq__"><strong>__eq__</strong></a>(self, other)</dt><dd><span class="code">Return&nbsp;self==value.</span></dd></dl>
+
+<dl><dt><a name="RenderImagePro-__init__"><strong>__init__</strong></a>(self) -&gt; None</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
+
+<dl><dt><a name="RenderImagePro-__repr__"><strong>__repr__</strong></a>(self)</dt><dd><span class="code">Return&nbsp;repr(self).</span></dd></dl>
+
+<hr>
+Static methods defined here:<br>
+<dl><dt><a name="RenderImagePro-render"><strong>render</strong></a>(dest_pos: baselogic.math.Vector2 = &lt;baselogic.math.Vector2 object at 0x78e7f829a720&gt;, dest_size: baselogic.math.Vector2 = &lt;baselogic.math.Vector2 object at 0x78e7f8298860&gt;, origin_pos: baselogic.math.Vector2 = &lt;baselogic.math.Vector2 object at 0x78e7f829aa50&gt;, origin_size: baselogic.math.Vector2 = &lt;baselogic.math.Vector2 object at 0x78e7f829ad80&gt;, rotation: float = 0, image: Any = None, color: list = [0, 0, 0, 0]) -&gt; None</dt><dd><span class="code">Функция&nbsp;отображения&nbsp;изображения&nbsp;с&nbsp;расширенными&nbsp;параметрами&nbsp;на&nbsp;экране<br>
+&nbsp;<br>
+:param&nbsp;dest_pos:&nbsp;Позиция&nbsp;на&nbsp;экране<br>
+:type&nbsp;dest_pos:&nbsp;Vector2<br>
+:param&nbsp;dest_size:&nbsp;Размер&nbsp;на&nbsp;экране<br>
+:type&nbsp;dest_size:&nbsp;Vector2<br>
+:param&nbsp;origin_pos:&nbsp;Позиция&nbsp;взятой&nbsp;части&nbsp;изображения<br>
+:type&nbsp;origin_pos:&nbsp;Vector2<br>
+:param&nbsp;origin_size:&nbsp;Размер&nbsp;взятой&nbsp;части&nbsp;изображения<br>
+:type&nbsp;origin_size:&nbsp;Vector2<br>
+:param&nbsp;rotation:&nbsp;Поворот&nbsp;изображения<br>
+:type&nbsp;rotation:&nbsp;float<br>
+:param&nbsp;image:&nbsp;Изображение<br>
+:type&nbsp;image:&nbsp;Any<br>
+:param&nbsp;color:&nbsp;Цвет&nbsp;изображения<br>
+:type&nbsp;color:&nbsp;list</span></dd></dl>
+
+<hr>
+Data and other attributes defined here:<br>
+<dl><dt><strong>__abstractmethods__</strong> = frozenset({'render'})</dl>
+
+<dl><dt><strong>__dataclass_fields__</strong> = {}</dl>
+
+<dl><dt><strong>__dataclass_params__</strong> = _DataclassParams(init=True,repr=True,eq=True,ord...rue,kw_only=False,slots=False,weakref_slot=False)</dl>
+
+<dl><dt><strong>__hash__</strong> = None</dl>
+
+<dl><dt><strong>__match_args__</strong> = ()</dl>
+
+<hr>
+Data descriptors inherited from <a href="baselogic.render.html#Render">Render</a>:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+</td></tr></table> <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="RenderRect">class <strong>RenderRect</strong></a>(<a href="baselogic.render.html#Render">Render</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#RenderRect">RenderRect</a>()&nbsp;-&amp;gt;&nbsp;None<br>
+&nbsp;<br>
+Абстрактный&nbsp;класс&nbsp;отображения&nbsp;прямоугольника&nbsp;на&nbsp;экране<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn"><dl><dt>Method resolution order:</dt>
+<dd><a href="baselogic.render.html#RenderRect">RenderRect</a></dd>
+<dd><a href="baselogic.render.html#Render">Render</a></dd>
+<dd><a href="abc.html#ABC">abc.ABC</a></dd>
+<dd><a href="builtins.html#object">builtins.object</a></dd>
+</dl>
+<hr>
+Methods defined here:<br>
+<dl><dt><a name="RenderRect-__eq__"><strong>__eq__</strong></a>(self, other)</dt><dd><span class="code">Return&nbsp;self==value.</span></dd></dl>
+
+<dl><dt><a name="RenderRect-__init__"><strong>__init__</strong></a>(self) -&gt; None</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
+
+<dl><dt><a name="RenderRect-__repr__"><strong>__repr__</strong></a>(self)</dt><dd><span class="code">Return&nbsp;repr(self).</span></dd></dl>
+
+<hr>
+Static methods defined here:<br>
+<dl><dt><a name="RenderRect-render"><strong>render</strong></a>(x: int | float = 0, y: int | float = 0, width: int | float = 0, height: int | float = 0, color: list = [0, 0, 0, 0]) -&gt; None</dt><dd><span class="code">Функция&nbsp;отображения&nbsp;прямоугольника&nbsp;на&nbsp;экране<br>
+&nbsp;<br>
+:param&nbsp;x:&nbsp;Координата&nbsp;x&nbsp;левого&nbsp;верхнего&nbsp;угла&nbsp;прямоугольника<br>
+:type&nbsp;x:&nbsp;int<br>
+:param&nbsp;y:&nbsp;Координата&nbsp;y&nbsp;левого&nbsp;верхнего&nbsp;угла&nbsp;прямоугольника<br>
+:type&nbsp;y:&nbsp;int<br>
+:param&nbsp;width:&nbsp;Ширина&nbsp;прямоугольника<br>
+:type&nbsp;width:&nbsp;int<br>
+:param&nbsp;height:&nbsp;Высота&nbsp;прямоугольника<br>
+:type&nbsp;height:&nbsp;int<br>
+:param&nbsp;color:&nbsp;Цвет&nbsp;прямоугольника<br>
+:type&nbsp;color:&nbsp;list</span></dd></dl>
+
+<hr>
+Data and other attributes defined here:<br>
+<dl><dt><strong>__abstractmethods__</strong> = frozenset({'render'})</dl>
+
+<dl><dt><strong>__dataclass_fields__</strong> = {}</dl>
+
+<dl><dt><strong>__dataclass_params__</strong> = _DataclassParams(init=True,repr=True,eq=True,ord...rue,kw_only=False,slots=False,weakref_slot=False)</dl>
+
+<dl><dt><strong>__hash__</strong> = None</dl>
+
+<dl><dt><strong>__match_args__</strong> = ()</dl>
+
+<hr>
+Data descriptors inherited from <a href="baselogic.render.html#Render">Render</a>:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+</td></tr></table> <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="RenderText">class <strong>RenderText</strong></a>(<a href="baselogic.render.html#Render">Render</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#RenderText">RenderText</a>()&nbsp;-&amp;gt;&nbsp;None<br>
+&nbsp;<br>
+Абстрактный&nbsp;класс&nbsp;отображения&nbsp;текста&nbsp;на&nbsp;экране<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn"><dl><dt>Method resolution order:</dt>
+<dd><a href="baselogic.render.html#RenderText">RenderText</a></dd>
+<dd><a href="baselogic.render.html#Render">Render</a></dd>
+<dd><a href="abc.html#ABC">abc.ABC</a></dd>
+<dd><a href="builtins.html#object">builtins.object</a></dd>
+</dl>
+<hr>
+Methods defined here:<br>
+<dl><dt><a name="RenderText-__eq__"><strong>__eq__</strong></a>(self, other)</dt><dd><span class="code">Return&nbsp;self==value.</span></dd></dl>
+
+<dl><dt><a name="RenderText-__init__"><strong>__init__</strong></a>(self) -&gt; None</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
+
+<dl><dt><a name="RenderText-__repr__"><strong>__repr__</strong></a>(self)</dt><dd><span class="code">Return&nbsp;repr(self).</span></dd></dl>
+
+<hr>
+Static methods defined here:<br>
+<dl><dt><a name="RenderText-render"><strong>render</strong></a>(x: int | float = 0, y: int | float = 0, text: str = '', font: Any = None, font_size: int | float = 0, spacing: int | float = 0, color: list = [0, 0, 0, 0]) -&gt; None</dt><dd><span class="code">Функция&nbsp;отображения&nbsp;текста&nbsp;на&nbsp;экране<br>
+&nbsp;<br>
+:param&nbsp;x:&nbsp;Координата&nbsp;x&nbsp;левого&nbsp;верхнего&nbsp;угла&nbsp;текста<br>
+:type&nbsp;x:&nbsp;int&nbsp;|&nbsp;float<br>
+:param&nbsp;y:&nbsp;Координата&nbsp;y&nbsp;левого&nbsp;верхнего&nbsp;угла&nbsp;текста<br>
+:type&nbsp;y:&nbsp;int&nbsp;|&nbsp;float<br>
+:param&nbsp;text:&nbsp;Текст<br>
+:type&nbsp;text:&nbsp;str<br>
+:param&nbsp;font:&nbsp;Шрифт<br>
+:type&nbsp;font:&nbsp;Any<br>
+:param&nbsp;font_size:&nbsp;Размер&nbsp;шрифта<br>
+:type&nbsp;font_size:&nbsp;int&nbsp;|&nbsp;float<br>
+:param&nbsp;spacing:&nbsp;Расстояние&nbsp;между&nbsp;символами<br>
+:type&nbsp;spacing:&nbsp;int&nbsp;|&nbsp;float<br>
+:param&nbsp;color:&nbsp;Цвет<br>
+:type&nbsp;color:&nbsp;list</span></dd></dl>
+
+<hr>
+Data and other attributes defined here:<br>
+<dl><dt><strong>__abstractmethods__</strong> = frozenset({'render'})</dl>
+
+<dl><dt><strong>__dataclass_fields__</strong> = {}</dl>
+
+<dl><dt><strong>__dataclass_params__</strong> = _DataclassParams(init=True,repr=True,eq=True,ord...rue,kw_only=False,slots=False,weakref_slot=False)</dl>
+
+<dl><dt><strong>__hash__</strong> = None</dl>
+
+<dl><dt><strong>__match_args__</strong> = ()</dl>
+
+<hr>
+Data descriptors inherited from <a href="baselogic.render.html#Render">Render</a>:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+</td></tr></table></td></tr></table>
+</body></html>

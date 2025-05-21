@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Python: module field.demomain</title>
+</head><body>
+
+<table class="heading">
+<tr class="heading-text decor">
+<td class="title">&nbsp;<br><strong class="title"><a href="field.html" class="white">field</a>.demomain</strong></td>
+<td class="extra"><a href=".">index</a><br><a href="file:/builds/2024-2025/online/s112/game_sem_proj_group1/temp_repo/field/demomain.py">/builds/2024-2025/online/s112/game_sem_proj_group1/temp_repo/field/demomain.py</a></td></tr></table>
+    <p><span class="code">Файл&nbsp;с&nbsp;демонстрацией&nbsp;работы&nbsp;базовой&nbsp;логики</span></p>
+<p>
+<table class="section">
+<tr class="decor pkg-content-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Modules</strong></td></tr>
+    
+<tr><td class="decor pkg-content-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><table><tr><td class="multicolumn"><a href="os.html">os</a><br>
+</td><td class="multicolumn"><a href="pyray.html">pyray</a><br>
+</td><td class="multicolumn"><a href="sys.html">sys</a><br>
+</td><td class="multicolumn"></td></tr></table></td></tr></table><p>
+<table class="section">
+<tr class="decor index-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Classes</strong></td></tr>
+    
+<tr><td class="decor index-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><dl>
+<dt class="heading-text"><a href="baselogic.objects.html#RectObject">baselogic.objects.RectObject</a>(<a href="baselogic.objects.html#GameObject">baselogic.objects.GameObject</a>)
+</dt><dd>
+<dl>
+<dt class="heading-text"><a href="field.demomain.html#Selectable">Selectable</a>
+</dt></dl>
+</dd>
+</dl>
+ <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="Selectable">class <strong>Selectable</strong></a>(<a href="baselogic.objects.html#RectObject">baselogic.objects.RectObject</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#Selectable">Selectable</a>(name='rectangle',&nbsp;position=&amp;lt;baselogic.math.Vector2&nbsp;object&nbsp;at&nbsp;0x78e7f81bf260&amp;gt;,&nbsp;size=&amp;lt;baselogic.math.Vector2&nbsp;object&nbsp;at&nbsp;0x78e7f81bf200&amp;gt;,&nbsp;z_index=0,&nbsp;collider=&amp;lt;baselogic.colliders.Collider&nbsp;object&nbsp;at&nbsp;0x78e7f81bf290&amp;gt;,&nbsp;display=&amp;lt;class&nbsp;'baselogic.render.PyrayRenderRect'&amp;gt;,&nbsp;is_active=True,&nbsp;color=None,&nbsp;tags=None)<br>
+&nbsp;<br>
+<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn"><dl><dt>Method resolution order:</dt>
+<dd><a href="field.demomain.html#Selectable">Selectable</a></dd>
+<dd><a href="baselogic.objects.html#RectObject">baselogic.objects.RectObject</a></dd>
+<dd><a href="baselogic.objects.html#GameObject">baselogic.objects.GameObject</a></dd>
+<dd><a href="builtins.html#object">builtins.object</a></dd>
+</dl>
+<hr>
+Methods defined here:<br>
+<dl><dt><a name="Selectable-__init__"><strong>__init__</strong></a>(self, name='rectangle', position=&lt;baselogic.math.Vector2 object at 0x78e7f81bf260&gt;, size=&lt;baselogic.math.Vector2 object at 0x78e7f81bf200&gt;, z_index=0, collider=&lt;baselogic.colliders.Collider object at 0x78e7f81bf290&gt;, display=&lt;class 'baselogic.render.PyrayRenderRect'&gt;, is_active=True, color=None, tags=None)</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
+
+<dl><dt><a name="Selectable-update"><strong>update</strong></a>(self)</dt><dd><span class="code">Функция,&nbsp;которая&nbsp;выполняется&nbsp;каждый&nbsp;кадр&nbsp;сцены.&nbsp;Описывает&nbsp;поведение&nbsp;объекта</span></dd></dl>
+
+<hr>
+Data and other attributes defined here:<br>
+<dl><dt><strong>__annotations__</strong> = {}</dl>
+
+<hr>
+Methods inherited from <a href="baselogic.objects.html#GameObject">baselogic.objects.GameObject</a>:<br>
+<dl><dt><a name="Selectable-__deepcopy__"><strong>__deepcopy__</strong></a>(self, memo: dict) -&gt; Self</dt></dl>
+
+<dl><dt><a name="Selectable-add_tag"><strong>add_tag</strong></a>(self, *tags: str) -&gt; None</dt><dd><span class="code">Добавляет&nbsp;теги&nbsp;в&nbsp;список&nbsp;тегов<br>
+&nbsp;<br>
+:param&nbsp;tags:&nbsp;Теги,&nbsp;которые&nbsp;надо&nbsp;добавить<br>
+:type&nbsp;tags:&nbsp;str</span></dd></dl>
+
+<dl><dt><a name="Selectable-awake"><strong>awake</strong></a>(self) -&gt; None</dt><dd><span class="code">Функция,&nbsp;которая&nbsp;выполняется&nbsp;при&nbsp;первой&nbsp;загрузке&nbsp;объекта&nbsp;на&nbsp;сцену</span></dd></dl>
+
+<dl><dt><a name="Selectable-check_tag"><strong>check_tag</strong></a>(self, *tags: str) -&gt; bool</dt><dd><span class="code">Проверяет,&nbsp;есть&nbsp;ли&nbsp;теги&nbsp;в&nbsp;списке&nbsp;тегов<br>
+&nbsp;<br>
+:param&nbsp;tags:&nbsp;Теги,&nbsp;которые&nbsp;нужно&nbsp;проверить<br>
+:type&nbsp;tags:&nbsp;str<br>
+:return:&nbsp;True,&nbsp;если&nbsp;все&nbsp;теги&nbsp;есть&nbsp;в&nbsp;списке,&nbsp;иначе&nbsp;False<br>
+:rtype:&nbsp;bool</span></dd></dl>
+
+<dl><dt><a name="Selectable-end"><strong>end</strong></a>(self) -&gt; None</dt><dd><span class="code">Функция,&nbsp;которая&nbsp;выполняется&nbsp;при&nbsp;отгрузке&nbsp;объекта&nbsp;со&nbsp;сцены</span></dd></dl>
+
+<dl><dt><a name="Selectable-in_bound"><strong>in_bound</strong></a>(self, point: baselogic.math.Vector2) -&gt; bool</dt><dd><span class="code">Проверяет,&nbsp;находится&nbsp;ли&nbsp;точка&nbsp;внутри&nbsp;объекта<br>
+&nbsp;<br>
+:param&nbsp;point:&nbsp;Точка<br>
+:type&nbsp;point:&nbsp;Vector2<br>
+:return:&nbsp;True,&nbsp;если&nbsp;находится,&nbsp;иначе&nbsp;False<br>
+:rtype:&nbsp;bool</span></dd></dl>
+
+<dl><dt><a name="Selectable-on_collision_enter"><strong>on_collision_enter</strong></a>(self, gameobject: Self) -&gt; None</dt><dd><span class="code">Функция,&nbsp;которая&nbsp;выполняется&nbsp;один&nbsp;раз&nbsp;при&nbsp;коллизии&nbsp;с&nbsp;другим&nbsp;объектом<br>
+&nbsp;<br>
+:param&nbsp;object:&nbsp;Объект,&nbsp;с&nbsp;которым&nbsp;произошла&nbsp;коллизия<br>
+:type&nbsp;object:&nbsp;Self</span></dd></dl>
+
+<dl><dt><a name="Selectable-on_collision_exit"><strong>on_collision_exit</strong></a>(self, gameobject: Self) -&gt; None</dt><dd><span class="code">Функция,&nbsp;которая&nbsp;выполняется&nbsp;один&nbsp;раз&nbsp;при&nbsp;выходе&nbsp;из&nbsp;коллизии&nbsp;с&nbsp;другим&nbsp;объектом<br>
+&nbsp;<br>
+:param&nbsp;object:&nbsp;Объект,&nbsp;который&nbsp;вышел&nbsp;из&nbsp;коллизии<br>
+:type&nbsp;object:&nbsp;Self</span></dd></dl>
+
+<dl><dt><a name="Selectable-on_collision_stay"><strong>on_collision_stay</strong></a>(self, gameobject: Self) -&gt; None</dt><dd><span class="code">Функция,&nbsp;которая&nbsp;выполняется&nbsp;при&nbsp;постоянной&nbsp;коллизии&nbsp;с&nbsp;другим&nbsp;объектом<br>
+&nbsp;<br>
+:param&nbsp;object:&nbsp;Объект,&nbsp;с&nbsp;которым&nbsp;произошла&nbsp;коллизия<br>
+:type&nbsp;object:&nbsp;Self</span></dd></dl>
+
+<dl><dt><a name="Selectable-on_hover"><strong>on_hover</strong></a>(self, cursor_position: baselogic.math.Vector2) -&gt; None</dt><dd><span class="code">Функция,&nbsp;которая&nbsp;выполняется&nbsp;при&nbsp;наведении&nbsp;курсора&nbsp;на&nbsp;объект<br>
+&nbsp;<br>
+:param&nbsp;cursor_position:&nbsp;Текущая&nbsp;позиция&nbsp;курсора<br>
+:type&nbsp;cursor_position:&nbsp;Vector2</span></dd></dl>
+
+<dl><dt><a name="Selectable-remove_tag"><strong>remove_tag</strong></a>(self, *tags: str) -&gt; None</dt><dd><span class="code">Удаляет&nbsp;теги&nbsp;из&nbsp;списка&nbsp;тегов<br>
+&nbsp;<br>
+:param&nbsp;tags:&nbsp;Теги,&nbsp;которые&nbsp;нужно&nbsp;удалить<br>
+:type&nbsp;tags:&nbsp;str</span></dd></dl>
+
+<dl><dt><a name="Selectable-start"><strong>start</strong></a>(self) -&gt; None</dt><dd><span class="code">Функция,&nbsp;которая&nbsp;выполняется&nbsp;при&nbsp;загрузке&nbsp;объекта&nbsp;на&nbsp;сцену</span></dd></dl>
+
+<hr>
+Data descriptors inherited from <a href="baselogic.objects.html#GameObject">baselogic.objects.GameObject</a>:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+<dl><dt><strong>position</strong></dt>
+<dd><span class="code">Позиция&nbsp;объекта</span></dd>
+</dl>
+<dl><dt><strong>size</strong></dt>
+<dd><span class="code">Размер&nbsp;объекта</span></dd>
+</dl>
+<dl><dt><strong>z_index</strong></dt>
+<dd><span class="code">Порядок&nbsp;наложения&nbsp;объекта</span></dd>
+</dl>
+<hr>
+Data and other attributes inherited from <a href="baselogic.objects.html#GameObject">baselogic.objects.GameObject</a>:<br>
+<dl><dt><strong>id_counter</strong> = 0</dl>
+
+</td></tr></table></td></tr></table><p>
+<table class="section">
+<tr class="decor functions-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Functions</strong></td></tr>
+    
+<tr><td class="decor functions-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><dl><dt><a name="-main"><strong>main</strong></a>() -&gt; None</dt><dd><span class="code">Главная&nbsp;функция,&nbsp;в&nbsp;которой&nbsp;создаются&nbsp;сущности&nbsp;сцен,&nbsp;игровых&nbsp;объектов&nbsp;и&nbsp;объектов&nbsp;интерфейса</span></dd></dl>
+</td></tr></table>
+</body></html>

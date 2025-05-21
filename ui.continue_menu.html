@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Python: module ui.continue_menu</title>
+</head><body>
+
+<table class="heading">
+<tr class="heading-text decor">
+<td class="title">&nbsp;<br><strong class="title"><a href="ui.html" class="white">ui</a>.continue_menu</strong></td>
+<td class="extra"><a href=".">index</a><br><a href="file:/builds/2024-2025/online/s112/game_sem_proj_group1/temp_repo/ui/continue_menu.py">/builds/2024-2025/online/s112/game_sem_proj_group1/temp_repo/ui/continue_menu.py</a></td></tr></table>
+    <p><span class="code">Меню&nbsp;продолжения&nbsp;игры</span></p>
+<p>
+<table class="section">
+<tr class="decor pkg-content-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Modules</strong></td></tr>
+    
+<tr><td class="decor pkg-content-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><table><tr><td class="multicolumn"><a href="pyray.html">pyray</a><br>
+</td><td class="multicolumn"><a href="random.html">random</a><br>
+</td><td class="multicolumn"></td><td class="multicolumn"></td></tr></table></td></tr></table><p>
+<table class="section">
+<tr class="decor index-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Classes</strong></td></tr>
+    
+<tr><td class="decor index-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><dl>
+<dt class="heading-text"><a href="ui.abstract_ui.html#UIContainer">ui.abstract_ui.UIContainer</a>(<a href="ui.abstract_ui.html#UI">ui.abstract_ui.UI</a>)
+</dt><dd>
+<dl>
+<dt class="heading-text"><a href="ui.continue_menu.html#ContinueMenu">ContinueMenu</a>
+</dt></dl>
+</dd>
+</dl>
+ <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="ContinueMenu">class <strong>ContinueMenu</strong></a>(<a href="ui.abstract_ui.html#UIContainer">ui.abstract_ui.UIContainer</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#ContinueMenu">ContinueMenu</a>(screen_width:&nbsp;int,&nbsp;screen_height:&nbsp;int,&nbsp;on_back=None,&nbsp;on_load_game=None)<br>
+&nbsp;<br>
+Меню&nbsp;продолжения&nbsp;игры&nbsp;со&nbsp;списком&nbsp;сохранений.<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn"><dl><dt>Method resolution order:</dt>
+<dd><a href="ui.continue_menu.html#ContinueMenu">ContinueMenu</a></dd>
+<dd><a href="ui.abstract_ui.html#UIContainer">ui.abstract_ui.UIContainer</a></dd>
+<dd><a href="ui.abstract_ui.html#UI">ui.abstract_ui.UI</a></dd>
+<dd><a href="abc.html#ABC">abc.ABC</a></dd>
+<dd><a href="builtins.html#object">builtins.object</a></dd>
+</dl>
+<hr>
+Methods defined here:<br>
+<dl><dt><a name="ContinueMenu-__init__"><strong>__init__</strong></a>(self, screen_width: int, screen_height: int, on_back=None, on_load_game=None)</dt><dd><span class="code">Инициализирует&nbsp;меню&nbsp;продолжения&nbsp;игры.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;screen_width&nbsp;(int):&nbsp;Ширина&nbsp;экрана.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;screen_height&nbsp;(int):&nbsp;Высота&nbsp;экрана.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;on_back&nbsp;(callable,&nbsp;optional):&nbsp;Функция&nbsp;для&nbsp;возврата&nbsp;в&nbsp;главное&nbsp;меню.&nbsp;По&nbsp;умолчанию&nbsp;None.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;on_load_game&nbsp;(callable,&nbsp;optional):&nbsp;Функция&nbsp;для&nbsp;загрузки&nbsp;игры.&nbsp;По&nbsp;умолчанию&nbsp;None.</span></dd></dl>
+
+<dl><dt><a name="ContinueMenu-create_save_items"><strong>create_save_items</strong></a>(self)</dt><dd><span class="code">Создает&nbsp;элементы&nbsp;интерфейса&nbsp;для&nbsp;отображения&nbsp;сохраненных&nbsp;игр.</span></dd></dl>
+
+<dl><dt><a name="ContinueMenu-draw"><strong>draw</strong></a>(self, *args, **kwargs)</dt><dd><span class="code">Отрисовывает&nbsp;меню&nbsp;продолжения&nbsp;игры.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;*args:&nbsp;Переменные&nbsp;аргументы.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;**kwargs:&nbsp;Именованные&nbsp;аргументы.</span></dd></dl>
+
+<dl><dt><a name="ContinueMenu-load_saved_games"><strong>load_saved_games</strong></a>(self)</dt><dd><span class="code">Загружает&nbsp;информацию&nbsp;о&nbsp;сохраненных&nbsp;играх&nbsp;из&nbsp;менеджера&nbsp;сохранений.</span></dd></dl>
+
+<dl><dt><a name="ContinueMenu-on_click"><strong>on_click</strong></a>(self, pos: baselogic.math.Vector2) -&gt; bool</dt><dd><span class="code">Обрабатывает&nbsp;клик&nbsp;мыши&nbsp;в&nbsp;меню.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;pos&nbsp;(Vector2):&nbsp;Позиция&nbsp;клика.<br>
+&nbsp;<br>
+Returns:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;bool:&nbsp;True&nbsp;если&nbsp;клик&nbsp;был&nbsp;обработан,&nbsp;False&nbsp;в&nbsp;противном&nbsp;случае.</span></dd></dl>
+
+<dl><dt><a name="ContinueMenu-select_save_game"><strong>select_save_game</strong></a>(self, save_info)</dt><dd><span class="code">Обработчик&nbsp;выбора&nbsp;сохраненной&nbsp;игры.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;save_info&nbsp;(dict):&nbsp;Информация&nbsp;о&nbsp;выбранной&nbsp;сохраненной&nbsp;игре.</span></dd></dl>
+
+<dl><dt><a name="ContinueMenu-update"><strong>update</strong></a>(self, mouse_pos: baselogic.math.Vector2)</dt><dd><span class="code">Обновляет&nbsp;состояние&nbsp;всех&nbsp;элементов&nbsp;меню.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;mouse_pos&nbsp;(Vector2):&nbsp;Текущая&nbsp;позиция&nbsp;мыши.</span></dd></dl>
+
+<hr>
+Data and other attributes defined here:<br>
+<dl><dt><strong>__abstractmethods__</strong> = frozenset()</dl>
+
+<dl><dt><strong>__annotations__</strong> = {}</dl>
+
+<hr>
+Methods inherited from <a href="ui.abstract_ui.html#UIContainer">ui.abstract_ui.UIContainer</a>:<br>
+<dl><dt><a name="ContinueMenu-add_element"><strong>add_element</strong></a>(self, element: ui.abstract_ui.UI)</dt><dd><span class="code">Добавляет&nbsp;UI&nbsp;элемент&nbsp;в&nbsp;контейнер&nbsp;и&nbsp;в&nbsp;GameObjectList.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;element&nbsp;(UI):&nbsp;UI&nbsp;элемент&nbsp;для&nbsp;добавления.</span></dd></dl>
+
+<hr>
+Methods inherited from <a href="ui.abstract_ui.html#UI">ui.abstract_ui.UI</a>:<br>
+<dl><dt><a name="ContinueMenu-to_game_object"><strong>to_game_object</strong></a>(self, z_index=0, name='ui_element', create_collider=True) -&gt; baselogic.objects.GameObject</dt><dd><span class="code">Преобразует&nbsp;UI&nbsp;элемент&nbsp;в&nbsp;GameObject&nbsp;для&nbsp;добавления&nbsp;в&nbsp;GameObjectList.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;z_index&nbsp;(int):&nbsp;Z-индекс&nbsp;для&nbsp;нового&nbsp;GameObject.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;name&nbsp;(str):&nbsp;Имя&nbsp;для&nbsp;нового&nbsp;GameObject.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;create_collider&nbsp;(bool):&nbsp;Создавать&nbsp;ли&nbsp;коллайдер&nbsp;для&nbsp;интерактивности.<br>
+&nbsp;<br>
+Returns:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;GameObject:&nbsp;Новый&nbsp;GameObject,&nbsp;соответствующий&nbsp;этому&nbsp;UI&nbsp;элементу.</span></dd></dl>
+
+<hr>
+Data descriptors inherited from <a href="ui.abstract_ui.html#UI">ui.abstract_ui.UI</a>:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+</td></tr></table></td></tr></table>
+</body></html>

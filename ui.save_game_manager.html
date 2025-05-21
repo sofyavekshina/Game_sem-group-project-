@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Python: module ui.save_game_manager</title>
+</head><body>
+
+<table class="heading">
+<tr class="heading-text decor">
+<td class="title">&nbsp;<br><strong class="title"><a href="ui.html" class="white">ui</a>.save_game_manager</strong></td>
+<td class="extra"><a href=".">index</a><br><a href="file:/builds/2024-2025/online/s112/game_sem_proj_group1/temp_repo/ui/save_game_manager.py">/builds/2024-2025/online/s112/game_sem_proj_group1/temp_repo/ui/save_game_manager.py</a></td></tr></table>
+    <p><span class="code">Модуль&nbsp;для&nbsp;управления&nbsp;сохранениями&nbsp;игры.</span></p>
+<p>
+<table class="section">
+<tr class="decor pkg-content-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Modules</strong></td></tr>
+    
+<tr><td class="decor pkg-content-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><table><tr><td class="multicolumn"><a href="datetime.html">datetime</a><br>
+</td><td class="multicolumn"><a href="json.html">json</a><br>
+</td><td class="multicolumn"><a href="os.html">os</a><br>
+</td><td class="multicolumn"></td></tr></table></td></tr></table><p>
+<table class="section">
+<tr class="decor index-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Classes</strong></td></tr>
+    
+<tr><td class="decor index-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><dl>
+<dt class="heading-text"><a href="builtins.html#object">builtins.object</a>
+</dt><dd>
+<dl>
+<dt class="heading-text"><a href="ui.save_game_manager.html#SaveGameManager">SaveGameManager</a>
+</dt></dl>
+</dd>
+</dl>
+ <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="SaveGameManager">class <strong>SaveGameManager</strong></a>(<a href="builtins.html#object">builtins.object</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#SaveGameManager">SaveGameManager</a>(saves_dir:&nbsp;str&nbsp;=&nbsp;'saves')<br>
+&nbsp;<br>
+Менеджер&nbsp;сохранений&nbsp;игры.<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn">Methods defined here:<br>
+<dl><dt><a name="SaveGameManager-__init__"><strong>__init__</strong></a>(self, saves_dir: str = 'saves')</dt><dd><span class="code">Инициализирует&nbsp;менеджер&nbsp;сохранений.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;saves_dir&nbsp;(str):&nbsp;Директория&nbsp;для&nbsp;сохранений.</span></dd></dl>
+
+<dl><dt><a name="SaveGameManager-create_test_saves"><strong>create_test_saves</strong></a>(self, count: int = 3)</dt><dd><span class="code">Создает&nbsp;тестовые&nbsp;сохранения&nbsp;для&nbsp;демонстрации.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;count&nbsp;(int):&nbsp;Количество&nbsp;тестовых&nbsp;сохранений.<br>
+&nbsp;<br>
+Returns:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;list:&nbsp;Список&nbsp;созданных&nbsp;сохранений.</span></dd></dl>
+
+<dl><dt><a name="SaveGameManager-delete_save"><strong>delete_save</strong></a>(self, save_id)</dt><dd><span class="code">Удаляет&nbsp;сохранение.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;save_id&nbsp;(str):&nbsp;Идентификатор&nbsp;сохранения.<br>
+&nbsp;<br>
+Returns:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;bool:&nbsp;True&nbsp;если&nbsp;удаление&nbsp;успешно,&nbsp;False&nbsp;в&nbsp;противном&nbsp;случае.</span></dd></dl>
+
+<dl><dt><a name="SaveGameManager-format_game_time"><strong>format_game_time</strong></a>(self, seconds)</dt><dd><span class="code">Форматирует&nbsp;время&nbsp;игры&nbsp;в&nbsp;человекочитаемый&nbsp;формат.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;seconds&nbsp;(int):&nbsp;Время&nbsp;в&nbsp;секундах.<br>
+&nbsp;<br>
+Returns:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;str:&nbsp;Отформатированное&nbsp;время.</span></dd></dl>
+
+<dl><dt><a name="SaveGameManager-get_all_saves"><strong>get_all_saves</strong></a>(self)</dt><dd><span class="code">Получает&nbsp;список&nbsp;всех&nbsp;сохранений.<br>
+&nbsp;<br>
+Returns:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;list:&nbsp;Список&nbsp;информации&nbsp;о&nbsp;сохранениях.</span></dd></dl>
+
+<dl><dt><a name="SaveGameManager-load_save"><strong>load_save</strong></a>(self, save_id)</dt><dd><span class="code">Загружает&nbsp;сохранение&nbsp;по&nbsp;его&nbsp;идентификатору.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;save_id&nbsp;(str):&nbsp;Идентификатор&nbsp;сохранения.<br>
+&nbsp;<br>
+Returns:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;dict:&nbsp;Данные&nbsp;сохранения&nbsp;или&nbsp;None,&nbsp;если&nbsp;сохранение&nbsp;не&nbsp;найдено.</span></dd></dl>
+
+<dl><dt><a name="SaveGameManager-save_game"><strong>save_game</strong></a>(self, save_id, game_data, name=None)</dt><dd><span class="code">Сохраняет&nbsp;игру.<br>
+&nbsp;<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;save_id&nbsp;(str):&nbsp;Идентификатор&nbsp;сохранения.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;game_data&nbsp;(dict):&nbsp;Данные&nbsp;игры&nbsp;для&nbsp;сохранения.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;name&nbsp;(str,&nbsp;optional):&nbsp;Имя&nbsp;сохранения.&nbsp;Если&nbsp;не&nbsp;указано,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;будет&nbsp;использована&nbsp;текущая&nbsp;дата&nbsp;и&nbsp;время.<br>
+&nbsp;<br>
+Returns:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;bool:&nbsp;True&nbsp;если&nbsp;сохранение&nbsp;успешно,&nbsp;False&nbsp;в&nbsp;противном&nbsp;случае.</span></dd></dl>
+
+<hr>
+Data descriptors defined here:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+</td></tr></table></td></tr></table>
+</body></html>
