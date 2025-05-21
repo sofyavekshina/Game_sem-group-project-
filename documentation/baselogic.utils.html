@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Python: module baselogic.utils</title>
+</head><body>
+
+<table class="heading">
+<tr class="heading-text decor">
+<td class="title">&nbsp;<br><strong class="title"><a href="baselogic.html" class="white">baselogic</a>.utils</strong></td>
+<td class="extra"><a href=".">index</a><br><a href="file:c%3A%5Cusers%5Cmiron%5C.desktopchanger%5Ccode%5Cpython%5Cprojects%5Cfinals%5Cgame_sem_proj_group1%5Cbaselogic%5Cutils.py">c:\users\miron\.desktopchanger\code\python\projects\finals\game_sem_proj_group1\baselogic\utils.py</a></td></tr></table>
+    <p><span class="code">Модуль&nbsp;с&nbsp;дополнительными&nbsp;классами</span></p>
+<p>
+<table class="section">
+<tr class="decor pkg-content-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Modules</strong></td></tr>
+    
+<tr><td class="decor pkg-content-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><table><tr><td class="multicolumn"><a href="copy.html">copy</a><br>
+</td><td class="multicolumn"><a href="pyray.html">pyray</a><br>
+</td><td class="multicolumn"></td><td class="multicolumn"></td></tr></table></td></tr></table><p>
+<table class="section">
+<tr class="decor index-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Classes</strong></td></tr>
+    
+<tr><td class="decor index-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><dl>
+<dt class="heading-text"><a href="baselogic.objects.html#GameObject">baselogic.objects.GameObject</a>(<a href="builtins.html#object">builtins.object</a>)
+</dt><dd>
+<dl>
+<dt class="heading-text"><a href="baselogic.utils.html#CameraMover">CameraMover</a>
+</dt></dl>
+</dd>
+</dl>
+ <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="CameraMover">class <strong>CameraMover</strong></a>(<a href="baselogic.objects.html#GameObject">baselogic.objects.GameObject</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#CameraMover">CameraMover</a>(name:&nbsp;str&nbsp;=&nbsp;'camera&nbsp;mover',&nbsp;speed:&nbsp;float&nbsp;=&nbsp;1000.0,&nbsp;min_bound:&nbsp;baselogic.math.Vector2&nbsp;=&nbsp;&amp;lt;baselogic.math.Vector2&nbsp;object&nbsp;at&nbsp;0x000001E0B12012E0&amp;gt;,&nbsp;max_bound:&nbsp;baselogic.math.Vector2&nbsp;=&nbsp;&amp;lt;baselogic.math.Vector2&nbsp;object&nbsp;at&nbsp;0x000001E0B1201370&amp;gt;,&nbsp;scale_speed:&nbsp;float&nbsp;=&nbsp;1.1,&nbsp;min_scale:&nbsp;float&nbsp;=&nbsp;0.5,&nbsp;max_scale:&nbsp;float&nbsp;=&nbsp;2,&nbsp;is_active:&nbsp;bool&nbsp;=&nbsp;True,&nbsp;tags:&nbsp;set&nbsp;=&nbsp;None)<br>
+&nbsp;<br>
+Класс,&nbsp;который&nbsp;отвечает&nbsp;за&nbsp;взаимодействиде&nbsp;пользователя&nbsp;с&nbsp;камерой<br>
+keyboard_events&nbsp;-&nbsp;словарь&nbsp;кнопок&nbsp;и&nbsp;функций,&nbsp;которые&nbsp;вызываются&nbsp;с<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;заданными&nbsp;аргументами&nbsp;при&nbsp;нажатии&nbsp;на&nbsp;кнопку<br>
+speed&nbsp;-&nbsp;скорость&nbsp;перемещения&nbsp;камеры&nbsp;в&nbsp;секунду<br>
+min_bound&nbsp;-&nbsp;нижняя&nbsp;граница&nbsp;позиции&nbsp;камеры<br>
+max_bound&nbsp;-&nbsp;верхняя&nbsp;граница&nbsp;позиции&nbsp;камеры<br>
+scale_speed&nbsp;-&nbsp;скорость&nbsp;увеличения/уменьшения&nbsp;масштаба&nbsp;камеры<br>
+min_scale&nbsp;-&nbsp;минимальное&nbsp;приближение&nbsp;камеры<br>
+max_scale&nbsp;-&nbsp;максимальное&nbsp;приближение&nbsp;камеры<br>
+camera&nbsp;-&nbsp;камера&nbsp;текущей&nbsp;сцены<br>
+camera_center&nbsp;-&nbsp;центральная&nbsp;позиция&nbsp;камеры<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn"><dl><dt>Method resolution order:</dt>
+<dd><a href="baselogic.utils.html#CameraMover">CameraMover</a></dd>
+<dd><a href="baselogic.objects.html#GameObject">baselogic.objects.GameObject</a></dd>
+<dd><a href="builtins.html#object">builtins.object</a></dd>
+</dl>
+<hr>
+Methods defined here:<br>
+<dl><dt><a name="CameraMover-__init__"><strong>__init__</strong></a>(self, name: str = 'camera mover', speed: float = 1000.0, min_bound: baselogic.math.Vector2 = &lt;baselogic.math.Vector2 object at 0x000001E0B12012E0&gt;, max_bound: baselogic.math.Vector2 = &lt;baselogic.math.Vector2 object at 0x000001E0B1201370&gt;, scale_speed: float = 1.1, min_scale: float = 0.5, max_scale: float = 2, is_active: bool = True, tags: set = None)</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
+
+<dl><dt><a name="CameraMover-change_scale"><strong>change_scale</strong></a>(self, scale: float) -&gt; None</dt><dd><span class="code">Изменяет&nbsp;приближение&nbsp;камеры&nbsp;с&nbsp;учётом&nbsp;поля&nbsp;scale_speed<br>
+&nbsp;<br>
+:param&nbsp;scale:&nbsp;Множитель&nbsp;изменения<br>
+:type&nbsp;scale:&nbsp;float</span></dd></dl>
+
+<dl><dt><a name="CameraMover-move"><strong>move</strong></a>(self, offset: baselogic.math.Vector2) -&gt; None</dt><dd><span class="code">Смещает&nbsp;положение&nbsp;камеры&nbsp;на&nbsp;вектор&nbsp;в&nbsp;секунду&nbsp;с&nbsp;учётом&nbsp;поля&nbsp;speed<br>
+&nbsp;<br>
+:param&nbsp;offset:&nbsp;Вектор<br>
+:type&nbsp;offset:&nbsp;Vector2</span></dd></dl>
+
+<dl><dt><a name="CameraMover-start"><strong>start</strong></a>(self) -&gt; None</dt><dd><span class="code">старт</span></dd></dl>
+
+<dl><dt><a name="CameraMover-update"><strong>update</strong></a>(self) -&gt; None</dt><dd><span class="code">обновление</span></dd></dl>
+
+<hr>
+Data and other attributes defined here:<br>
+<dl><dt><strong>__annotations__</strong> = {}</dl>
+
+<hr>
+Methods inherited from <a href="baselogic.objects.html#GameObject">baselogic.objects.GameObject</a>:<br>
+<dl><dt><a name="CameraMover-__deepcopy__"><strong>__deepcopy__</strong></a>(self, memo: dict) -&gt; Self</dt></dl>
+
+<dl><dt><a name="CameraMover-add_tag"><strong>add_tag</strong></a>(self, *tags: str) -&gt; None</dt><dd><span class="code">Добавляет&nbsp;теги&nbsp;в&nbsp;список&nbsp;тегов<br>
+&nbsp;<br>
+:param&nbsp;tags:&nbsp;Теги,&nbsp;которые&nbsp;надо&nbsp;добавить<br>
+:type&nbsp;tags:&nbsp;str</span></dd></dl>
+
+<dl><dt><a name="CameraMover-awake"><strong>awake</strong></a>(self) -&gt; None</dt><dd><span class="code">Функция,&nbsp;которая&nbsp;выполняется&nbsp;при&nbsp;первой&nbsp;загрузке&nbsp;объекта&nbsp;на&nbsp;сцену</span></dd></dl>
+
+<dl><dt><a name="CameraMover-check_tag"><strong>check_tag</strong></a>(self, *tags: str) -&gt; bool</dt><dd><span class="code">Проверяет,&nbsp;есть&nbsp;ли&nbsp;теги&nbsp;в&nbsp;списке&nbsp;тегов<br>
+&nbsp;<br>
+:param&nbsp;tags:&nbsp;Теги,&nbsp;которые&nbsp;нужно&nbsp;проверить<br>
+:type&nbsp;tags:&nbsp;str<br>
+:return:&nbsp;True,&nbsp;если&nbsp;все&nbsp;теги&nbsp;есть&nbsp;в&nbsp;списке,&nbsp;иначе&nbsp;False<br>
+:rtype:&nbsp;bool</span></dd></dl>
+
+<dl><dt><a name="CameraMover-end"><strong>end</strong></a>(self) -&gt; None</dt><dd><span class="code">Функция,&nbsp;которая&nbsp;выполняется&nbsp;при&nbsp;отгрузке&nbsp;объекта&nbsp;со&nbsp;сцены</span></dd></dl>
+
+<dl><dt><a name="CameraMover-in_bound"><strong>in_bound</strong></a>(self, point: baselogic.math.Vector2) -&gt; bool</dt><dd><span class="code">Проверяет,&nbsp;находится&nbsp;ли&nbsp;точка&nbsp;внутри&nbsp;объекта<br>
+&nbsp;<br>
+:param&nbsp;point:&nbsp;Точка<br>
+:type&nbsp;point:&nbsp;Vector2<br>
+:return:&nbsp;True,&nbsp;если&nbsp;находится,&nbsp;иначе&nbsp;False<br>
+:rtype:&nbsp;bool</span></dd></dl>
+
+<dl><dt><a name="CameraMover-on_collision_enter"><strong>on_collision_enter</strong></a>(self, gameobject: Self) -&gt; None</dt><dd><span class="code">Функция,&nbsp;которая&nbsp;выполняется&nbsp;один&nbsp;раз&nbsp;при&nbsp;коллизии&nbsp;с&nbsp;другим&nbsp;объектом<br>
+&nbsp;<br>
+:param&nbsp;object:&nbsp;Объект,&nbsp;с&nbsp;которым&nbsp;произошла&nbsp;коллизия<br>
+:type&nbsp;object:&nbsp;Self</span></dd></dl>
+
+<dl><dt><a name="CameraMover-on_collision_exit"><strong>on_collision_exit</strong></a>(self, gameobject: Self) -&gt; None</dt><dd><span class="code">Функция,&nbsp;которая&nbsp;выполняется&nbsp;один&nbsp;раз&nbsp;при&nbsp;выходе&nbsp;из&nbsp;коллизии&nbsp;с&nbsp;другим&nbsp;объектом<br>
+&nbsp;<br>
+:param&nbsp;object:&nbsp;Объект,&nbsp;который&nbsp;вышел&nbsp;из&nbsp;коллизии<br>
+:type&nbsp;object:&nbsp;Self</span></dd></dl>
+
+<dl><dt><a name="CameraMover-on_collision_stay"><strong>on_collision_stay</strong></a>(self, gameobject: Self) -&gt; None</dt><dd><span class="code">Функция,&nbsp;которая&nbsp;выполняется&nbsp;при&nbsp;постоянной&nbsp;коллизии&nbsp;с&nbsp;другим&nbsp;объектом<br>
+&nbsp;<br>
+:param&nbsp;object:&nbsp;Объект,&nbsp;с&nbsp;которым&nbsp;произошла&nbsp;коллизия<br>
+:type&nbsp;object:&nbsp;Self</span></dd></dl>
+
+<dl><dt><a name="CameraMover-on_hover"><strong>on_hover</strong></a>(self, cursor_position: baselogic.math.Vector2) -&gt; None</dt><dd><span class="code">Функция,&nbsp;которая&nbsp;выполняется&nbsp;при&nbsp;наведении&nbsp;курсора&nbsp;на&nbsp;объект<br>
+&nbsp;<br>
+:param&nbsp;cursor_position:&nbsp;Текущая&nbsp;позиция&nbsp;курсора<br>
+:type&nbsp;cursor_position:&nbsp;Vector2</span></dd></dl>
+
+<dl><dt><a name="CameraMover-remove_tag"><strong>remove_tag</strong></a>(self, *tags: str) -&gt; None</dt><dd><span class="code">Удаляет&nbsp;теги&nbsp;из&nbsp;списка&nbsp;тегов<br>
+&nbsp;<br>
+:param&nbsp;tags:&nbsp;Теги,&nbsp;которые&nbsp;нужно&nbsp;удалить<br>
+:type&nbsp;tags:&nbsp;str</span></dd></dl>
+
+<hr>
+Data descriptors inherited from <a href="baselogic.objects.html#GameObject">baselogic.objects.GameObject</a>:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+<dl><dt><strong>position</strong></dt>
+<dd><span class="code">Позиция&nbsp;объекта</span></dd>
+</dl>
+<dl><dt><strong>size</strong></dt>
+<dd><span class="code">Размер&nbsp;объекта</span></dd>
+</dl>
+<dl><dt><strong>z_index</strong></dt>
+<dd><span class="code">Порядок&nbsp;наложения&nbsp;объекта</span></dd>
+</dl>
+<hr>
+Data and other attributes inherited from <a href="baselogic.objects.html#GameObject">baselogic.objects.GameObject</a>:<br>
+<dl><dt><strong>id_counter</strong> = 0</dl>
+
+</td></tr></table></td></tr></table>
+</body></html>

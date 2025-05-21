@@ -7,3 +7,5 @@ omit =
     */tests/*
     */migrations/*
     */venv/*
+    */logger.py
+    */create_doc.py
