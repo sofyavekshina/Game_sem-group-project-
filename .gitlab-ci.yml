@@ -121,16 +121,13 @@ generate:
   before_script:
     - git config --global user.email "ci-bot@example.com"
     - git config --global user.name "CI Bot"
-    - git clone --branch ${CI_COMMIT_REF_NAME} "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_REPOSITORY_URL#*@}" ./temp_repo
+    - git clone --branch ${CI_COMMIT_REF_NAME} "https://oauth2:KAsg918tMTqCjoqpDXsH@gitlab.informatics.ru/2024-2025/online/s112/game_sem_proj_group1/" ./temp_repo
     - cd ./temp_repo
   script:
-    - ls -l
     - python create_doc.py
     - git add .
     - |
       if [ -n "$(git status --porcelain)" ]; then
-        git commit -m "Автоматическая генерация документации с помощью ci/cd"
-        git push origin ${CI_COMMIT_REF_NAME}
-      else
-        echo "Нет изменений для коммита."
+        git commit -m "Автоматическая генерация документации"
+        git push "https://oauth2:KAsg918tMTqCjoqpDXsH@gitlab.informatics.ru/2024-2025/online/s112/game_sem_proj_group1/" HEAD:${CI_COMMIT_REF_NAME}
       fi
