@@ -7,6 +7,8 @@ def main():
     """
     Главная функция приложения.
     """
+    logger : Logger = Logger()
+    logger.override_output()
     try:
         # Инициализация окна
         screen_width = 800
