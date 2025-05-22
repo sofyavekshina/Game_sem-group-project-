@@ -179,7 +179,7 @@ class Building(ImageObject):
         self.position = position
         self.health_bar.position = Vector2(
             self.position.x + self.size.x / 2 - self.health_bar.size.x / 2,
-            self.position.y + self.size.y + 5,
+            self.position.y + self.size.y / 2#+ 5,
         )
         self.field.change_passability_rect(self.position_tiles, self.size_tiles, 0)
         self.field.can_select = True

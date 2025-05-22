@@ -13,7 +13,7 @@ class HealthBar(RectObject):
         max_health: int = 1,
         health: int = 1,
         position=Vector2(),
-        size=Vector2(50, 6),
+        size=Vector2(10, 3),
         border_size: float = 1,
         z_index=7,
         is_active=True,

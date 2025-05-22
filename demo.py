@@ -20,8 +20,8 @@ import g_field
 def main() -> None:
     """Главная функция, в которой создаются сущности сцен, игровых объектов и объектов интерфейса"""
 
-    x = 63
-    y = 63
+    x = 30
+    y = 30
 
     window_size = Vector2(800, 600)
 
@@ -38,7 +38,7 @@ def main() -> None:
     g_field.scene1.objects.add(
         CameraMover(max_scale=8, min_scale=2, max_bound=Vector2(16 * x, 16 * y))
     )
-    g_field.scene1.objects.add(MainBuilding(Vector2(30 * 16, 30 * 16)))
+    g_field.scene1.objects.add(MainBuilding(Vector2(15 * 16, 15 * 16)))
     g_field.scene1.uiobjects.add(CoinCounter(position=Vector2(window_size.x - 350, 15), time=30))
 
     sell_button = SellBuilding(

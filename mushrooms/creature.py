@@ -68,7 +68,7 @@ class Creature(ImageObject, units.AbstractUnit):
         '''проверка/тик'''
         self.health_bar.position = Vector2(
             self.position.x + self.size.x / 2 - self.health_bar.size.x / 2,
-            self.position.y + self.size.y + 5,
+            self.position.y + self.size.y #+ 5,
         )
 
     def end(self):
