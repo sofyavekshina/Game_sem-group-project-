@@ -18,6 +18,7 @@ from baselogic.scene import SceneManager
 from field.field import Field
 from baselogic.render import PyrayRenderRect
 import g_field
+from healthbar.healthbar import HealthBar
 
 
 class BuildingPreview(ImageObject):
@@ -139,8 +140,9 @@ class Building(ImageObject):
             [200, 200, 200, 255] if selected_color is None else copy(selected_color)
         )
         self.usual_color: list[int] = copy(self.color)
-        self.preview: BuildingPreview
-        self.field: Field
+        self.preview: BuildingPreview = None
+        self.health_bar: HealthBar = None
+        self.field: Field = None
 
         self.no_copy.append("field")
         self.add_tag("building", "unit", "selectable", "can_capture", "good")
@@ -152,12 +154,16 @@ class Building(ImageObject):
     def start(self) -> None:
         """start"""
         super().start()
+
         EventManager().building_event.activate(True)
         self.is_active = False
         self.field.can_select = False
+
         self.preview = BuildingPreview(building=self)
         SceneManager().current_scene.objects.add(self.preview, False)
-        self.preview.start()
+
+        self.health_bar = HealthBar(self.max_health, self.max_health)
+        SceneManager().current_scene.objects.add(self.health_bar, False)
 
     def place(self, position: Vector2) -> None:
         """Установить здание
@@ -171,12 +177,17 @@ class Building(ImageObject):
             position.x // self.field.tile_size.x, position.y // self.field.tile_size.y
         )
         self.position = position
+        self.health_bar.position = Vector2(
+            self.position.x + self.size.x / 2 - self.health_bar.size.x / 2,
+            self.position.y + self.size.y + 5,
+        )
         self.field.change_passability_rect(self.position_tiles, self.size_tiles, 0)
         self.field.can_select = True
 
     def destroy(self) -> None:
         self.field.change_passability_rect(self.position_tiles, self.size_tiles, 1)
         self.is_active = False
+        self.health_bar.end()
         self.add_tag("delete")
 
     def update(self) -> None:
@@ -193,6 +204,7 @@ class Building(ImageObject):
 
     def change_hp(self, delta):
         self.health += delta
+        self.health_bar.health = self.health
 
 
 class MainBuilding(Building):
@@ -202,7 +214,7 @@ class MainBuilding(Building):
         max_health=20,
         z_index=0,
         collider=Collider(Vector2(0, 0), Vector2(1, 1), 0),
-        display=PyrayRenderRect,
+        display=PyrayRenderImage,
         is_active=True,
         color=None,
         tags=None,
@@ -236,3 +248,10 @@ class MainBuilding(Building):
             self.position.y // self.field.tile_size.y,
         )
         self.field.change_passability_rect(self.position_tiles, self.size_tiles, 0)
+
+        self.health_bar = HealthBar(self.max_health, self.max_health)
+        self.health_bar.position = Vector2(
+            self.position.x + self.size.x / 2 - self.health_bar.size.x / 2,
+            self.position.y + self.size.y + 5,
+        )
+        SceneManager().current_scene.objects.add(self.health_bar, False)
