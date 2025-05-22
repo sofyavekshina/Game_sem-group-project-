@@ -80,10 +80,6 @@ cpplint_check:
 generate:
   stage: generate
   before_script:
-    - git config --global user.email "ci-bot@example.com"
-    - git config --global user.name "CI Bot"
-    - git clone --branch ${CI_COMMIT_REF_NAME} "https://oauth2:KAsg918tMTqCjoqpDXsH@gitlab.informatics.ru/2024-2025/online/s112/game_sem_proj_group1/" ./temp_repo
-    - cd ./temp_repo
     - python -m venv .venv
     - source .venv/bin/activate
     - pip install --upgrade pip
@@ -93,9 +89,6 @@ generate:
     - pip list
   script:
     - python create_doc.py
-    - git add .
-    - |
-      if [ -n "$(git status --porcelain)" ]; then
-        git commit -m "Автоматическая генерация документации [skip ci]"
-        git push "https://oauth2:KAsg918tMTqCjoqpDXsH@gitlab.informatics.ru/2024-2025/online/s112/game_sem_proj_group1/" HEAD:${CI_COMMIT_REF_NAME}
-      fi
+  artifacts:
+    paths:
+      - documentation/
