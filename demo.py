@@ -39,7 +39,7 @@ def main() -> None:
         CameraMover(max_scale=4, min_scale=1.5, max_bound=Vector2(16 * x, 16 * y))
     )
     g_field.scene1.objects.add(MainBuilding(Vector2(30 * 16, 30 * 16)))
-    g_field.scene1.uiobjects.add(CoinCounter(position=Vector2(window_size.x - 350, 15)))
+    g_field.scene1.uiobjects.add(CoinCounter(position=Vector2(window_size.x - 350, 15), time=30))
 
     sell_button = SellBuilding(
         Vector2(window_size.x - 60, window_size.y - 60),
@@ -89,7 +89,7 @@ def main() -> None:
         ),
     )
     build_menu.add_building(
-        SmallBomb("textures/concretemixer1.png", 0, 2, Vector2Int(1, 1)),
+        SmallBomb("textures/concretemixer1.png", 1, 1, Vector2Int(1, 1)),
         BuildButtonText(
             "assets/Roboto-Regular.ttf",
             "Price: 2\nPower: 1\nRadius: 3",
@@ -100,10 +100,10 @@ def main() -> None:
         ),
     )
     build_menu.add_building(
-        Bomb("textures/concretemixer1.png", 0, 8, Vector2Int(1, 1)),
+        Bomb("textures/concretemixer1.png", 1, 3, Vector2Int(1, 1)),
         BuildButtonText(
             "assets/Roboto-Regular.ttf",
-            "Price: 8\nPower: 3\nRadius: 5",
+            "Price: 5\nPower: 3\nRadius: 5",
             Vector2(90, 70),
             20,
             1,
@@ -111,10 +111,10 @@ def main() -> None:
         ),
     )
     build_menu.add_building(
-        LargeBomb("textures/concretemixer1.png", 0, 25, Vector2Int(1, 1)),
+        LargeBomb("textures/concretemixer1.png", 1, 8, Vector2Int(1, 1)),
         BuildButtonText(
             "assets/Roboto-Regular.ttf",
-            "Price: 25\nPower: 10\nRadius: 7",
+            "Price: 8\nPower: 10\nRadius: 7",
             Vector2(90, 70),
             20,
             1,

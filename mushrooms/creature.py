@@ -4,6 +4,8 @@
 from abc import abstractmethod
 from random import random as rand
 #sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+from baselogic.scene import SceneManager
+from healthbar.healthbar import HealthBar
 from units import units
 from baselogic.math import Vector2
 from baselogic.objects import ImageObject
@@ -31,6 +33,7 @@ class Creature(ImageObject, units.AbstractUnit):
         self.speed = kwargs["speed"]
         self.restoring_speed = 1 #kwargs["restoring_speed"]
         self.collider = kwargs["collider"]
+        self.health_bar: HealthBar = None
         units.AbstractUnit.__init__(
             self,
             kwargs["pos"] * tile_size
@@ -53,6 +56,8 @@ class Creature(ImageObject, units.AbstractUnit):
         '''запуск'''
         ImageObject.start(self)
         self.hp = self.max_hp
+        self.health_bar = HealthBar(self.max_hp, self.hp)
+        SceneManager().current_scene.objects.add(self.health_bar, False)
 
     @abstractmethod
     def check(self):
@@ -61,10 +66,15 @@ class Creature(ImageObject, units.AbstractUnit):
     @abstractmethod
     def update(self):
         '''проверка/тик'''
+        self.health_bar.position = Vector2(
+            self.position.x + self.size.x / 2 - self.health_bar.size.x / 2,
+            self.position.y + self.size.y + 5,
+        )
 
     def end(self):
         '''завершение'''
         ImageObject.end(self)
+        self.health_bar.end()
         self.add_tag("delete")
 
     def change_hp(self, delta_hp : int) -> None:
@@ -75,6 +85,7 @@ class Creature(ImageObject, units.AbstractUnit):
         '''
         #print(f"CHANGE {self.name} ", end = "")
         self.hp += delta_hp
+        self.health_bar.health = self.hp
         if self.hp > self.max_hp:
             self.hp = self.max_hp
         elif self.hp < 0:
@@ -138,6 +149,7 @@ class Mushroom(Creature):
 
     def update(self):
         '''проверка/тик'''
+        super().update()
         if self.hp <= 0:
             self.end()
         for i in self.actions:
@@ -187,7 +199,7 @@ class Longlegger(Mushroom):
         '''
         kwargs = {}
         kwargs["path"] = "textures/longlegger1.png"
-        kwargs["max_hp"] = 20
+        kwargs["max_hp"] = 12
         kwargs["speed"] = 7
         kwargs["name"] = "longlegger"
         kwargs["projectile_damage"] = 1
@@ -210,7 +222,7 @@ class Walker(Mushroom):
         '''
         kwargs = {}
         kwargs["path"] = "textures/walker1.png"
-        kwargs["max_hp"] = 15
+        kwargs["max_hp"] = 7
         kwargs["speed"] = 4
         kwargs["name"] = "walker"
         kwargs["projectile_damage"] = 1
