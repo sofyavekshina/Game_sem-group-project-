@@ -6,3 +6,9 @@ sound_settings.json
 test_settings.json.tmp
 .coverage
 *.log
+moving/command.txt
+moving/passability_map.txt
+moving/path.txt
+mushrooms/command.txt
+mushrooms/value.txt
+build

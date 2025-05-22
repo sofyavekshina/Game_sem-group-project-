@@ -65,7 +65,7 @@ class Creature(ImageObject, units.AbstractUnit):
     def end(self):
         '''завершение'''
         ImageObject.end(self)
-        self.tags.add("delete")
+        self.add_tag("delete")
 
     def change_hp(self, delta_hp : int) -> None:
         '''изменение хп
