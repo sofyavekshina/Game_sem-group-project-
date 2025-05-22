@@ -111,9 +111,8 @@ class Mushroom(Creature):
         '''
         self.actions = []
         kwargs["is_active"] = True
-        kwargs["scale"] = 1.0
         kwargs["z_index"] = 0
-        kwargs["tags"] = {"mushroom", "unit"}
+        kwargs["tags"] = {"mushroom", "unit", "bad"}
         kwargs["restoring_speed"] = 3
         kwargs["collider"] = Collider(Vector2(0, 0), Vector2(1, 1), kwargs["z_index"], self)
         kwargs["speed"] += rand()   # для разнообразия
@@ -183,6 +182,7 @@ class Slider(Mushroom):
         kwargs["projectile_rate"] = 1
         kwargs["projectile_hit_probability"] = 0.5
         kwargs["pos"] = position
+        kwargs["scale"] = 0.5
         #kwargs["pos"] = Vector2(31, 31)
         kwargs["display"] = display
         super().__init__(**kwargs)
@@ -206,6 +206,7 @@ class Longlegger(Mushroom):
         kwargs["projectile_rate"] = 0.5
         kwargs["projectile_hit_probability"] = 0.6
         kwargs["pos"] = position
+        kwargs["scale"] = 0.5
         #kwargs["pos"] = Vector2(31, 31)
         kwargs["display"] = display
         super().__init__(**kwargs)
@@ -231,4 +232,5 @@ class Walker(Mushroom):
         kwargs["pos"] = position
         #kwargs["pos"] = Vector2(31, 31)
         kwargs["display"] = display
+        kwargs["scale"] = 0.5
         super().__init__(**kwargs)

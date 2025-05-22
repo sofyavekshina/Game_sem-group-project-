@@ -32,11 +32,11 @@ def main() -> None:
     fpsmanager = FPSmanager()
     fpsmanager.set_fps(30)
     fpsmanager.rare_event_frames = 5
-    mushroomsmanager = MushroomPopulationManager(g_field.scene1)
+    mushroomsmanager = MushroomPopulationManager(100, g_field.scene1)
 
     g_field.scene1.objects.add(Field(field_size=Vector2Int(x, y)))
     g_field.scene1.objects.add(
-        CameraMover(max_scale=4, min_scale=1.5, max_bound=Vector2(16 * x, 16 * y))
+        CameraMover(max_scale=8, min_scale=2, max_bound=Vector2(16 * x, 16 * y))
     )
     g_field.scene1.objects.add(MainBuilding(Vector2(30 * 16, 30 * 16)))
     g_field.scene1.uiobjects.add(CoinCounter(position=Vector2(window_size.x - 350, 15), time=30))
@@ -56,7 +56,7 @@ def main() -> None:
     manager.change_scene("scene1")
 
     build_menu.add_building(
-        Building("textures/thermoelectricgenerator1.png", 5, 1, Vector2Int(2, 3)),
+        Building("textures/wall1.png", 5, 1, Vector2Int(1, 1)),
         BuildButtonText(
             "assets/Roboto-Regular.ttf",
             "Price: 1\nHealth: 5",
@@ -67,7 +67,7 @@ def main() -> None:
         ),
     )
     build_menu.add_building(
-        Building("textures/teamushroomvat1.png", 12, 2, Vector2Int(4, 3)),
+        Building("textures/wall2.png", 12, 2, Vector2Int(1, 1)),
         BuildButtonText(
             "assets/Roboto-Regular.ttf",
             "Price: 2\nHealth: 12",
@@ -78,7 +78,7 @@ def main() -> None:
         ),
     )
     build_menu.add_building(
-        Building("textures/turbine1.png", 50, 8, Vector2Int(3, 4)),
+        Building("textures/wall3.png", 50, 8, Vector2Int(1, 1)),
         BuildButtonText(
             "assets/Roboto-Regular.ttf",
             "Price: 8\nHealth: 50",
@@ -100,7 +100,7 @@ def main() -> None:
         ),
     )
     build_menu.add_building(
-        Bomb("textures/concretemixer1.png", 1, 3, Vector2Int(1, 1)),
+        Bomb("textures/concretemixer2.png", 1, 3, Vector2Int(1, 1)),
         BuildButtonText(
             "assets/Roboto-Regular.ttf",
             "Price: 5\nPower: 3\nRadius: 5",
@@ -111,7 +111,7 @@ def main() -> None:
         ),
     )
     build_menu.add_building(
-        LargeBomb("textures/concretemixer1.png", 1, 8, Vector2Int(1, 1)),
+        LargeBomb("textures/concretemixer3.png", 1, 8, Vector2Int(1, 1)),
         BuildButtonText(
             "assets/Roboto-Regular.ttf",
             "Price: 8\nPower: 10\nRadius: 7",

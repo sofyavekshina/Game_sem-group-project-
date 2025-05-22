@@ -220,11 +220,11 @@ class MainBuilding(Building):
         tags=None,
     ):
         super().__init__(
-            "textures/ultrasonicfurnace1.png",
+            "textures/mainbuilding.png",
             max_health,
             0,
-            Vector2Int(4, 4),
-            "main building",
+            Vector2Int(1, 1),
+            "mainbuilding",
             1,
             z_index,
             collider,

@@ -10,15 +10,13 @@ from mushrooms.creature import Creature, Walker, Longlegger, Slider #, Smallcolo
 from baselogic.math import Vector2, Vector2Int
 from baselogic.scene import Scene
 from baselogic.render import PyrayRenderImage, Render
-from baselogic.objects import GameObject, Collider
-import g_field
 
-def find_spawn() -> Vector2:
+def find_spawn(scene1) -> Vector2:
     '''находит клетку, где мог бы заспавнится гриб
     Return (Vector2): координата клетки
     
     Я не знаю, почему это не работает с камерой, но я оставляю в знак попытки'''
-    field = g_field.scene1.objects.get_first_by_name("field")
+    field = scene1.objects.get_first_by_name("field")
     max_x = field.field_size.x
     max_y = field.field_size.y
     passmap = field.get_map()
@@ -74,16 +72,16 @@ class AbstractPopulationManager(ABC):
 
 class MushroomPopulationManager(AbstractPopulationManager):
     '''слежка за грибной популяцией '''
-    def __init__(self, scene : Scene):
+    def __init__(self,  max_count_of_creatures : int, scene : Scene):
         '''конструктор'''
-        super().__init__(20, scene, PyrayRenderImage) # <- Возможно, придется поменять 100 на поменьше
+        super().__init__(max_count_of_creatures, scene, PyrayRenderImage) # <- Возможно, придется поменять 100 на поменьше
         self.add_probability : int
         self.species = [Slider, Walker, Longlegger]
         self.check()
 
     def add(self):
         '''добавление новой особи '''
-        position : Vector2 = find_spawn()
+        position : Vector2 = find_spawn(self.scene)
         chance = rand()
         creature : Creature
         if chance <= 0.4: #0.4
@@ -92,7 +90,7 @@ class MushroomPopulationManager(AbstractPopulationManager):
             creature = Longlegger(self.display, position)
         else:
             creature = Slider(self.display, position)
-        creature.start()               # <- костыль??!
+        #creature.start()               # <- костыль??!
         super().add(creature)
 
     def check(self):

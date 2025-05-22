@@ -324,6 +324,16 @@ class MushroomAi(AbstractAi):
                 return
             attacked_units : GameObjectList = scene.objects.get_all_by_tag("can_capture")
             attacked_units.shuffle()
+            try:    # Главное здание в приоритете
+                u = scene.objects.get_first_by_name("mainbuilding")
+                if check_passability_to(vector2_to_vector2int(u.position // field.tile_size), 1, self.moving, unit):
+                    self.attacked_unit[unit] = u
+                    #print(u.position)
+                    self.mood[unit] = "walking"
+                    #print("find", str(u.position))
+                    return
+            except:
+                pass
             for u in attacked_units:
                 if check_passability_to(vector2_to_vector2int(u.position // field.tile_size), 1, self.moving, unit):
                     self.attacked_unit[unit] = u
@@ -333,17 +343,17 @@ class MushroomAi(AbstractAi):
                     return
             unit.is_aggresive = False
         else:
-            if random() < 1 - (1 - 0.9999) ** (1 / (FPSmanager().get_fps() * 10)):
+            #if random() < 1 - (1 - 0.9999) ** (1 / (FPSmanager().get_fps() * 10)):
+            #    self.mood[unit] = "standing"
+            #else:
+            #print("gg")
+            from moving.get import request
+            to = request("finish", start = vector2_to_vector2int(unit.position / field.tile_size), field_size = field.field_size)
+            if to == -1:
                 self.mood[unit] = "standing"
             else:
-                #print("gg")
-                from moving.get import request
-                to = request("finish", start = vector2_to_vector2int(unit.position / field.tile_size), field_size = field.field_size)
-                if to == -1:
-                    self.mood[unit] = "standing"
-                else:
-                    if self.moving.action(unit, to) == "ok":
-                        self.mood[unit] = "walking"
+                if self.moving.action(unit, to) == "ok":
+                    self.mood[unit] = "walking"
 
 
     def tick(self, unit: AbstractUnit) -> None | str:
@@ -469,7 +479,7 @@ class Projectile(AbstractProjectile, ImageObject):
             self.tags.add("bad")
         for tag in try_get_key(kwargs, "shoot_type") or {}:
             self.tags.add(tag)
-        self.start()    # <- костыль
+        #self.start()    # <- костыль
         self.last_time_error = None
 
     def start(self):

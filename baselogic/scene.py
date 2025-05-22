@@ -2,7 +2,6 @@
 
 import copy
 from typing import Any, Self
-import pyray
 from baselogic.colliders import check_collision_force
 from baselogic.fps import FPSmanager
 from baselogic.math import Vector2

@@ -16,7 +16,7 @@ class Bomb(Building):
             self.blast_radius * self.field.tile_size.x
         ) ** 2  # оптимизация (корни сложно)
         for i in SceneManager().current_scene.objects:
-            if not isinstance(i, AbstractUnit):
+            if not (isinstance(i, AbstractUnit) and "bad" in i.tags):
                 continue
             p1 = i.position
             p2 = self.position
