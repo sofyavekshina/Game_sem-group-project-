@@ -34,7 +34,14 @@ def create_game_scene(scene: Scene, window_size: Vector2) -> None:
         CameraMover(max_scale=8, min_scale=2, max_bound=Vector2(16 * x, 16 * y))
     )
     scene.objects.add(MainBuilding(Vector2(x * 16 / 2, y * 16 / 2)))
-    scene.uiobjects.add(CoinCounter(position=Vector2(window_size.x - 350, 15), time=30))
+    scene.uiobjects.add(
+        CoinCounter(
+            position=Vector2(window_size.x - 350, 15),
+            time=15,
+            coins_per_time_fix=10,
+            coins_per_time_mult=2,
+        )
+    )
     scene.uiobjects.add(GameTimer())
 
     sell_button = SellBuilding(
@@ -60,10 +67,10 @@ def create_build_menu(build_menu: BuildMenu) -> None:
 
     h1, p1 = 12, 1
     h2, p2 = 24, 2
-    h3, p3 = 98, 8
-    bp1, bbp1, bbr1 = 3, 4, 2
-    bp2, bbp2, bbr2 = 5, 3, 10
-    bp3, bbp3, bbr3 = 12, 12, 7
+    h3, p3 = 96, 8
+    bp1, bbp1, bbr1 = 2, 5, 2
+    bp2, bbp2, bbr2 = 4, 3, 10
+    bp3, bbp3, bbr3 = 6, 8, 6
 
     build_menu.add_building(
         Building("textures/wall1.png", h1, p1, Vector2Int(1, 1)),
@@ -98,7 +105,6 @@ def create_build_menu(build_menu: BuildMenu) -> None:
             text_color=[0, 0, 0, 255],
         ),
     )
-
 
     build_menu.add_building(
         Bomb("textures/concretemixer1.png", bp1, bbp1, bbr1, Vector2Int(1, 1)),

@@ -105,6 +105,7 @@ class BuildButton(RectObject):
     def __init__(
         self,
         building: Building = None,
+        keyboard_build_button: pyray.KeyboardKey = None,
         text: BuildButtonText = BuildButtonText(),
         border_size: float = 5,
         position=Vector2(),
@@ -136,6 +137,7 @@ class BuildButton(RectObject):
             self.position.y - self.text.size.y - border_size * 2,
         )
         self.build_button: pyray.MouseButton = pyray.MouseButton.MOUSE_BUTTON_LEFT
+        self.build_keyboard_button: pyray.KeyboardKey = keyboard_build_button
         self.coins: CoinCounter
         self.can_buy_color: list[int] = (
             [100, 200, 100, 255] if can_buy_color is None else copy(can_buy_color)
@@ -156,6 +158,15 @@ class BuildButton(RectObject):
 
     def update(self):
         """update"""
+        if (
+            pyray.is_key_pressed(self.build_keyboard_button)
+            and self.coins.coins >= self.building.price
+            and not self._is_building
+        ):
+            self.coins.coins -= self.building.price
+            building = deepcopy(self.building)
+            SceneManager().current_scene.objects.add(building, False)
+
         if self.coins.coins >= self.building.price:
             self.color = self.can_buy_color
         else:
@@ -238,6 +249,7 @@ class BuildMenu(RectObject):
 
         build_button = BuildButton(
             building,
+            len(self.build_buttons) + 49,
             text,
             self.border_size,
             Vector2(
@@ -290,6 +302,7 @@ class SellBuilding(RectObject):
         )
         self.text.add_tag("no-hover")
         self.sell_button: pyray.MouseButton = pyray.MouseButton.MOUSE_BUTTON_LEFT
+        self.sell_keyboard_button: pyray.KeyboardKey = pyray.KeyboardKey.KEY_E
         self.field: Field
         self.coins: CoinCounter
 
@@ -304,6 +317,13 @@ class SellBuilding(RectObject):
 
     def update(self):
         """update"""
+        if pyray.is_key_pressed(self.sell_keyboard_button):
+            while len(self.field.selected_units):
+                unit = self.field.selected_units[0]
+                self.coins.coins += unit.price // 2
+                unit.destroy()
+                self.field.selected_units.objects.pop(0)
+
         if len(self.field.selected_units) > 0:
             self.display = PyrayRenderRect
             self.text.is_active = True
@@ -313,8 +333,9 @@ class SellBuilding(RectObject):
 
     def on_hover_stay(self, cursor_position):
         """on_hover_stay"""
-        if pyray.is_mouse_button_down(self.sell_button):
-            for unit in self.field.selected_units:
-                unit.destroy()
-                self.field.selected_units.remove_by_id(unit.id)
+        if pyray.is_mouse_button_pressed(self.sell_button):
+            while len(self.field.selected_units):
+                unit = self.field.selected_units[0]
                 self.coins.coins += unit.price // 2
+                unit.destroy()
+                self.field.selected_units.objects.pop(0)
