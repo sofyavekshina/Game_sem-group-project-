@@ -10,7 +10,7 @@ from field.field import Field
 from coins.coins import CoinCounter
 from buildings.buildings import Building, MainBuilding
 from buildings.build_menu import BuildButtonText, BuildMenu, SellBuilding
-from nonabstract.bomb import Bomb, LargeBomb, SmallBomb
+from nonabstract.bomb import Bomb
 from mushrooms.population_manager import MushroomPopulationManager
 from mushrooms import get_coefficient
 from moving import get
@@ -58,22 +58,18 @@ def create_build_menu(build_menu: BuildMenu) -> None:
     :type build_menu: BuildMenu
     """
 
+    h1, p1 = 12, 1
+    h2, p2 = 24, 2
+    h3, p3 = 98, 8
+    bp1, bbp1, bbr1 = 3, 4, 2
+    bp2, bbp2, bbr2 = 5, 3, 10
+    bp3, bbp3, bbr3 = 12, 12, 7
+
     build_menu.add_building(
-        Building("textures/wall1.png", 5, 1, Vector2Int(1, 1)),
+        Building("textures/wall1.png", h1, p1, Vector2Int(1, 1)),
         BuildButtonText(
             "assets/Roboto-Regular.ttf",
-            "Price: 1\nHealth: 5",
-            Vector2(90, 50),
-            20,
-            1,
-            text_color=[0, 0, 0, 255],
-        ),
-    )
-    build_menu.add_building(
-        Building("textures/wall2.png", 12, 2, Vector2Int(1, 1)),
-        BuildButtonText(
-            "assets/Roboto-Regular.ttf",
-            "Price: 2\nHealth: 12",
+            f"Price: {p1}\nHealth: {h1}",
             Vector2(95, 50),
             20,
             1,
@@ -81,10 +77,10 @@ def create_build_menu(build_menu: BuildMenu) -> None:
         ),
     )
     build_menu.add_building(
-        Building("textures/wall3.png", 50, 8, Vector2Int(1, 1)),
+        Building("textures/wall2.png", h2, p2, Vector2Int(1, 1)),
         BuildButtonText(
             "assets/Roboto-Regular.ttf",
-            "Price: 8\nHealth: 50",
+            f"Price: {p2}\nHealth: {h2}",
             Vector2(95, 50),
             20,
             1,
@@ -92,10 +88,23 @@ def create_build_menu(build_menu: BuildMenu) -> None:
         ),
     )
     build_menu.add_building(
-        SmallBomb("textures/concretemixer1.png", 1, 1, Vector2Int(1, 1)),
+        Building("textures/wall3.png", h3, p3, Vector2Int(1, 1)),
         BuildButtonText(
             "assets/Roboto-Regular.ttf",
-            "Price: 2\nPower: 1\nRadius: 3",
+            f"Price: {p3}\nHealth: {h3}",
+            Vector2(95, 50),
+            20,
+            1,
+            text_color=[0, 0, 0, 255],
+        ),
+    )
+
+
+    build_menu.add_building(
+        Bomb("textures/concretemixer1.png", bp1, bbp1, bbr1, Vector2Int(1, 1)),
+        BuildButtonText(
+            "assets/Roboto-Regular.ttf",
+            f"Price: {bp1}\nPower: {bbp1}\nRadius: {bbr1}",
             Vector2(90, 70),
             20,
             1,
@@ -103,21 +112,21 @@ def create_build_menu(build_menu: BuildMenu) -> None:
         ),
     )
     build_menu.add_building(
-        Bomb("textures/concretemixer2.png", 1, 3, Vector2Int(1, 1)),
+        Bomb("textures/concretemixer2.png", bp2, bbp2, bbr2, Vector2Int(1, 1)),
         BuildButtonText(
             "assets/Roboto-Regular.ttf",
-            "Price: 5\nPower: 3\nRadius: 5",
-            Vector2(90, 70),
+            f"Price: {bp2}\nPower: {bbp2}\nRadius: {bbr2}",
+            Vector2(95, 70),
             20,
             1,
             text_color=[0, 0, 0, 255],
         ),
     )
     build_menu.add_building(
-        LargeBomb("textures/concretemixer3.png", 1, 8, Vector2Int(1, 1)),
+        Bomb("textures/concretemixer3.png", bp3, bbp3, bbr3, Vector2Int(1, 1)),
         BuildButtonText(
             "assets/Roboto-Regular.ttf",
-            "Price: 8\nPower: 10\nRadius: 7",
+            f"Price: {bp3}\nPower: {bbp3}\nRadius: {bbr3}",
             Vector2(90, 70),
             20,
             1,
@@ -137,7 +146,7 @@ def main() -> None:
     manager = SceneManager()
     fpsmanager = FPSmanager()
     fpsmanager.set_fps(30)
-    fpsmanager.rare_event_frames = 5
+    fpsmanager.rare_event_frames = 1
     mushroomsmanager = MushroomPopulationManager(100, g_field.scene1)
 
     create_game_scene(g_field.scene1, window_size)

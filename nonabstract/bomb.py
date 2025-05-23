@@ -8,8 +8,35 @@ from logger.logger import Logger
 
 
 class Bomb(Building):
-    blast_power: float = 3
-    blast_radius: int = 5
+    def __init__(
+        self,
+        path="",
+        price=2,
+        power=3,
+        radius=5,
+        size_tiles=Vector2(1, 1),
+        is_active=False,
+        color=None,
+        tags=None,
+    ):
+        super().__init__(
+            path,
+            1,
+            price,
+            size_tiles,
+            "bomb",
+            1,
+            0,
+            Collider(),
+            PyrayRenderImage,
+            is_active,
+            color,
+            color,
+            tags,
+        )
+
+        self.blast_radius = int(radius)
+        self.blast_power = int(power)
 
     def update(self):
         square_dist = (
@@ -28,16 +55,6 @@ class Bomb(Building):
 
         SceneManager().current_scene.objects.add(Explosion(position=self.position))
         # TODO: звук бубух
-
-
-class SmallBomb(Bomb):
-    blast_power = 1
-    blast_radius = 3
-
-
-class LargeBomb(Bomb):
-    blast_radius = 7
-    blast_power = 10
 
 
 class Explosion(ImageObject):
