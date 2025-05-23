@@ -4,6 +4,7 @@
 from abc import abstractmethod
 from random import random as rand
 #sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+from baselogic.fps import FPSmanager
 from baselogic.scene import SceneManager
 from healthbar.healthbar import HealthBar
 from units import units
@@ -34,6 +35,8 @@ class Creature(ImageObject, units.AbstractUnit):
         self.restoring_speed = 1 #kwargs["restoring_speed"]
         self.collider = kwargs["collider"]
         self.health_bar: HealthBar = None
+        self.normal_color = [255, 255, 255, 200]
+        self.death_color = [255, 0, 0, 200]
         units.AbstractUnit.__init__(
             self,
             kwargs["pos"] * tile_size
@@ -48,7 +51,7 @@ class Creature(ImageObject, units.AbstractUnit):
             kwargs["collider"],
             kwargs["display"],
             kwargs["is_active"],
-            None,
+            self.normal_color,
             kwargs["tags"],
         )
 
@@ -66,6 +69,8 @@ class Creature(ImageObject, units.AbstractUnit):
     @abstractmethod
     def update(self):
         '''проверка/тик'''
+        if FPSmanager().rare_tick():
+            self.color = self.normal_color
         self.health_bar.position = Vector2(
             self.position.x + self.size.x / 2 - self.health_bar.size.x / 2,
             self.position.y + self.size.y #+ 5,
@@ -90,7 +95,9 @@ class Creature(ImageObject, units.AbstractUnit):
             self.hp = self.max_hp
         elif self.hp < 0:
             self.hp = 0
-        #print(self.hp)
+        
+        if delta_hp < 0:
+            self.color = self.death_color
 
     def get_hp(self) -> int:
         '''Получить хп
