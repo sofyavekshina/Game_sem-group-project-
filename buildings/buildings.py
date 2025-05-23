@@ -253,7 +253,7 @@ class MainBuilding(Building):
         self.health_bar = HealthBar(self.max_health, self.max_health)
         self.health_bar.position = Vector2(
             self.position.x + self.size.x / 2 - self.health_bar.size.x / 2,
-            self.position.y + self.size.y + 5,
+            self.position.y + self.size.y / 2,
         )
         SceneManager().current_scene.objects.add(self.health_bar, False)
 
