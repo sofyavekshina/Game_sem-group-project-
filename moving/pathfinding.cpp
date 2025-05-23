@@ -101,8 +101,9 @@ std::vector<int> get_path(int start, int finish) {
     std::vector<int> distance = bfs(start);
     if (distance[finish] != n * m) {
         std::vector<int> ans;
+        ans.push_back(finish);
         if (distance[finish] != 0) {
-            ans.push_back(finish);
+            //ans.push_back(finish);
             for (int i = distance[finish]; i > 0; i--) {
                 for (auto u : graph[finish])
                     if (distance[u] == distance[finish] - 1) {
@@ -132,6 +133,7 @@ int get_random_finish(int start) {
 
 int main() {
     std::ifstream ifile("./moving/command.txt");
+    std::ofstream oofile("./moving/check.txt");
     while (1) {
         std::string move;
         ifile >> move;
@@ -173,10 +175,12 @@ int main() {
                 }
                 ofile.close();
             }
+            oofile << "finish" << move << std::endl;
         }
         if (ifile.eof()) 
             ifile.clear();  // Сбрасываем EOF-флаг
     }
     ifile.close();
+    oofile.close();
     return 0;
 }

@@ -55,6 +55,9 @@ class File:
                 input_file.close()
                 return [-1]
             while line in {"", "\n"}:
+                if time.time() - start > timeout:
+                    input_file.close()
+                    return [-1]
                 line = input_file.readline()
             if line in {"end\n", "end"}:
                 break
