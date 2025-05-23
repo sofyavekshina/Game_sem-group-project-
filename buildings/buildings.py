@@ -155,7 +155,7 @@ class Building(ImageObject):
         """start"""
         super().start()
 
-        EventManager().building_event.activate(True)
+        EventManager().building_event(is_building=True)
         self.is_active = False
         self.field.can_select = False
 
@@ -171,7 +171,7 @@ class Building(ImageObject):
         :param position: Позиция тайла
         :type position: Vector2
         """
-        EventManager().building_event.activate(False)
+        EventManager().building_event(is_building=False)
         self.is_active = True
         self.position_tiles = Vector2Int(
             position.x // self.field.tile_size.x, position.y // self.field.tile_size.y
@@ -255,3 +255,8 @@ class MainBuilding(Building):
             self.position.y + self.size.y + 5,
         )
         SceneManager().current_scene.objects.add(self.health_bar, False)
+
+    def update(self) -> None:
+        """update"""
+        if self.health <= 0:
+            EventManager().game_over(win=False)
