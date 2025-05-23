@@ -10,14 +10,11 @@ from baselogic.math import (
     Vector2Int,
     vector_max,
     vector_min,
-    vector2_to_vector2int,
 )
-from baselogic.objects import Camera, ImageObject
+from baselogic.objects import Camera, GameObject, ImageObject
 from baselogic.render import PyrayRenderImage
 from baselogic.scene import SceneManager
 from field.field import Field
-from baselogic.render import PyrayRenderRect
-import g_field
 from healthbar.healthbar import HealthBar
 
 
@@ -91,6 +88,10 @@ class BuildingPreview(ImageObject):
                 self.end()
         else:
             self.color = self.cannot_place_color
+    
+    def on_collision_enter(self, gameobject: GameObject):
+        if gameobject.name == "projectile":
+            self.collizions.remove(gameobject.id)
 
     def end(self):
         """end"""
@@ -155,7 +156,7 @@ class Building(ImageObject):
         """start"""
         super().start()
 
-        EventManager().building_event.activate(True)
+        EventManager().building_event(is_building=True)
         self.is_active = False
         self.field.can_select = False
 
@@ -171,7 +172,7 @@ class Building(ImageObject):
         :param position: Позиция тайла
         :type position: Vector2
         """
-        EventManager().building_event.activate(False)
+        EventManager().building_event(is_building=False)
         self.is_active = True
         self.position_tiles = Vector2Int(
             position.x // self.field.tile_size.x, position.y // self.field.tile_size.y
@@ -179,7 +180,7 @@ class Building(ImageObject):
         self.position = position
         self.health_bar.position = Vector2(
             self.position.x + self.size.x / 2 - self.health_bar.size.x / 2,
-            self.position.y + self.size.y / 2#+ 5,
+            self.position.y + self.size.y / 2,
         )
         self.field.change_passability_rect(self.position_tiles, self.size_tiles, 0)
         self.field.can_select = True
@@ -255,3 +256,8 @@ class MainBuilding(Building):
             self.position.y + self.size.y + 5,
         )
         SceneManager().current_scene.objects.add(self.health_bar, False)
+
+    def update(self) -> None:
+        """update"""
+        if self.health <= 0:
+            EventManager().game_over(win=False)
