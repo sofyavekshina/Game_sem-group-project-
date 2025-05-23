@@ -16,7 +16,7 @@ class EventFunction:
 
 
 class Event:
-    """Класс события. Хранит в себе все функции, которые привязанны к этому собылию"""
+    """Класс события. Хранит в себе все функции, которые привязанны к этому событию"""
 
     def __init__(self):
         self.__funcs = []
@@ -29,7 +29,7 @@ class Event:
         """
         self.__funcs.append((function, args))
 
-    def activate(self, *args, **kwargs) -> None:
+    def __call__(self, *args, **kwargs) -> None:
         """Вызвать все функции, привязанные к данному событию, с аргументами args и kwargs"""
         for function in self.__funcs:
             function[0](*function[1], *args, **kwargs)
