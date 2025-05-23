@@ -37,9 +37,9 @@ def create_game_scene(scene: Scene, window_size: Vector2) -> None:
     scene.uiobjects.add(
         CoinCounter(
             position=Vector2(window_size.x - 350, 15),
-            time=15,
-            coins_per_time_fix=10,
-            coins_per_time_mult=2,
+            time=30,
+            coins_per_time_fix=30,
+            coins_per_time_mult=5,
         )
     )
     scene.uiobjects.add(GameTimer())
@@ -65,12 +65,12 @@ def create_build_menu(build_menu: BuildMenu) -> None:
     :type build_menu: BuildMenu
     """
 
-    h1, p1 = 12, 1
-    h2, p2 = 24, 2
-    h3, p3 = 96, 8
-    bp1, bbp1, bbr1 = 2, 5, 2
-    bp2, bbp2, bbr2 = 4, 3, 10
-    bp3, bbp3, bbr3 = 6, 8, 6
+    h1, p1 = 10, 2
+    h2, p2 = 20, 4
+    h3, p3 = 70, 16
+    bp1, bbp1, bbr1 = 4, 5, 2
+    bp2, bbp2, bbr2 = 8, 3, 10
+    bp3, bbp3, bbr3 = 12, 8, 6
 
     build_menu.add_building(
         Building("textures/wall1.png", h1, p1, Vector2Int(1, 1)),

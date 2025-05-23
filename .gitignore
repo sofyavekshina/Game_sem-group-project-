@@ -9,6 +9,7 @@ test_settings.json.tmp
 moving/command.txt
 moving/passability_map.txt
 moving/path.txt
+moving/check.txt
 mushrooms/command.txt
 mushrooms/value.txt
 build
