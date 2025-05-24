@@ -2,12 +2,12 @@
 
 import copy
 from typing import Any, Self
-import pyray
 from baselogic.colliders import check_collision_force
 from baselogic.fps import FPSmanager
 from baselogic.math import Vector2
 from baselogic.objects import Camera, GameObject
 from random import shuffle
+
 
 class GameObjectList:
     """Класс списка объектов.
@@ -134,7 +134,7 @@ class GameObjectList:
         :param do_start: Вызывать ли функцию start у объекта
         :type do_start: bool
         """
-        #print(game_object.name)
+        # print(game_object.name)
         r = self.__binsearch_z_index(game_object)
         rc = self.__binsearch_collider(game_object)
 
@@ -350,8 +350,9 @@ class GameObjectList:
         return len(self.objects)
 
     def shuffle(self) -> None:
-        '''перемешивает порядок объектов'''
+        """перемешивает порядок объектов"""
         shuffle(self.objects)
+
 
 class Scene:
     """Класс сцены. Хранит в себе камеру, список игровых объектов и список объектов интерфейса
@@ -416,10 +417,7 @@ class Scene:
         """
 
         is_collision = check_collision_force(object1.collider, object2.collider)
-        #if object2.name == "rect" and object1.name == "projectile":
-            #print("proj-to-rec", is_collision)
-            #print(object1.collider.absolute_position, object1.collider.absolute_size)
-            #print(object2.collider.absolute_position, object2.collider.absolute_size)
+
         if is_collision and not object2.id in object1.collizions:
             object1.collizions.add(object2.id)
             object1.on_collision_enter(object2)
@@ -443,18 +441,12 @@ class Scene:
 
     def update(self) -> None:
         """Функция, которая вызывается каждый кадр сцены. Обновляет все объекты на сцене"""
-        #for i, obj in enumerate(self.objects):
-        #    if obj.name not in ["rect", "field", "camera", "camera mover", "tile image", "walker", "selection frame"]:
-        #        print(obj.name)
-        #        print(*obj.tags)
+
         self.objects.remove_all_by_tag("delete")
         self.uiobjects.remove_all_by_tag("delete")
-        #for i, obj in enumerate(self.objects):
-            #if obj.name not in ["rect", "field", "camera", "camera mover", "tile image", "walker", "selection frame"]:
-                #print(obj.name, obj.is_active)
+
         for i, obj in enumerate(self.objects):
             if obj.is_active:
-                #if obj.name not in ["rect", "field", "camera", "camera mover", "tile image", "walker"]: print(obj.name)
                 obj.update()
 
         if FPSmanager().rare_tick():
@@ -475,7 +467,6 @@ class Scene:
                         ].collider.z_index
                     ):
                         if self.objects[self.objects.collider_sorted[j]].is_active:
-                            #if self.objects[self.objects.collider_sorted[i]].name != "rect": print(self.objects[self.objects.collider_sorted[i]].name)
                             self.collision(
                                 self.objects[self.objects.collider_sorted[i]],
                                 self.objects[self.objects.collider_sorted[j]],

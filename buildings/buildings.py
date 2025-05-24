@@ -5,13 +5,18 @@ from copy import copy
 import pyray
 from baselogic.colliders import Collider
 from baselogic.events import EventManager
-from baselogic.math import Vector2, Vector2Int, vector_max, vector_min, vector2_to_vector2int
-from baselogic.objects import Camera, ImageObject
+from baselogic.math import (
+    Vector2,
+    Vector2Int,
+    vector_max,
+    vector_min,
+)
+from baselogic.objects import Camera, GameObject, ImageObject
 from baselogic.render import PyrayRenderImage
 from baselogic.scene import SceneManager
 from field.field import Field
-from baselogic.render import PyrayRenderRect
-import g_field
+from healthbar.healthbar import HealthBar
+
 
 class BuildingPreview(ImageObject):
     """Класс предварительного просмотра постройки здания"""
@@ -83,6 +88,10 @@ class BuildingPreview(ImageObject):
                 self.end()
         else:
             self.color = self.cannot_place_color
+    
+    def on_collision_enter(self, gameobject: GameObject):
+        if gameobject.name == "projectile":
+            self.collizions.remove(gameobject.id)
 
     def end(self):
         """end"""
@@ -132,22 +141,30 @@ class Building(ImageObject):
             [200, 200, 200, 255] if selected_color is None else copy(selected_color)
         )
         self.usual_color: list[int] = copy(self.color)
-        self.preview: BuildingPreview
-        self.field: Field
+        self.preview: BuildingPreview = None
+        self.health_bar: HealthBar = None
+        self.field: Field = None
 
         self.no_copy.append("field")
         self.add_tag("building", "unit", "selectable", "can_capture", "good")
 
+    def awake(self):
+        """awake"""
+        self.field = SceneManager().current_scene.objects.get_first_by_tag("field")
+
     def start(self) -> None:
         """start"""
         super().start()
-        EventManager().building_event.activate(True)
+
+        EventManager().building_event(is_building=True)
         self.is_active = False
-        self.field = SceneManager().current_scene.objects.get_first_by_tag("field")
         self.field.can_select = False
+
         self.preview = BuildingPreview(building=self)
         SceneManager().current_scene.objects.add(self.preview, False)
-        self.preview.start()
+
+        self.health_bar = HealthBar(self.max_health, self.max_health)
+        SceneManager().current_scene.objects.add(self.health_bar, False)
 
     def place(self, position: Vector2) -> None:
         """Установить здание
@@ -155,18 +172,23 @@ class Building(ImageObject):
         :param position: Позиция тайла
         :type position: Vector2
         """
-        EventManager().building_event.activate(False)
+        EventManager().building_event(is_building=False)
         self.is_active = True
         self.position_tiles = Vector2Int(
             position.x // self.field.tile_size.x, position.y // self.field.tile_size.y
         )
         self.position = position
+        self.health_bar.position = Vector2(
+            self.position.x + self.size.x / 2 - self.health_bar.size.x / 2,
+            self.position.y + self.size.y / 2,
+        )
         self.field.change_passability_rect(self.position_tiles, self.size_tiles, 0)
         self.field.can_select = True
 
     def destroy(self) -> None:
         self.field.change_passability_rect(self.position_tiles, self.size_tiles, 1)
         self.is_active = False
+        self.health_bar.end()
         self.add_tag("delete")
 
     def update(self) -> None:
@@ -180,28 +202,62 @@ class Building(ImageObject):
 
     def get_hp(self):
         return self.health
-    
+
     def change_hp(self, delta):
         self.health += delta
+        self.health_bar.health = self.health
+
 
 class MainBuilding(Building):
     def __init__(
         self,
         position=Vector2(),
+        max_health=20,
         z_index=0,
         collider=Collider(Vector2(0, 0), Vector2(1, 1), 0),
-        display=PyrayRenderRect,
+        display=PyrayRenderImage,
         is_active=True,
         color=None,
         tags=None,
-        hp = 5
     ):
-        name="main-building"
         super().__init__(
-            "textures/ultrasonicfurnace1.png", 1, 0, Vector2Int(1, 1), name, 1, z_index, collider, display, is_active, color, None, tags
+            "textures/mainbuilding.png",
+            max_health,
+            0,
+            Vector2Int(1, 1),
+            "mainbuilding",
+            1,
+            z_index,
+            collider,
+            display,
+            is_active,
+            color,
+            None,
+            tags,
         )
-        self.add_tag("unit", "can_capture", "good", "building")
-        #if position.x != 0 and position.y != 0:
-            #print(position/ Vector2(16, 16))
-        field = g_field.scene1.objects.get_first_by_name("field")
-        g_field.scene1.objects.get_first_by_name("field").change_passability_rect(vector2_to_vector2int(position/ field.tile_size) , Vector2Int(1, 1), 0)
+
+        self.position = copy(position)
+
+        self.add_tag("main-building")
+        self.remove_tag("selectable")
+
+    def start(self) -> None:
+        """start"""
+        ImageObject.start(self)
+        self.position_tiles = Vector2Int(
+            self.position.x // self.field.tile_size.x,
+            self.position.y // self.field.tile_size.y,
+        )
+        self.field.change_passability_rect(self.position_tiles, self.size_tiles, 0)
+
+        self.health_bar = HealthBar(self.max_health, self.max_health)
+        self.health_bar.position = Vector2(
+            self.position.x + self.size.x / 2 - self.health_bar.size.x / 2,
+            self.position.y + self.size.y / 2,
+        )
+        SceneManager().current_scene.objects.add(self.health_bar, False)
+
+    def update(self) -> None:
+        """update"""
+        if self.health <= 0:
+            EventManager().game_over(win=False)

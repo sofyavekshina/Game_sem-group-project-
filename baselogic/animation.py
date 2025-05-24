@@ -2,7 +2,7 @@
 import os
 import pyray
 from managers.textures import TextureManager
-from baselogic.colliders import Collider, RectCollider
+from baselogic.colliders import Collider
 from baselogic.math import Vector2
 from baselogic.objects import GameObject
 from baselogic.render import PyrayRenderImage, RenderImage
@@ -44,11 +44,11 @@ class AnimatedObject(GameObject):
             self.__texture_pointers.append(manager.load(i))
 
         if isinstance(self.collider, int):
-            self.collider = RectCollider(size=Vector2(self.__get_texture().width * self.scale,
+            self.collider = Collider(size=Vector2(self.__get_texture().width * self.scale,
                                 self.__get_texture().height * self.scale), z_index=self.z_index)
     def __get_frame_index(self):
         '''получить индекс кадра'''
-        return (self.__time//self.__frame_secs)%self.__frames
+        return int((self.__time//self.__frame_secs)%self.__frames)
     def __get_texture(self):
         '''получить текстурку'''
         return self.__texture_pointers[self.__get_frame_index()]

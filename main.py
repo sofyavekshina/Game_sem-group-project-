@@ -2,6 +2,9 @@ import pyray as pr
 from ui_manager import UIManager
 import traceback
 
+# Глобальная переменная для доступа к UI manager из EventManager
+ui_manager_instance = None
+
 def main():
     """
     Главная функция приложения.
@@ -22,6 +25,10 @@ def main():
             print("Начинаем создание UIManager...")
             ui_manager = UIManager(screen_width, screen_height)
             print("UIManager успешно создан")
+            
+            # Делаем UI manager доступным глобально для EventManager
+            global ui_manager_instance
+            ui_manager_instance = ui_manager
         except Exception as e:
             # Обработка ошибок при создании UI Manager
             print(f"Критическая ошибка при создании UIManager: {e}")

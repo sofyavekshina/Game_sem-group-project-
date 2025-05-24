@@ -69,14 +69,6 @@ def main() -> None:
     fpsmanager = FPSmanager()
     fpsmanager.set_fps(30)
     fpsmanager.rare_event_frames = 5
-    
-    # Инициализируем систему коэффициентов грибов
-    from mushrooms import get_coefficient
-    get_coefficient.request("start")
-    
-    # Инициализируем систему движения
-    get.request("start")
-    
     mushroomsmanager = MushroomPopulationManager(g_field.scene1)
 
     #scene1 = Scene(name="scene1", camera=Camera(size=window_size))

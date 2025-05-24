@@ -9,6 +9,7 @@ from ui.sound_manager import SoundManager
 from ui.transitions import FadeTransition
 from ui.game_starter import GameStarter
 from ui.pause_menu import PauseMenu
+from ui.game_over_menu import GameOverMenu
 from baselogic.scene import GameObjectList
 
 class MenuState(Enum):
@@ -20,12 +21,21 @@ class MenuState(Enum):
     SETTINGS = 2
     NEW_GAME = 3
     GAME = 4
-    PAUSE = 5  # Добавляем состояние паузы
+    PAUSE = 5
+    GAME_OVER = 6  # Состояние окончания игры Добавляем состояние паузы
 
 class UIManager:
     """
     Менеджер пользовательского интерфейса, управляющий переключением между различными экранами UI.
     """
+    
+    # Singleton instance
+    _instance = None
+    
+    @classmethod
+    def get_instance(cls):
+        """Возвращает единственный экземпляр UIManager"""
+        return cls._instance
     
     def __init__(self, screen_width: int, screen_height: int):
         """
@@ -85,11 +95,17 @@ class UIManager:
             self.resume_game, self.show_main_menu
         )
         
+        # Инициализируем меню окончания игры (будет создано при необходимости)
+        self.game_over_menu = None
+        
         # Текущий активный UI
         self.active_ui = self.main_menu
         
         # Флаг для паузы
         self.is_paused = False
+        
+        # Устанавливаем singleton instance
+        UIManager._instance = self
         
         # Пытаемся загрузить звуки (в реальной игре)
         # self._load_sound_assets()
@@ -234,6 +250,48 @@ class UIManager:
             # Если уже на паузе и нажали ESC снова - снимаем с паузы
             self.resume_game()
     
+    def game_over(self, win: bool = False):
+        """
+        Обрабатывает окончание игры.
+        
+        Args:
+            win (bool): True для победы, False для поражения.
+        """
+        print(f"Игра окончена. Результат: {'Победа' if win else 'Поражение'}")
+        
+        # Создаем меню окончания игры
+        self.game_over_menu = GameOverMenu(
+            self.screen_width, self.screen_height, 
+            is_victory=win,
+            back_to_menu_callback=self.show_main_menu,
+            restart_game_callback=self.restart_current_game
+        )
+        
+        # Переходим в состояние окончания игры
+        self._transition_to(MenuState.GAME_OVER, self.game_over_menu)
+    
+    def restart_current_game(self):
+        """
+        Перезапускает текущую игру.
+        """
+        print("Перезапуск игры...")
+        
+        # Сбрасываем компоненты игры
+        if hasattr(self.game_starter, 'game_components'):
+            self.game_starter.game_components = None
+        
+        # Используем последние данные сохранения для перезапуска
+        if hasattr(self.game_starter, 'save_data') and self.game_starter.save_data:
+            self.start_game_with_save(self.game_starter.save_data)
+        else:
+            # Если нет данных сохранения, создаем новые по умолчанию
+            default_save = {
+                "player_name": "Игрок",
+                "level": 1,
+                "created_at": "сейчас"
+            }
+            self.start_game_with_save(default_save)
+    
     def process_input(self):
         """
         Обрабатывает пользовательский ввод с расширенной отладочной информацией.
@@ -249,20 +307,27 @@ class UIManager:
             # Обновляем активный UI с текущей позицией мыши только если не в переходе
             if not self.transitioning:
                 try:
-                    # Обновляем активный UI или меню паузы если оно отображается
+                    # Обновляем активный UI или специальные меню если они отображаются
                     if self.current_state == MenuState.PAUSE:
                         # В режиме паузы обновляем меню паузы
                         self.pause_menu.update(mouse_pos)
+                    elif self.current_state == MenuState.GAME_OVER and self.game_over_menu:
+                        # В режиме окончания игры обновляем меню окончания игры
+                        self.game_over_menu.update(mouse_pos)
                     elif self.active_ui is not None and hasattr(self.active_ui, 'update') and callable(self.active_ui.update):
                         self.active_ui.update(mouse_pos)
                     
-                    # Обрабатываем клик мыши
-                    if pr.is_mouse_button_pressed(getattr(pr, 'MOUSE_BUTTON_LEFT', 0)):
+                    # Обрабатываем клик мыши (0 = левая кнопка мыши в PyRay)
+                    if pr.is_mouse_button_pressed(0):
                         print(f"Обнаружен клик мыши в позиции: ({mouse_x}, {mouse_y})")
                         if self.current_state == MenuState.PAUSE:
                             # В режиме паузы отправляем клик в меню паузы
                             result = self.pause_menu.on_click(mouse_pos)
                             print(f"Результат обработки клика в меню паузы: {result}")
+                        elif self.current_state == MenuState.GAME_OVER and self.game_over_menu:
+                            # В режиме окончания игры отправляем клик в меню окончания игры
+                            result = self.game_over_menu.on_click(mouse_pos)
+                            print(f"Результат обработки клика в меню окончания игры: {result}")
                         elif self.active_ui is not None and hasattr(self.active_ui, 'on_click') and callable(self.active_ui.on_click):
                             result = self.active_ui.on_click(mouse_pos)
                             print(f"Результат обработки клика: {result}")
@@ -363,6 +428,19 @@ class UIManager:
                         if self.current_state == MenuState.PAUSE:
                             self.pause_menu.update(Vector2(pr.get_mouse_x(), pr.get_mouse_y()))  # Обновляем анимации паузы
                             self.pause_menu.draw()    # Рисуем меню паузы поверх игры
+            
+            # Если в состоянии окончания игры, рисуем меню окончания игры
+            elif self.current_state == MenuState.GAME_OVER and self.game_over_menu:
+                pr.clear_background(pr.BLACK)
+                
+                # Рисуем игровую сцену как фон (если есть)
+                if self.game_starter and getattr(self.game_starter, 'game_components', None):
+                    components = self.game_starter.game_components
+                    if components and 'current_scene' in components:
+                        components['current_scene'].draw()
+                
+                # Рисуем меню окончания игры поверх
+                self.game_over_menu.draw()
             # Иначе рисуем активный UI меню
             elif self.active_ui is not None and hasattr(self.active_ui, 'draw') and callable(self.active_ui.draw):
                 self.active_ui.draw()

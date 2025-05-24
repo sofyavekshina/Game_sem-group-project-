@@ -326,9 +326,6 @@ class ImageObject(GameObject):
         """Функция, которая выполняется при отгрузке объекта со сцены"""
         super().end()
 
-    #def update(self) -> None:
-        #self.collider.update_absolute_position()
-
     @property
     def scale(self) -> float:
         """Мастштаб изображения"""

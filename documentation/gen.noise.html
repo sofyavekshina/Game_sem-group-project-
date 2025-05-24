@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Python: module gen.noise</title>
+</head><body>
+
+<table class="heading">
+<tr class="heading-text decor">
+<td class="title">&nbsp;<br><strong class="title"><a href="gen.html" class="white">gen</a>.noise</strong></td>
+<td class="extra"><a href=".">index</a><br><a href="file:c%3A%5Cusers%5Cmiron%5C.desktopchanger%5Ccode%5Cpython%5Cprojects%5Cfinals%5Cgame_sem_proj_group1%5Cgen%5Cnoise.py">c:\users\miron\.desktopchanger\code\python\projects\finals\game_sem_proj_group1\gen\noise.py</a></td></tr></table>
+    <p><span class="code">Шум</span></p>
+<p>
+<table class="section">
+<tr class="decor index-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Classes</strong></td></tr>
+    
+<tr><td class="decor index-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
+<td class="singlecolumn"><dl>
+<dt class="heading-text"><a href="builtins.html#object">builtins.object</a>
+</dt><dd>
+<dl>
+<dt class="heading-text"><a href="gen.noise.html#AbstractGenerationRule">AbstractGenerationRule</a>
+</dt><dd>
+<dl>
+<dt class="heading-text"><a href="gen.noise.html#CombinedGenerationRule">CombinedGenerationRule</a>
+</dt><dt class="heading-text"><a href="gen.noise.html#Noise2D">Noise2D</a>
+</dt><dt class="heading-text"><a href="gen.noise.html#RandomNoise">RandomNoise</a>
+</dt></dl>
+</dd>
+</dl>
+</dd>
+</dl>
+ <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="AbstractGenerationRule">class <strong>AbstractGenerationRule</strong></a>(<a href="builtins.html#object">builtins.object</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#AbstractGenerationRule">AbstractGenerationRule</a>(*args)<br>
+&nbsp;<br>
+Правила&nbsp;генерации<br>
+===<br>
+Правило&nbsp;генерации&nbsp;возвращает&nbsp;значение&nbsp;от&nbsp;0&nbsp;до&nbsp;1&nbsp;на&nbsp;каждую&nbsp;координату.<br>
+&nbsp;<br>
+```<br>
+n&nbsp;=&nbsp;<a href="#Noise2D">Noise2D</a>()<br>
+if&nbsp;n[15,25]&gt;0.9:&nbsp;print("хммм")<br>
+```<br>
+&nbsp;<br>
+Комбинирование<br>
+------------------------------------<br>
+&nbsp;<br>
+```<br>
+r1&nbsp;=&nbsp;<a href="#Noise2D">Noise2D</a>()<br>
+r2&nbsp;=&nbsp;<a href="#RandomNoise">RandomNoise</a>()<br>
+&nbsp;<br>
+combined:&nbsp;<a href="#CombinedGenerationRule">CombinedGenerationRule</a>&nbsp;=&nbsp;r1&nbsp;&amp;&nbsp;r2<br>
+print(combined[69,42])&nbsp;#&nbsp;среднее&nbsp;арифметическое<br>
+```<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn">Methods defined here:<br>
+<dl><dt><a name="AbstractGenerationRule-__and__"><strong>__and__</strong></a>(self, other: 'AbstractGenerationRule') -&gt; 'CombinedGenerationRule'</dt></dl>
+
+<dl><dt><a name="AbstractGenerationRule-__getitem__"><strong>__getitem__</strong></a>(self, pos: tuple[float, float]) -&gt; float</dt></dl>
+
+<dl><dt><a name="AbstractGenerationRule-__init__"><strong>__init__</strong></a>(self, *args)</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
+
+<hr>
+Data descriptors defined here:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+</td></tr></table> <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="CombinedGenerationRule">class <strong>CombinedGenerationRule</strong></a>(<a href="gen.noise.html#AbstractGenerationRule">AbstractGenerationRule</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#CombinedGenerationRule">CombinedGenerationRule</a>(l:&nbsp;list[gen.noise.<a href="#AbstractGenerationRule">AbstractGenerationRule</a>])<br>
+&nbsp;<br>
+Среднее&nbsp;арифметическое&nbsp;использованных&nbsp;правил<br>
+Результат&nbsp;<a href="#AbstractGenerationRule">AbstractGenerationRule</a>&nbsp;&amp;&nbsp;<a href="#AbstractGenerationRule">AbstractGenerationRule</a><br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn"><dl><dt>Method resolution order:</dt>
+<dd><a href="gen.noise.html#CombinedGenerationRule">CombinedGenerationRule</a></dd>
+<dd><a href="gen.noise.html#AbstractGenerationRule">AbstractGenerationRule</a></dd>
+<dd><a href="builtins.html#object">builtins.object</a></dd>
+</dl>
+<hr>
+Methods defined here:<br>
+<dl><dt><a name="CombinedGenerationRule-__getitem__"><strong>__getitem__</strong></a>(self, pos)</dt></dl>
+
+<dl><dt><a name="CombinedGenerationRule-__init__"><strong>__init__</strong></a>(self, l: list[gen.noise.AbstractGenerationRule])</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
+
+<hr>
+Methods inherited from <a href="gen.noise.html#AbstractGenerationRule">AbstractGenerationRule</a>:<br>
+<dl><dt><a name="CombinedGenerationRule-__and__"><strong>__and__</strong></a>(self, other: 'AbstractGenerationRule') -&gt; 'CombinedGenerationRule'</dt></dl>
+
+<hr>
+Data descriptors inherited from <a href="gen.noise.html#AbstractGenerationRule">AbstractGenerationRule</a>:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+</td></tr></table> <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="Noise2D">class <strong>Noise2D</strong></a>(<a href="gen.noise.html#AbstractGenerationRule">AbstractGenerationRule</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#Noise2D">Noise2D</a>(octaves:&nbsp;float&nbsp;=&nbsp;1,&nbsp;seed:&nbsp;int&nbsp;|&nbsp;None&nbsp;=&nbsp;None)<br>
+&nbsp;<br>
+Шум&nbsp;перлина<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn"><dl><dt>Method resolution order:</dt>
+<dd><a href="gen.noise.html#Noise2D">Noise2D</a></dd>
+<dd><a href="gen.noise.html#AbstractGenerationRule">AbstractGenerationRule</a></dd>
+<dd><a href="builtins.html#object">builtins.object</a></dd>
+</dl>
+<hr>
+Methods defined here:<br>
+<dl><dt><a name="Noise2D-__getitem__"><strong>__getitem__</strong></a>(self, pos)</dt></dl>
+
+<dl><dt><a name="Noise2D-__init__"><strong>__init__</strong></a>(self, octaves: float = 1, seed: int | None = None)</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
+
+<hr>
+Methods inherited from <a href="gen.noise.html#AbstractGenerationRule">AbstractGenerationRule</a>:<br>
+<dl><dt><a name="Noise2D-__and__"><strong>__and__</strong></a>(self, other: 'AbstractGenerationRule') -&gt; 'CombinedGenerationRule'</dt></dl>
+
+<hr>
+Data descriptors inherited from <a href="gen.noise.html#AbstractGenerationRule">AbstractGenerationRule</a>:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+</td></tr></table> <p>
+<table class="section">
+<tr class="decor title-decor heading-text">
+<td class="section-title" colspan=3>&nbsp;<br><a name="RandomNoise">class <strong>RandomNoise</strong></a>(<a href="gen.noise.html#AbstractGenerationRule">AbstractGenerationRule</a>)</td></tr>
+    
+<tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#RandomNoise">RandomNoise</a>(seed:&nbsp;int&nbsp;|&nbsp;None&nbsp;=&nbsp;None)<br>
+&nbsp;<br>
+Случайный&nbsp;обрывистый&nbsp;шум.&nbsp;Пригодится&nbsp;для&nbsp;создания&nbsp;камней&nbsp;и&nbsp;деревьев<br>&nbsp;</span></td></tr>
+<tr><td>&nbsp;</td>
+<td class="singlecolumn"><dl><dt>Method resolution order:</dt>
+<dd><a href="gen.noise.html#RandomNoise">RandomNoise</a></dd>
+<dd><a href="gen.noise.html#AbstractGenerationRule">AbstractGenerationRule</a></dd>
+<dd><a href="builtins.html#object">builtins.object</a></dd>
+</dl>
+<hr>
+Methods defined here:<br>
+<dl><dt><a name="RandomNoise-__getitem__"><strong>__getitem__</strong></a>(self, pos)</dt></dl>
+
+<dl><dt><a name="RandomNoise-__init__"><strong>__init__</strong></a>(self, seed: int | None = None)</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
+
+<hr>
+Methods inherited from <a href="gen.noise.html#AbstractGenerationRule">AbstractGenerationRule</a>:<br>
+<dl><dt><a name="RandomNoise-__and__"><strong>__and__</strong></a>(self, other: 'AbstractGenerationRule') -&gt; 'CombinedGenerationRule'</dt></dl>
+
+<hr>
+Data descriptors inherited from <a href="gen.noise.html#AbstractGenerationRule">AbstractGenerationRule</a>:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+</dl>
+</td></tr></table></td></tr></table>
+</body></html>
