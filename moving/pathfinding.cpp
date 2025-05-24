@@ -133,7 +133,6 @@ int get_random_finish(int start) {
 
 int main() {
     std::ifstream ifile("./moving/command.txt");
-    std::ofstream oofile("./moving/check.txt");
     while (1) {
         std::string move;
         ifile >> move;
@@ -175,12 +174,10 @@ int main() {
                 }
                 ofile.close();
             }
-            oofile << "finish" << move << std::endl;
         }
         if (ifile.eof()) 
             ifile.clear();  // Сбрасываем EOF-флаг
     }
     ifile.close();
-    oofile.close();
     return 0;
 }

@@ -9,7 +9,8 @@ test_settings.json.tmp
 moving/command.txt
 moving/passability_map.txt
 moving/path.txt
-moving/check.txt
+moving/pathfinding.exe
 mushrooms/command.txt
 mushrooms/value.txt
+mushrooms/coefficient.exe
 build

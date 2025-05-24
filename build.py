@@ -5,6 +5,23 @@ import subprocess
 import sys
 import os
 
+def compile_cpp(source: str, output: str) -> None:
+    """Компилирует C++ файл"""
+    #print(f"Try: {source} to {output}")
+    result = subprocess.run(
+        ["g++", source, "-o", output],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+
+    if result.returncode != 0:
+        #print(f"Error {source}:\n{result.stderr}")
+        sys.exit(1)
+    else:
+        #print(f"OK: {output}")
+        pass
+
 
 def main() -> None:
     """Главная функция"""
@@ -17,7 +34,8 @@ def main() -> None:
         ("textures", "textures"),
         ("assets", "assets"),
     ]
-
+    compile_cpp("mushrooms/coefficient.cpp", "mushrooms/coefficient.exe")
+    compile_cpp("moving/pathfinding.cpp", "moving/pathfinding.exe")
     include_command = []
     for dir in include:
         include_command.append("--add-data")
