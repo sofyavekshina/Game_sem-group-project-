@@ -16,7 +16,7 @@ class Collider:
     def __init__(
         self,
         position: Vector2 = Vector2(0, 0),
-        size: Vector2 = Vector2(0, 0),
+        size: Vector2 = Vector2(1, 1),
         z_index: int = 0,
         gameobject: Any | None = None,
     ):
@@ -53,6 +53,7 @@ class Collider:
 
     @property
     def position(self) -> Vector2:
+        """Относительная позиция коллайдера"""
         return self._position
 
     @position.setter
@@ -62,7 +63,8 @@ class Collider:
 
     @property
     def size(self) -> Vector2:
-        return self._position
+        """Относительный размер коллайдера"""
+        return self._size
 
     @size.setter
     def size(self, val: Vector2) -> None:
@@ -71,6 +73,7 @@ class Collider:
 
     @property
     def absolute_position(self) -> Vector2:
+        """Абсолютная позиция коллайдера"""
         return self._absolute_position
 
     @absolute_position.setter
@@ -80,6 +83,7 @@ class Collider:
 
     @property
     def absolute_size(self) -> Vector2:
+        """Абсолютный размер коллайдера"""
         return self._absolute_size
 
     @absolute_size.setter
@@ -89,6 +93,7 @@ class Collider:
 
     @property
     def z_index(self) -> int:
+        """Уровень коллайдера"""
         return self._z_index
 
     @z_index.setter
@@ -116,7 +121,8 @@ def check_collision_force(
 
     if collider_1 is None or collider_2 is None:
         return False
-
+    #print(f"{collider_1.absolute_position.y + collider_1.absolute_size.y} > {collider_2.absolute_position.y}")
+    #print(f"{collider_2.absolute_position.y + collider_2.absolute_size.y} > {collider_1.absolute_position.y}")
     if (
         collider_1.absolute_position.y + collider_1.absolute_size.y
         > collider_2.absolute_position.y

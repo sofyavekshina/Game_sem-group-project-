@@ -1,0 +1,16 @@
+{
+    "id": "20250524172625",
+    "player_name": "333",
+    "created_at": "2025-05-24T17:26:25.343502",
+    "game_progress": 0,
+    "game_state": "initial",
+    "level": 1,
+    "stats": {
+        "health": 100,
+        "energy": 100,
+        "score": 0
+    },
+    "timestamp": 1748096785.343502,
+    "date": "24.05.2025 17:26",
+    "name": "333"
+}

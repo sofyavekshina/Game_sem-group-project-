@@ -6,12 +6,6 @@ import json
 import os
 import shutil
 
-# Пробуем импортировать AudioResourceManager для использования механизма загрузки аудио из базовой игры
-try:
-    from managers.audio import AudioResourceManager
-    use_resource_manager = True
-except ImportError:
-    use_resource_manager = False
 
 class SoundManager:
     """

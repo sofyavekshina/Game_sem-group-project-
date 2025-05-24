@@ -1,0 +1,16 @@
+{
+    "id": "20250521192020",
+    "player_name": "aa",
+    "created_at": "2025-05-21T19:20:20.757789",
+    "game_progress": 0,
+    "game_state": "initial",
+    "level": 1,
+    "stats": {
+        "health": 100,
+        "energy": 100,
+        "score": 0
+    },
+    "timestamp": 1747844420.757789,
+    "date": "21.05.2025 19:20",
+    "name": "aa"
+}

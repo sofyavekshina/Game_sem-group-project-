@@ -15,8 +15,7 @@ from baselogic.render import PyrayRenderRect
 from baselogic.scene import Scene, SceneManager
 from baselogic.utils import CameraMover
 from baselogic.fps import FPSmanager
-# Import Field from field.field directly to avoid circular imports
-from field.field import Field
+from field import Field
 
 
 class Selectable(RectObject):

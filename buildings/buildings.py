@@ -1,0 +1,207 @@
+"""Модуль с классами построек"""
+
+from copy import copy
+
+import pyray
+from baselogic.colliders import Collider
+from baselogic.events import EventManager
+from baselogic.math import Vector2, Vector2Int, vector_max, vector_min, vector2_to_vector2int
+from baselogic.objects import Camera, ImageObject
+from baselogic.render import PyrayRenderImage
+from baselogic.scene import SceneManager
+from field.field import Field
+from baselogic.render import PyrayRenderRect
+import g_field
+
+class BuildingPreview(ImageObject):
+    """Класс предварительного просмотра постройки здания"""
+
+    def __init__(
+        self,
+        building=None,
+        name="building preview",
+        position=Vector2(),
+        z_index=11,
+        display=PyrayRenderImage,
+        is_active=True,
+        can_place_color=None,
+        cannot_place_color=None,
+        tags=None,
+    ):
+        super().__init__(
+            building.path,
+            name,
+            position,
+            building.scale,
+            z_index,
+            building.collider,
+            display,
+            is_active,
+            can_place_color,
+            tags,
+        )
+
+        self.can_place_color: list[int] = (
+            [0, 255, 0, 200] if can_place_color is None else copy(can_place_color)
+        )
+        self.cannot_place_color: list[int] = (
+            [255, 0, 0, 200] if cannot_place_color is None else copy(cannot_place_color)
+        )
+        self.size_tiles: Vector2Int = building.size_tiles
+        self.camera: Camera
+        self.field: Field
+        self.building: Building = building
+
+        self.place_button: pyray.MouseButton = pyray.MouseButton.MOUSE_BUTTON_LEFT
+
+        self.no_copy += ["camera", "field"]
+        self.add_tag("building-preview")
+
+    def start(self):
+        """start"""
+        super().start()
+        self.camera = SceneManager().current_scene.camera
+        self.field = SceneManager().current_scene.objects.get_first_by_tag("field")
+
+    def update(self):
+        """update"""
+        self.position = self.field.get_tile_position(
+            vector_max(
+                vector_min(
+                    self.camera.get_mouse_position_world(),
+                    self.field.position
+                    + self.field.size
+                    - Vector2(self.size_tiles) * self.field.tile_size,
+                ),
+                self.field.position,
+            )
+        )
+        if len(self.collizions) == 0:
+            self.color = self.can_place_color
+            if pyray.is_mouse_button_pressed(self.place_button):
+                self.building.place(self.position)
+                self.end()
+        else:
+            self.color = self.cannot_place_color
+
+    def end(self):
+        """end"""
+        super().end()
+        self.add_tag("delete")
+        self.is_active = False
+
+
+class Building(ImageObject):
+    """Класс здания"""
+
+    def __init__(
+        self,
+        path="",
+        max_health: int = 12,
+        price: int = 2,
+        size_tiles: Vector2Int = Vector2Int(1, 1),
+        name="building",
+        scale=1,
+        z_index=0,
+        collider=Collider(),
+        display=PyrayRenderImage,
+        is_active=False,
+        color=None,
+        selected_color: list[int] = None,
+        tags=None,
+    ):
+        super().__init__(
+            path,
+            name,
+            Vector2(),
+            scale,
+            z_index,
+            collider,
+            display,
+            is_active,
+            color,
+            tags,
+        )
+
+        self.position_tiles: Vector2Int
+        self.size_tiles: Vector2Int = copy(size_tiles)
+        self.max_health: int = int(max_health)
+        self.health: int = int(max_health)
+        self.price: int = int(price)
+        self.selected_color: list[int] = (
+            [200, 200, 200, 255] if selected_color is None else copy(selected_color)
+        )
+        self.usual_color: list[int] = copy(self.color)
+        self.preview: BuildingPreview
+        self.field: Field
+
+        self.no_copy.append("field")
+        self.add_tag("building", "unit", "selectable", "can_capture", "good")
+
+    def start(self) -> None:
+        """start"""
+        super().start()
+        EventManager().building_event.activate(True)
+        self.is_active = False
+        self.field = SceneManager().current_scene.objects.get_first_by_tag("field")
+        self.field.can_select = False
+        self.preview = BuildingPreview(building=self)
+        SceneManager().current_scene.objects.add(self.preview, False)
+        self.preview.start()
+
+    def place(self, position: Vector2) -> None:
+        """Установить здание
+
+        :param position: Позиция тайла
+        :type position: Vector2
+        """
+        EventManager().building_event.activate(False)
+        self.is_active = True
+        self.position_tiles = Vector2Int(
+            position.x // self.field.tile_size.x, position.y // self.field.tile_size.y
+        )
+        self.position = position
+        self.field.change_passability_rect(self.position_tiles, self.size_tiles, 0)
+        self.field.can_select = True
+
+    def destroy(self) -> None:
+        self.field.change_passability_rect(self.position_tiles, self.size_tiles, 1)
+        self.is_active = False
+        self.add_tag("delete")
+
+    def update(self) -> None:
+        """update"""
+        if self.health <= 0:
+            self.destroy()
+        if self.check_tag("selected"):
+            self.color = self.selected_color
+        else:
+            self.color = self.usual_color
+
+    def get_hp(self):
+        return self.health
+    
+    def change_hp(self, delta):
+        self.health += delta
+
+class MainBuilding(Building):
+    def __init__(
+        self,
+        position=Vector2(),
+        z_index=0,
+        collider=Collider(Vector2(0, 0), Vector2(1, 1), 0),
+        display=PyrayRenderRect,
+        is_active=True,
+        color=None,
+        tags=None,
+        hp = 5
+    ):
+        name="main-building"
+        super().__init__(
+            "textures/ultrasonicfurnace1.png", 1, 0, Vector2Int(1, 1), name, 1, z_index, collider, display, is_active, color, None, tags
+        )
+        self.add_tag("unit", "can_capture", "good", "building")
+        #if position.x != 0 and position.y != 0:
+            #print(position/ Vector2(16, 16))
+        field = g_field.scene1.objects.get_first_by_name("field")
+        g_field.scene1.objects.get_first_by_name("field").change_passability_rect(vector2_to_vector2int(position/ field.tile_size) , Vector2Int(1, 1), 0)

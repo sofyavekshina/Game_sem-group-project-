@@ -14,6 +14,8 @@ def main():
         pr.init_window(screen_width, screen_height, "Star MSHP")
         pr.set_target_fps(60)
         
+        # Отключаем стандартное поведение ESC (закрытие окна)
+        pr.set_exit_key(0)  # 0 означает, что никакая клавиша не будет закрывать окно
         # Создаем менеджер UI
         try:
             # Расширенная трассировка для отладки

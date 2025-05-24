@@ -2,6 +2,8 @@
 
 import copy
 from typing import Any, Self
+
+import pyray
 from managers.fonts import FontManager
 from managers.textures import TextureManager
 from baselogic.colliders import Collider
@@ -59,10 +61,13 @@ class GameObject:
         # такой же, как и у объекта, то у него должен быть размер (1, 1)
         self.display: type[Render] | None = display
         self.is_active: bool = is_active
-        self.color: list[int] = [255, 255, 255, 255] if color is None else copy.copy(color)
+        self.color: list[int] = (
+            [255, 255, 255, 255] if color is None else copy.copy(color)
+        )
         self.tags: set[str] = set() if tags is None else copy.copy(tags)
         self.collizions: set[int] = set()
         self.awakened: bool = False
+        self.hovered: bool = False
         self.object_list: Any | None = None
         self.object_list_index: int | None = None
         self.no_copy: list[str] = ["object_list", "object_list_index", "id"]
@@ -144,8 +149,22 @@ class GameObject:
         :type object: Self
         """
 
-    def on_hover(self, cursor_position: Vector2) -> None:
+    def on_hover_enter(self, cursor_position: Vector2) -> None:
+        """Функция, которая выполняется один раз при наведении курсора на объект
+
+        :param cursor_position: Текущая позиция курсора
+        :type cursor_position: Vector2
+        """
+
+    def on_hover_stay(self, cursor_position: Vector2) -> None:
         """Функция, которая выполняется при наведении курсора на объект
+
+        :param cursor_position: Текущая позиция курсора
+        :type cursor_position: Vector2
+        """
+
+    def on_hover_exit(self, cursor_position: Vector2) -> None:
+        """Функция, которая выполняется один раз, когда курсор уходит с объекта
 
         :param cursor_position: Текущая позиция курсора
         :type cursor_position: Vector2
@@ -302,6 +321,13 @@ class ImageObject(GameObject):
     def start(self):
         imageobject_textures.load(self.path)
         self.update_size()
+
+    def end(self) -> None:
+        """Функция, которая выполняется при отгрузке объекта со сцены"""
+        super().end()
+
+    #def update(self) -> None:
+        #self.collider.update_absolute_position()
 
     @property
     def scale(self) -> float:
@@ -478,6 +504,14 @@ class Camera:
         ):
             return True
         return False
+
+    def get_mouse_position_screen(self) -> Vector2:
+        return Vector2(pyray.get_mouse_x(), pyray.get_mouse_y())
+
+    def get_mouse_position_world(self) -> Vector2:
+        return self.screen_to_world_point(
+            Vector2(pyray.get_mouse_x(), pyray.get_mouse_y())
+        )
 
     def world_to_screen_point(self, point: Vector2) -> Vector2:
         """Перобразует позицию объекта в позицию на экране

@@ -30,6 +30,9 @@ class GameStarter:
         
         # Данные сохранения для передачи в игру
         self.save_data = None
+        
+        # Хранение компонентов игры
+        self.game_components = None
     
     def start_game(self, save_data):
         """
@@ -74,111 +77,150 @@ class GameStarter:
     
     def launch_demo_scene(self):
         """
-        Запускает демонстрационную сцену игры.
+        Запускает демонстрационную сцену игры в текущем окне.
         
         Returns:
             bool: True если игра запущена успешно, False в противном случае.
         """
         try:
-            # Переходим в каталог с игрой для корректного импорта
-            current_dir = os.getcwd()
-            sys.path.insert(0, current_dir)
+            # Импортируем модуль, но не вызываем его main() напрямую
+            import demo_buildings
+            from demo_buildings import SceneManager, CameraMover, CoinCounter, SellBuilding, BuildMenu
+            import g_field
+            from baselogic.math import Vector2, Vector2Int
+            from buildings.buildings import Building, MainBuilding
+            from buildings.build_menu import BuildButtonText
+            from nonabstract.bomb import Bomb, LargeBomb, SmallBomb
+            from mushrooms.population_manager import MushroomPopulationManager
+            from mushrooms import get_coefficient
+            from moving import get
+            from field.field import Field
+            from baselogic.fps import FPSmanager
             
-            # Создаем свой вариант демо-сцены на основе demomain.py
-            # Это обходит проблемы с импортами
             print(f"Запуск демо-сцены с данными: {self.save_data}")
             
-            # Импортируем необходимые модули
-            from baselogic.colliders import Collider
-            from baselogic.math import Vector2, Vector2Int
-            from baselogic.objects import Camera, RectObject
-            from baselogic.render import PyrayRenderRect
-            from baselogic.scene import Scene, SceneManager
-            from baselogic.utils import CameraMover
-            from baselogic.fps import FPSmanager
-            from field.field import Field
-            
-            import random
-            import pyray
-            
-            # Создаем класс Selectable из demomain.py
-            class Selectable(RectObject):
-                def __init__(
-                    self,
-                    name="rectangle",
-                    position=Vector2(),
-                    size=Vector2(),
-                    z_index=0,
-                    collider=Collider(Vector2(0, 0), Vector2(1, 1), 0),
-                    display=PyrayRenderRect,
-                    is_active=True,
-                    color=None,
-                    tags=None,
-                ):
-                    super().__init__(
-                        name, position, size, z_index, collider, display, is_active, color, tags
-                    )
-                    self.add_tag("unit", "selectable")
-
-                def update(self):
-                    if self.check_tag("selected"):
-                        self.color[3] = 255
-                    else:
-                        self.color[3] = 80
-            
-            # Основная логика из demomain.main()
-            x = 63
-            y = 63
-
-            # Используем существующее окно вместо создания нового
+            # Используем существующие размеры окна вместо создания нового
             window_size = Vector2(self.screen_width, self.screen_height)
-
+            
+            # Инициализируем менеджеры и FPS
             manager = SceneManager()
             fpsmanager = FPSmanager()
-            fpsmanager.set_fps(60)
+            fpsmanager.set_fps(30)
             fpsmanager.rare_event_frames = 5
-
-            scene1 = Scene(name="scene1", camera=Camera(size=window_size))
-
-            scene1.objects.add(Field(field_size=Vector2Int(x, y)))
             
-            # Передача имени игрока из save_data, если оно есть
-            player_name = self.save_data.get('player_name', 'Unknown Player')
-            print(f"Демо-сцена запущена с именем игрока: {player_name}")
+            # Инициализируем системы
+            get_coefficient.request("start")
+            get.request("start")
             
-            # Создаем юнитов на поле
-            for _ in range((x + y) // 2 + 1):
-                scene1.objects.add(
-                    Selectable(
-                        name="rect",
-                        position=Vector2(
-                            random.randint(0, x - 1) * 16 + 1, random.randint(0, y - 1) * 16 + 1
-                        ),
-                        size=Vector2(15, 15),
-                        color=[233, 67, 105, 255],
-                    )
-                )
-            scene1.objects.add(
+            # Настраиваем поле
+            x = 63
+            y = 63
+            
+            # Создаем сцену и менеджер грибов
+            mushroomsmanager = MushroomPopulationManager(g_field.scene1)
+            g_field.scene1.objects.add(Field(field_size=Vector2Int(x, y)))
+            g_field.scene1.objects.add(
                 CameraMover(max_scale=4, min_scale=1.5, max_bound=Vector2(16 * x, 16 * y))
             )
-            manager.add_scene(scene1)
+            g_field.scene1.uiobjects.add(CoinCounter(position=Vector2(window_size.x - 350, 15)))
+
+            # Создаем кнопки продажи зданий
+            sell_button = SellBuilding(
+                Vector2(window_size.x - 60, window_size.y - 60),
+                Vector2(50, 50),
+                [230, 100, 100, 255],
+            )
+            sell_button.text.position -= Vector2(14, 9)
+            g_field.scene1.uiobjects.add(sell_button, False)
+
+            # Создаем меню строительства
+            build_menu = BuildMenu(button_size=70, border_size=5)
+            build_menu.position = Vector2(10, window_size.y - 10 - build_menu.size.y)
+
+            manager.add_scene(g_field.scene1)
             manager.change_scene("scene1")
+
+            # Добавляем здания в меню строительства
+            build_menu.add_building(
+                Building("textures/thermoelectricgenerator1.png", 5, 1, Vector2Int(2, 3)),
+                BuildButtonText(
+                    "assets/Roboto-Regular.ttf",
+                    "Price: 1\nHealth: 5",
+                    Vector2(90, 50),
+                    20,
+                    1,
+                    text_color=[0, 0, 0, 255],
+                ),
+            )
+            build_menu.add_building(
+                Building("textures/teamushroomvat1.png", 12, 2, Vector2Int(4, 3)),
+                BuildButtonText(
+                    "assets/Roboto-Regular.ttf",
+                    "Price: 2\nHealth: 12",
+                    Vector2(95, 50),
+                    20,
+                    1,
+                    text_color=[0, 0, 0, 255],
+                ),
+            )
+            build_menu.add_building(
+                Building("textures/turbine1.png", 50, 8, Vector2Int(3, 4)),
+                BuildButtonText(
+                    "assets/Roboto-Regular.ttf",
+                    "Price: 8\nHealth: 50",
+                    Vector2(95, 50),
+                    20,
+                    1,
+                    text_color=[0, 0, 0, 255],
+                ),
+            )
+            build_menu.add_building(
+                SmallBomb("textures/concretemixer1.png", 0, 2, Vector2Int(1, 1)),
+                BuildButtonText(
+                    "assets/Roboto-Regular.ttf",
+                    "Price: 2\nPower: 1\nRadius: 3",
+                    Vector2(90, 70),
+                    20,
+                    1,
+                    text_color=[0, 0, 0, 255],
+                ),
+            )
+            build_menu.add_building(
+                Bomb("textures/concretemixer1.png", 0, 8, Vector2Int(1, 1)),
+                BuildButtonText(
+                    "assets/Roboto-Regular.ttf",
+                    "Price: 8\nPower: 3\nRadius: 5",
+                    Vector2(90, 70),
+                    20,
+                    1,
+                    text_color=[0, 0, 0, 255],
+                ),
+            )
+            build_menu.add_building(
+                LargeBomb("textures/concretemixer1.png", 0, 25, Vector2Int(1, 1)),
+                BuildButtonText(
+                    "assets/Roboto-Regular.ttf",
+                    "Price: 25\nPower: 10\nRadius: 7",
+                    Vector2(90, 70),
+                    20,
+                    1,
+                    text_color=[0, 0, 0, 255],
+                ),
+            )
+            g_field.scene1.objects.add(MainBuilding(Vector2(30 * 16, 30 * 16)))
+            g_field.scene1.uiobjects.add(build_menu, False)
+            get.request("new", scene = g_field.scene1)
             
-            # Вместо создания нового игрового цикла, возвращаем сцену и менеджеры
-            # для интеграции в существующий игровой цикл UI
-            from ui_manager import MenuState
+            # Возвращаем сцену и менеджеры для использования в UI
+            return {
+                'scene_manager': manager,
+                'fps_manager': fpsmanager,
+                'mushrooms_manager': mushroomsmanager,
+                'current_scene': g_field.scene1
+            }
             
-            # Сохраняем данные для доступа из UI-менеджера
-            self.demo_scene_manager = manager
-            self.demo_fpsmanager = fpsmanager
-            self.player_name = player_name
-            
-            # Сообщаем UI-менеджеру, что мы готовы перейти в игровой режим
-            print(f"Игра готова с именем игрока: {player_name}")
-            
-            return True
         except Exception as e:
-            print(f"Ошибка при запуске демо-сцены: {e}")
+            print(f"Ошибка при запуске demo_buildings: {e}")
             import traceback
             traceback.print_exc()
             return False

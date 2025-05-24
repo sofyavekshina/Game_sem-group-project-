@@ -1,0 +1,16 @@
+{
+    "id": "20250524161611",
+    "player_name": "awdawd",
+    "created_at": "2025-05-24T16:16:11.690949",
+    "game_progress": 0,
+    "game_state": "initial",
+    "level": 1,
+    "stats": {
+        "health": 100,
+        "energy": 100,
+        "score": 0
+    },
+    "timestamp": 1748092571.691033,
+    "date": "24.05.2025 16:16",
+    "name": "awdawd"
+}

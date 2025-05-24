@@ -8,6 +8,7 @@ from ui.new_game_menu import NewGameMenu
 from ui.sound_manager import SoundManager
 from ui.transitions import FadeTransition
 from ui.game_starter import GameStarter
+from ui.pause_menu import PauseMenu
 from baselogic.scene import GameObjectList
 
 class MenuState(Enum):
@@ -19,6 +20,7 @@ class MenuState(Enum):
     SETTINGS = 2
     NEW_GAME = 3
     GAME = 4
+    PAUSE = 5  # Добавляем состояние паузы
 
 class UIManager:
     """
@@ -77,8 +79,17 @@ class UIManager:
         # Инициализируем запускатель игры
         self.game_starter = GameStarter(screen_width, screen_height)
         
+        # Инициализируем меню паузы
+        self.pause_menu = PauseMenu(
+            screen_width, screen_height,
+            self.resume_game, self.show_main_menu
+        )
+        
         # Текущий активный UI
         self.active_ui = self.main_menu
+        
+        # Флаг для паузы
+        self.is_paused = False
         
         # Пытаемся загрузить звуки (в реальной игре)
         # self._load_sound_assets()
@@ -191,6 +202,37 @@ class UIManager:
         
         # В реальной игре здесь был бы код для загрузки сохраненной игры
         # self._transition_to(MenuState.GAME, game_ui)
+        
+    def resume_game(self):
+        """
+        Возобновляет игру из состояния паузы.
+        """
+        print("Возобновление игры...")
+        # Воспроизводим звук нажатия (в реальной игре)
+        # if self.sound_manager:
+        #     self.sound_manager.play_sound("ui_click")
+        
+        # Переключаемся обратно в состояние игры без анимации перехода
+        self.current_state = MenuState.GAME
+        self.is_paused = False
+        
+    def toggle_pause(self):
+        """
+        Переключает состояние паузы.
+        """
+        if self.current_state == MenuState.GAME and not self.transitioning:
+            # Если игра запущена и мы не в состоянии перехода
+            if not self.is_paused:
+                # Переходим в состояние паузы
+                print("Постановка игры на паузу...")
+                self.current_state = MenuState.PAUSE
+                self.is_paused = True
+            else:
+                # Возвращаемся из паузы
+                self.resume_game()
+        elif self.current_state == MenuState.PAUSE and not self.transitioning:
+            # Если уже на паузе и нажали ESC снова - снимаем с паузы
+            self.resume_game()
     
     def process_input(self):
         """
@@ -207,13 +249,21 @@ class UIManager:
             # Обновляем активный UI с текущей позицией мыши только если не в переходе
             if not self.transitioning:
                 try:
-                    if self.active_ui is not None and hasattr(self.active_ui, 'update') and callable(self.active_ui.update):
+                    # Обновляем активный UI или меню паузы если оно отображается
+                    if self.current_state == MenuState.PAUSE:
+                        # В режиме паузы обновляем меню паузы
+                        self.pause_menu.update(mouse_pos)
+                    elif self.active_ui is not None and hasattr(self.active_ui, 'update') and callable(self.active_ui.update):
                         self.active_ui.update(mouse_pos)
                     
                     # Обрабатываем клик мыши
                     if pr.is_mouse_button_pressed(getattr(pr, 'MOUSE_BUTTON_LEFT', 0)):
                         print(f"Обнаружен клик мыши в позиции: ({mouse_x}, {mouse_y})")
-                        if self.active_ui is not None and hasattr(self.active_ui, 'on_click') and callable(self.active_ui.on_click):
+                        if self.current_state == MenuState.PAUSE:
+                            # В режиме паузы отправляем клик в меню паузы
+                            result = self.pause_menu.on_click(mouse_pos)
+                            print(f"Результат обработки клика в меню паузы: {result}")
+                        elif self.active_ui is not None and hasattr(self.active_ui, 'on_click') and callable(self.active_ui.on_click):
                             result = self.active_ui.on_click(mouse_pos)
                             print(f"Результат обработки клика: {result}")
                 except Exception as e:
@@ -231,29 +281,42 @@ class UIManager:
         # Получаем дельта-время для анимаций
         delta_time = pr.get_frame_time()
         
-        # Проверяем, запускается ли игра
-        if self.current_state == MenuState.GAME:
+        # Проверяем, запускается ли игра или мы в паузе
+        if self.current_state == MenuState.GAME or self.current_state == MenuState.PAUSE:
             # Проверяем, находимся ли мы в стадии перехода
             if self.transitioning:
                 self.game_starter.update()
             else:
                 # Если переход завершен, проверяем, запущена ли уже демо-сцена
-                if not hasattr(self.game_starter, 'demo_scene_manager') or not self.game_starter.demo_scene_manager:
+                if not getattr(self.game_starter, 'game_components', None):
                     # Если сцена еще не запущена, запускаем ее
-                    if self.game_starter.launch_demo_scene():
-                        print("Игра успешно запущена!")
+                    game_result = self.game_starter.launch_demo_scene()
+                    
+                    if game_result and isinstance(game_result, dict):
+                        # Сохраняем ссылки на компоненты игры
+                        self.game_starter.game_components = game_result
+                        print("Игра успешно запущена в текущем окне!")
                     else:
                         print("Ошибка при запуске игры, возвращаемся в главное меню")
                         self.show_main_menu()
                 else:
-                    # Если сцена уже запущена, обновляем ее
-                    if hasattr(self.game_starter, 'demo_fpsmanager') and self.game_starter.demo_fpsmanager.tick():
-                        self.game_starter.demo_scene_manager.current_scene.update()
+                    # Если сцена уже запущена и мы НЕ в режиме паузы, обновляем игру
+                    components = getattr(self.game_starter, 'game_components', {})
                     
-                    # Проверяем нажатие Esc для возврата в меню
+                    if self.current_state == MenuState.GAME and 'fps_manager' in components:
+                        fps_manager = components['fps_manager']
+                        if fps_manager.tick():
+                            # Обновляем состояние игры
+                            if 'mushrooms_manager' in components:
+                                components['mushrooms_manager'].update()
+                            
+                            if 'current_scene' in components:
+                                components['current_scene'].update()
+                    
+                    # Проверяем нажатие Esc для открытия/закрытия меню паузы
                     if pr.is_key_pressed(256):  # 256 = KEY_ESCAPE в pyray
-                        print("Выход из игры по нажатию Esc")
-                        self.show_main_menu()
+                        print("Нажата клавиша Esc - переключение меню паузы")
+                        self.toggle_pause()
         
         # Обновляем анимацию перехода
         delta_time = pr.get_frame_time()
@@ -272,8 +335,8 @@ class UIManager:
         Отрисовывает текущий активный UI.
         """
         try:
-            # Если в состоянии игры
-            if self.current_state == MenuState.GAME:
+            # Если в состоянии игры или паузы
+            if self.current_state == MenuState.GAME or self.current_state == MenuState.PAUSE:
                 # Рисуем черный фон
                 pr.clear_background(pr.BLACK)
                 
@@ -289,23 +352,17 @@ class UIManager:
                         30, (255, 255, 255, 255)
                     )
                 else:
-                    # Если игра запущена, рисуем игровую сцену
-                    if hasattr(self.game_starter, 'demo_scene_manager') and self.game_starter.demo_scene_manager:
-                        # Рисуем текущую игровую сцену
-                        self.game_starter.demo_scene_manager.current_scene.draw()
+                    # Всегда рисуем игровую сцену, даже в режиме паузы
+                    if self.game_starter and getattr(self.game_starter, 'game_components', None):
+                        components = self.game_starter.game_components
+                        # Рисуем текущую игровую сцену если компоненты существуют
+                        if components and 'current_scene' in components:
+                            components['current_scene'].draw()
                         
-                        # Отображаем имя игрока в углу экрана
-                        if hasattr(self.game_starter, 'player_name') and self.game_starter.player_name:
-                            pr.draw_text(
-                                f"Игрок: {self.game_starter.player_name}", 
-                                10, 10, 20, (255, 255, 255, 255)
-                            )
-                        
-                        # Отображаем подсказку про Esc
-                        pr.draw_text(
-                            "Нажмите ESC для возврата в меню", 
-                            self.screen_width - 300, 10, 16, (255, 255, 255, 255)
-                        )
+                        # Если в состоянии паузы, рисуем поверх меню паузы
+                        if self.current_state == MenuState.PAUSE:
+                            self.pause_menu.update(Vector2(pr.get_mouse_x(), pr.get_mouse_y()))  # Обновляем анимации паузы
+                            self.pause_menu.draw()    # Рисуем меню паузы поверх игры
             # Иначе рисуем активный UI меню
             elif self.active_ui is not None and hasattr(self.active_ui, 'draw') and callable(self.active_ui.draw):
                 self.active_ui.draw()
