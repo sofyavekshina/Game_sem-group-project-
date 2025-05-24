@@ -8,8 +8,6 @@ from baselogic.math import Vector2, Vector2Int
 from baselogic.objects import Camera, GameObject, ProImageObject, RectObject
 from baselogic.render import PyrayRenderRect
 from baselogic.scene import GameObjectList, SceneManager
-from tiles.tiles import Tile
-from units.units import MovingBehaviour, AbstractUnit
 
 
 class SelectionFrame(RectObject):
@@ -115,9 +113,9 @@ class Field(GameObject):
 
         self.tile_path: str = tile_path
         self.tile_image: ProImageObject
-        self.tile_size: Vector2 = copy.copy(tile_size) #        <-
-        self.field_size: Vector2Int = copy.copy(field_size) #   <-
-        self._passability_map: list[list[float]] = [ #          <-
+        self.tile_size: Vector2 = copy.copy(tile_size)
+        self.field_size: Vector2Int = copy.copy(field_size)
+        self._passability_map: list[list[float]] = [
             [float(1) for _ in range(field_size.y)] for _ in range(field_size.x)
         ]
         self.selection_frame: SelectionFrame
@@ -126,18 +124,12 @@ class Field(GameObject):
         self.passability_changed: bool = True
         self.can_select: bool = True
         self.add_tag("no-hover", "field")
-
-    def start(self):
-        """start"""
-        if (
-            SceneManager().current_scene.objects.get_first_by_tag("selection-frame")
-            is None
-        ):
-            self.selection_frame = SelectionFrame(is_active=False)
-            SceneManager().current_scene.objects.add(self.selection_frame, False)
-
-        if SceneManager().current_scene.objects.get_first_by_tag("tile-image") is None:
-            self.tile_image = ProImageObject(
+    
+    def awake(self):
+        """awake"""
+        self.selection_frame = SelectionFrame(is_active=False)
+        SceneManager().current_scene.objects.add(self.selection_frame, False)
+        self.tile_image = ProImageObject(
                 self.tile_path,
                 "tile image",
                 self.position,
@@ -149,10 +141,9 @@ class Field(GameObject):
                 None,
                 tags=set(["tile-image"]),
             )
-            SceneManager().current_scene.objects.add(self.tile_image, False)
+        SceneManager().current_scene.objects.add(self.tile_image, False)
 
         self.selected_units = GameObjectList()
-
         self.selection_button = pyray.MouseButton.MOUSE_BUTTON_LEFT
 
     def update(self):
@@ -175,7 +166,7 @@ class Field(GameObject):
                 self,
             )
 
-    def get_tile_position(self, position: Vector2) -> Tile:
+    def get_tile_position(self, position: Vector2) -> Vector2:
         """Возвращает позицию тайла, который находится в указанной позиции
 
         :param position: Позиция

@@ -13,7 +13,7 @@ class PauseMenu(UIContainer):
     Меню паузы, отображаемое во время игры.
     """
     
-    def __init__(self, screen_width: int, screen_height: int, resume_callback=None, main_menu_callback=None):
+    def __init__(self, screen_width: int, screen_height: int, resume_callback=None, main_menu_callback=None, save_game_callback=None):
         """
         Инициализирует меню паузы.
         
@@ -22,6 +22,7 @@ class PauseMenu(UIContainer):
             screen_height (int): Высота экрана.
             resume_callback (callable): Функция для возобновления игры.
             main_menu_callback (callable): Функция для возврата в главное меню.
+            save_game_callback (callable): Функция для сохранения игры.
         """
         super().__init__()
         
@@ -29,6 +30,7 @@ class PauseMenu(UIContainer):
         self.screen_height = screen_height
         self.resume_callback = resume_callback
         self.main_menu_callback = main_menu_callback
+        self.save_game_callback = save_game_callback
         
         # Установка размеров
         self.width = screen_width
@@ -79,10 +81,13 @@ class PauseMenu(UIContainer):
         button_padding = 20
         button_font_size = 24
         
+        # Добавляем третью кнопку для сохранения
+        num_buttons = 3 if self.save_game_callback else 2
+        
         # Вертикальное центрирование кнопок
         center_y = screen_height // 2
-        button_top_y = center_y - button_height - button_padding // 2
-        button_bottom_y = center_y + button_padding // 2
+        total_height = button_height * num_buttons + button_padding * (num_buttons - 1)
+        start_y = center_y - total_height // 2
         
         # Центрирование по горизонтали
         button_x = screen_width // 2 - button_width // 2
@@ -90,7 +95,7 @@ class PauseMenu(UIContainer):
         # Кнопка "Продолжить"
         resume_button = Button(
             button_x,
-            button_top_y,
+            start_y,
             button_width, button_height,
             "Продолжить", button_font_size,
             self.resume_callback,
@@ -99,10 +104,24 @@ class PauseMenu(UIContainer):
             text_color=(220, 220, 220, 255)  # Светлый текст
         )
         
+        # Кнопка "Сохранить игру", если есть callback
+        if self.save_game_callback:
+            save_button = Button(
+                button_x,
+                start_y + button_height + button_padding,
+                button_width, button_height,
+                "Сохранить игру", button_font_size,
+                self.save_game_callback,
+                background_color=(40, 60, 120, 220),  # Синеватый оттенок
+                hover_color=(60, 100, 200, 240),  # Немного ярче при наведении
+                text_color=(220, 220, 220, 255)  # Светлый текст
+            )
+            self.add_element(save_button)
+        
         # Кнопка "Вернуться в главное меню"
         main_menu_button = Button(
             button_x,
-            button_bottom_y,
+            start_y + (button_height + button_padding) * (num_buttons - 1),
             button_width, button_height,
             "В главное меню", button_font_size,
             self.main_menu_callback,

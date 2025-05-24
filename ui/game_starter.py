@@ -33,6 +33,12 @@ class GameStarter:
         
         # Хранение компонентов игры
         self.game_components = None
+        
+        # Флаг для указания, что сцена уже загружена
+        self.scene_loaded = False
+        
+        # Предзагруженная сцена (для загрузки сохранений)
+        self.loaded_scene = None
     
     def start_game(self, save_data):
         """
@@ -75,6 +81,36 @@ class GameStarter:
         if self.transitioning:
             self.transition.draw(self.screen_width, self.screen_height)
     
+    def start_game_with_loaded_scene(self, save_data, loaded_scene, skip_transition=False):
+        """
+        Запускает игру с предварительно загруженной сценой из сохранения.
+        
+        Args:
+            save_data (dict): Данные сохранения.
+            loaded_scene: Загруженная сцена.
+            skip_transition (bool): Если True, не запускать анимацию перехода (используется когда переход управляется UIManager).
+            
+        Returns:
+            bool: True если инициализация прошла успешно.
+        """
+        self.save_data = save_data
+        self.loaded_scene = loaded_scene
+        self.scene_loaded = True
+        
+        # Запускаем переход только если он не должен быть пропущен
+        if not skip_transition:
+            self.transitioning = True
+            self.transition_complete = False
+            self.transition.start(True)
+        else:
+            # Если переход пропускается, сразу устанавливаем флаг завершения
+            self.transitioning = False
+            self.transition_complete = True
+            print("Переход в GameStarter пропущен, используется переход из UIManager")
+        
+        print(f"Игра инициализирована с загруженной сценой: {save_data.get('name', 'Без имени')}")
+        return True
+    
     def launch_demo_scene(self):
         """
         Запускает демонстрационную сцену игры в текущем окне.
@@ -83,21 +119,48 @@ class GameStarter:
             bool: True если игра запущена успешно, False в противном случае.
         """
         try:
-            # Импортируем модуль, но не вызываем его main() напрямую
-            import demo_buildings
-            from demo_buildings import SceneManager, CameraMover, CoinCounter, SellBuilding, BuildMenu
+            # Если у нас уже есть загруженная сцена, используем её вместо создания новой
+            if self.scene_loaded and self.loaded_scene:
+                import demo
+                from demo import SceneManager, CameraMover
+                from baselogic.fps import FPSmanager
+                from mushrooms.population_manager import MushroomPopulationManager
+                
+                print(f"Использование предзагруженной сцены: {self.save_data.get('name', 'Без имени')}")
+                
+                # Инициализируем менеджеры и FPS
+                manager = SceneManager()
+                fpsmanager = FPSmanager()
+                fpsmanager.set_fps(30)
+                fpsmanager.rare_event_frames = 1
+                
+                # Добавляем загруженную сцену в менеджер
+                manager.add_scene(self.loaded_scene)
+                manager.change_scene(self.loaded_scene.name)
+                
+                # Создаем менеджер грибов с существующей сценой
+                mushroomsmanager = MushroomPopulationManager(100, self.loaded_scene)
+                
+                # Возвращаем сцену и менеджеры для использования в UI
+                return {
+                    'scene_manager': manager,
+                    'fps_manager': fpsmanager,
+                    'mushrooms_manager': mushroomsmanager,
+                    'current_scene': self.loaded_scene
+                }
+            
+            # Стандартная инициализация новой игры
+            # Импортируем модуль demo.py вместо demo_buildings
+            import demo
+            from demo import SceneManager, CameraMover, CoinCounter, SellBuilding, BuildMenu, create_game_scene, create_build_menu
             import g_field
-            from baselogic.math import Vector2, Vector2Int
-            from buildings.buildings import Building, MainBuilding
-            from buildings.build_menu import BuildButtonText
-            from nonabstract.bomb import Bomb, LargeBomb, SmallBomb
+            from baselogic.math import Vector2
             from mushrooms.population_manager import MushroomPopulationManager
             from mushrooms import get_coefficient
             from moving import get
-            from field.field import Field
             from baselogic.fps import FPSmanager
             
-            print(f"Запуск демо-сцены с данными: {self.save_data}")
+            print(f"Запуск демо-сцены из demo.py с данными: {self.save_data}")
             
             # Используем существующие размеры окна вместо создания нового
             window_size = Vector2(self.screen_width, self.screen_height)
@@ -106,110 +169,27 @@ class GameStarter:
             manager = SceneManager()
             fpsmanager = FPSmanager()
             fpsmanager.set_fps(30)
-            fpsmanager.rare_event_frames = 5
+            fpsmanager.rare_event_frames = 1  # Как в demo.py
             
             # Инициализируем системы
             get_coefficient.request("start")
             get.request("start")
             
-            # Настраиваем поле
-            x = 63
-            y = 63
+            # Создаем сцену и менеджер грибов с количеством 100 как в demo.py
+            mushroomsmanager = MushroomPopulationManager(100, g_field.scene1)
             
-            # Создаем сцену и менеджер грибов
-            mushroomsmanager = MushroomPopulationManager(g_field.scene1)
-            g_field.scene1.objects.add(Field(field_size=Vector2Int(x, y)))
-            g_field.scene1.objects.add(
-                CameraMover(max_scale=4, min_scale=1.5, max_bound=Vector2(16 * x, 16 * y))
-            )
-            g_field.scene1.uiobjects.add(CoinCounter(position=Vector2(window_size.x - 350, 15)))
-
-            # Создаем кнопки продажи зданий
-            sell_button = SellBuilding(
-                Vector2(window_size.x - 60, window_size.y - 60),
-                Vector2(50, 50),
-                [230, 100, 100, 255],
-            )
-            sell_button.text.position -= Vector2(14, 9)
-            g_field.scene1.uiobjects.add(sell_button, False)
-
-            # Создаем меню строительства
-            build_menu = BuildMenu(button_size=70, border_size=5)
-            build_menu.position = Vector2(10, window_size.y - 10 - build_menu.size.y)
-
+            # Создаем игровую сцену с помощью функции из demo.py с учетом данных сохранения
+            create_game_scene(g_field.scene1, window_size, self.save_data)
+            
+            # Добавляем сцену в менеджер и устанавливаем как текущую
             manager.add_scene(g_field.scene1)
             manager.change_scene("scene1")
-
-            # Добавляем здания в меню строительства
-            build_menu.add_building(
-                Building("textures/thermoelectricgenerator1.png", 5, 1, Vector2Int(2, 3)),
-                BuildButtonText(
-                    "assets/Roboto-Regular.ttf",
-                    "Price: 1\nHealth: 5",
-                    Vector2(90, 50),
-                    20,
-                    1,
-                    text_color=[0, 0, 0, 255],
-                ),
-            )
-            build_menu.add_building(
-                Building("textures/teamushroomvat1.png", 12, 2, Vector2Int(4, 3)),
-                BuildButtonText(
-                    "assets/Roboto-Regular.ttf",
-                    "Price: 2\nHealth: 12",
-                    Vector2(95, 50),
-                    20,
-                    1,
-                    text_color=[0, 0, 0, 255],
-                ),
-            )
-            build_menu.add_building(
-                Building("textures/turbine1.png", 50, 8, Vector2Int(3, 4)),
-                BuildButtonText(
-                    "assets/Roboto-Regular.ttf",
-                    "Price: 8\nHealth: 50",
-                    Vector2(95, 50),
-                    20,
-                    1,
-                    text_color=[0, 0, 0, 255],
-                ),
-            )
-            build_menu.add_building(
-                SmallBomb("textures/concretemixer1.png", 0, 2, Vector2Int(1, 1)),
-                BuildButtonText(
-                    "assets/Roboto-Regular.ttf",
-                    "Price: 2\nPower: 1\nRadius: 3",
-                    Vector2(90, 70),
-                    20,
-                    1,
-                    text_color=[0, 0, 0, 255],
-                ),
-            )
-            build_menu.add_building(
-                Bomb("textures/concretemixer1.png", 0, 8, Vector2Int(1, 1)),
-                BuildButtonText(
-                    "assets/Roboto-Regular.ttf",
-                    "Price: 8\nPower: 3\nRadius: 5",
-                    Vector2(90, 70),
-                    20,
-                    1,
-                    text_color=[0, 0, 0, 255],
-                ),
-            )
-            build_menu.add_building(
-                LargeBomb("textures/concretemixer1.png", 0, 25, Vector2Int(1, 1)),
-                BuildButtonText(
-                    "assets/Roboto-Regular.ttf",
-                    "Price: 25\nPower: 10\nRadius: 7",
-                    Vector2(90, 70),
-                    20,
-                    1,
-                    text_color=[0, 0, 0, 255],
-                ),
-            )
-            g_field.scene1.objects.add(MainBuilding(Vector2(30 * 16, 30 * 16)))
-            g_field.scene1.uiobjects.add(build_menu, False)
-            get.request("new", scene = g_field.scene1)
+            
+            # Добавляем здания в меню строительства с помощью функции из demo.py
+            create_build_menu(g_field.scene1.uiobjects.get_first_by_name("build menu"))
+            
+            # Инициализируем систему движения
+            get.request("new", scene=g_field.scene1)
             
             # Возвращаем сцену и менеджеры для использования в UI
             return {
@@ -220,7 +200,7 @@ class GameStarter:
             }
             
         except Exception as e:
-            print(f"Ошибка при запуске demo_buildings: {e}")
+            print(f"Ошибка при запуске demo.py: {e}")
             import traceback
             traceback.print_exc()
             return False

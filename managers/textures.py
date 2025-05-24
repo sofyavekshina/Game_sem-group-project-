@@ -7,19 +7,19 @@ class TextureManager:
     '''класс для работы с текстурами'''
     __instance: Self | None = None
 
-    def __new__(cls, textures: dict[str, pyray.Texture] | None = None) -> Self:
+    def __new__(cls, textures: dict[str, 'pyray.Texture'] | None = None) -> Self:
         if cls.__instance is None:
             cls.__instance = super().__new__(cls)
             cls.__instance.__textures = textures or {}
         return cls.__instance
 
     def __init__(self):
-        self.__textures: dict[str, pyray.Texture]
+        self.__textures: dict[str, 'pyray.Texture']
 
     def __getitem__(self, path: str):
         return self.__textures[path]
 
-    def __setitem__(self, path: str, texture: pyray.Texture):
+    def __setitem__(self, path: str, texture: 'pyray.Texture'):
         if path in self.__textures:
             return
         self.__textures[path] = texture

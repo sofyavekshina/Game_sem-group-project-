@@ -1,6 +1,5 @@
 """Модуль обмена данными с C++ для расчёта пути"""
-import sys
-import os
+import time
 #sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 import subprocess
 #from field import demomain   <- ТЕСТОВОЕ ПОЛЕ, ЗАМЕНИТЬ НА ОСНОВНОЕ, КОГДА ПОЯВИТСЯ
@@ -23,9 +22,15 @@ class File:
         Returns:
             Vector2Int: координата
         '''
+        start = time.time()
+        timeout = 0.03
         input_file = open("moving/path.txt", "r+", encoding='utf-8')
+
         line = input_file.readline()
         while line in {"", "\n"}:
+            if time.time() - start > timeout:
+                input_file.close()
+                return -1
             line = input_file.readline()
         coordinates = list(map(int, line.split()))
         if coordinates[0] == -1:
@@ -41,10 +46,18 @@ class File:
             list[Vector2Int]: путь
         '''
         answer = []
+        start = time.time()
+        timeout = 0.03
         input_file = open("moving/path.txt", "r+", encoding='utf-8')
         line = input_file.readline()
         while line not in {"end\n", "end"}:
+            if time.time() - start > timeout:
+                input_file.close()
+                return [-1]
             while line in {"", "\n"}:
+                if time.time() - start > timeout:
+                    input_file.close()
+                    return [-1]
                 line = input_file.readline()
             if line in {"end\n", "end"}:
                 break
@@ -54,6 +67,7 @@ class File:
             vector = Vector2Int(coordinates[0], coordinates[1])
             answer.append(vector)
             line = input_file.readline()
+            start = time.time()
         input_file.close()
         return answer
         #print('read', string, '\n')

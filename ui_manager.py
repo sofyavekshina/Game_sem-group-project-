@@ -1,4 +1,7 @@
 import pyray as pr
+import os
+import uuid
+import json
 from enum import Enum
 from baselogic.math import Vector2
 from ui.main_menu import MainMenu
@@ -11,6 +14,7 @@ from ui.game_starter import GameStarter
 from ui.pause_menu import PauseMenu
 from ui.game_over_menu import GameOverMenu
 from baselogic.scene import GameObjectList
+from save.auto_save import AutoSaveManager
 
 class MenuState(Enum):
     """
@@ -65,6 +69,17 @@ class UIManager:
         # Создаем списки для хранения UI объектов
         self.ui_objects = GameObjectList()
         
+        # Инициализируем менеджер автосохранений (интервал 5 минут)
+        self.auto_save_manager = AutoSaveManager(save_dir="saves/auto", interval=300)
+        
+        # Генерируем уникальный идентификатор сессии
+        self.session_id = str(uuid.uuid4())
+        
+        # Директория для сохранений пользователя
+        self.user_saves_dir = "saves/user"
+        if not os.path.exists(self.user_saves_dir):
+            os.makedirs(self.user_saves_dir)
+        
         # Инициализируем все экраны UI
         self.main_menu = MainMenu(
             screen_width, screen_height,
@@ -89,10 +104,10 @@ class UIManager:
         # Инициализируем запускатель игры
         self.game_starter = GameStarter(screen_width, screen_height)
         
-        # Инициализируем меню паузы
+        # Инициализируем меню паузы с дополнительной опцией сохранения
         self.pause_menu = PauseMenu(
             screen_width, screen_height,
-            self.resume_game, self.show_main_menu
+            self.resume_game, self.show_main_menu, self.save_game_manual
         )
         
         # Инициализируем меню окончания игры (будет создано при необходимости)
@@ -174,6 +189,10 @@ class UIManager:
         # Запускаем игру через game_starter
         self.game_starter.start_game(save_data)
         self._transition_to(MenuState.GAME, None)  # None, так как игровой UI будет запущен в demomain.py
+        
+        # Запускаем автосохранения после инициализации игры
+        player_name = save_data.get('player_name', 'Игрок')
+        self._start_auto_save(player_name, save_data)
     
     def show_continue_menu(self):
         """
@@ -199,6 +218,14 @@ class UIManager:
         """
         Показывает главное меню.
         """
+        # Если игра была активна, сохраняем ее состояние при выходе в меню
+        if self.current_state == MenuState.GAME:
+            self._save_game_on_exit()
+        
+        # Останавливаем автосохранения, если они были активны
+        if hasattr(self, 'auto_save_manager') and self.auto_save_manager.is_active:
+            self.auto_save_manager.stop()
+        
         # Воспроизводим звук нажатия (в реальной игре)
         # self.sound_manager.play_sound("ui_click")
         
@@ -213,11 +240,184 @@ class UIManager:
             save_info (dict): Информация о выбранной сохраненной игре.
         """
         print(f"Загрузка игры: {save_info['name']}...")
+        
         # Воспроизводим звук нажатия (в реальной игре)
         # self.sound_manager.play_sound("ui_click")
         
-        # В реальной игре здесь был бы код для загрузки сохраненной игры
-        # self._transition_to(MenuState.GAME, game_ui)
+        # Извлекаем путь к файлу сохранения
+        file_path = save_info.get('file_path')
+        if not file_path or not os.path.exists(file_path):
+            print(f"Ошибка: файл сохранения не существует: {file_path}")
+            return
+        
+        try:
+            # Обрабатываем два возможных формата: бинарный (.sav) и JSON
+            if file_path.endswith('.json'):
+                # Для JSON файлов используем прямую загрузку через SaveGameManager
+                # Поскольку они не содержат сцену, а только метаданные
+                with open(file_path, 'r') as f:
+                    metadata = json.load(f)
+                
+                # Создаем новую игру с метаданными
+                combined_data = save_info.copy()
+                combined_data.update(metadata)
+                
+                # Запускаем новую игру с данными из сохранения
+                self.start_game_with_save(combined_data)
+                
+            else:
+                # Для бинарных .sav файлов используем SaveManager
+                from save.save import SaveManager
+                save_manager = SaveManager(file_path)
+                loaded_scene, metadata = save_manager.load_scene()
+                
+                if not loaded_scene:
+                    print(f"Ошибка: не удалось загрузить сцену из {file_path}")
+                    return
+                    
+                # Объединяем метаданные и оригинальную информацию о сохранении
+                combined_data = save_info.copy()
+                if metadata:
+                    combined_data.update(metadata)
+                    
+                # Запускаем игру с загруженными данными
+                self.start_game_with_loaded_save(combined_data, loaded_scene)
+            
+        except Exception as e:
+            print(f"Ошибка при загрузке сохранения: {e}")
+            import traceback
+            traceback.print_exc()
+    
+    def start_game_with_loaded_save(self, save_data, loaded_scene):
+        """
+        Запускает игру с уже загруженной сценой.
+        
+        Args:
+            save_data (dict): Данные сохранения.
+            loaded_scene (Scene): Загруженная сцена.
+        """
+        print(f"Запуск игры с загруженной сценой: {save_data.get('name', 'Без имени')}")
+        
+        # Перед запуском игры обновляем объекты в загруженной сцене
+        self._update_game_objects_from_save_data(loaded_scene, save_data)
+        
+        # Запускаем игру через game_starter с указанием предзагруженной сцены
+        # Используем только один переход (в UIManager), отключаем переход в GameStarter
+        self.game_starter.start_game_with_loaded_scene(save_data, loaded_scene, skip_transition=True)
+        self._transition_to(MenuState.GAME, None)
+        
+        # Запускаем автосохранения
+        player_name = save_data.get('player_name', 'Игрок')
+        self._start_auto_save(player_name, save_data, loaded_scene)
+        
+    def _update_game_objects_from_save_data(self, scene, save_data):
+        """
+        Обновляет объекты игры (таймер, счетчик монет и т.д.) в загруженной сцене 
+        на основе данных из сохранения.
+        
+        Args:
+            scene (Scene): Загруженная сцена.
+            save_data (dict): Данные сохранения.
+        """
+        if not scene or not save_data:
+            return
+            
+        # Обновляем таймер, если есть данные
+        if 'timer_time' in save_data or 'timer_exact_time' in save_data:
+            timer_value = None
+            if 'timer_exact_time' in save_data:
+                timer_value = int(save_data['timer_exact_time'])
+            else:
+                timer_value = int(save_data['timer_time'])
+                
+            # Находим таймер в сцене и обновляем его
+            for obj in scene.uiobjects:
+                if obj.name == "timer" and hasattr(obj, 'time'):
+                    obj.time = timer_value
+                    if hasattr(obj, 'text') and hasattr(obj, 'text_format'):
+                        obj.text.text = obj.text_format.format(
+                            minutes=f"{(obj.time // 60):02}", 
+                            seconds=f"{(obj.time % 60):02}"
+                        )
+                    print(f"Обновлен таймер в загруженной сцене: {timer_value} секунд")
+                    break
+                    
+        # Обновляем счетчик монет, если есть данные
+        if 'coins_amount' in save_data:
+            coins_amount = int(save_data['coins_amount'])
+            for obj in scene.uiobjects:
+                if (obj.name == "coin counter" and hasattr(obj, 'coins')) or \
+                   (hasattr(obj, 'tags') and "coin-counter" in obj.tags and hasattr(obj, 'coins')):
+                    obj.coins = coins_amount
+                    print(f"Обновлен счетчик монет в загруженной сцене: {coins_amount} монет")
+                    break
+        
+        # Запускаем игру через game_starter с указанием предзагруженной сцены
+        # Используем только один переход (в UIManager), отключаем переход в GameStarter
+        self.game_starter.start_game_with_loaded_scene(save_data, loaded_scene, skip_transition=True)
+        self._transition_to(MenuState.GAME, None)
+        
+        # Запускаем автосохранения
+        player_name = save_data.get('player_name', 'Игрок')
+        self._start_auto_save(player_name, save_data, loaded_scene)
+    
+    def save_game_manual(self):
+        """
+        Сохраняет игру вручную по запросу пользователя.
+        
+        Returns:
+            bool: True если сохранение успешно, False в противном случае.
+        """
+        if self.current_state != MenuState.GAME and self.current_state != MenuState.PAUSE:
+            print("Ошибка: Нельзя сохранить игру, когда она не запущена")
+            return False
+            
+        # Получаем текущую сцену и данные игры
+        components = getattr(self.game_starter, 'game_components', {})
+        if not components or 'current_scene' not in components:
+            print("Ошибка: Нет активной сцены для сохранения")
+            return False
+            
+        current_scene = components['current_scene']
+        
+        # Формируем имя файла сохранения с текущей датой
+        import datetime
+        date_str = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+        save_name = f"Сохранение от {datetime.datetime.now().strftime('%d.%m.%Y %H:%M')}"
+        file_name = f"manual_{date_str}.sav"
+        save_path = os.path.join(self.user_saves_dir, file_name)
+        
+        # Получаем метаданные игры
+        save_data = self.game_starter.save_data.copy() if hasattr(self.game_starter, 'save_data') else {}
+        
+        # Добавляем дополнительные метаданные
+        save_data.update({
+            'name': save_name,
+            'save_type': 'manual',
+            'game_time': self.auto_save_manager.game_time if self.auto_save_manager.is_active else 0
+        })
+        
+        # Сохраняем игру
+        try:
+            from save.save import SaveManager
+            save_manager = SaveManager(save_path)
+            success = save_manager.save_scene(current_scene, save_data)
+            
+            if success:
+                print(f"Игра успешно сохранена в {save_path}")
+                # Обновляем список сохранений в меню, если оно открыто
+                if hasattr(self, 'continue_menu'):
+                    self.continue_menu.load_saved_games()
+                return True
+            else:
+                print(f"Ошибка при сохранении игры в {save_path}")
+                return False
+                
+        except Exception as e:
+            print(f"Ошибка при сохранении игры: {e}")
+            import traceback
+            traceback.print_exc()
+            return False
         
     def resume_game(self):
         """
@@ -232,6 +432,62 @@ class UIManager:
         self.current_state = MenuState.GAME
         self.is_paused = False
         
+        # Возобновляем автосохранения
+        if hasattr(self, 'auto_save_manager') and self.auto_save_manager.is_active:
+            self.auto_save_manager.resume()
+    
+    def _start_auto_save(self, player_name, game_data, current_scene=None):
+        """
+        Запускает систему автосохранений.
+        
+        Args:
+            player_name (str): Имя игрока.
+            game_data (dict): Данные игры.
+            current_scene (Scene, optional): Текущая сцена, если уже загружена.
+        """
+        # Если автосохранения уже активны, останавливаем их
+        if hasattr(self, 'auto_save_manager') and self.auto_save_manager.is_active:
+            self.auto_save_manager.stop()
+            
+        # Получаем текущую сцену, если она не передана
+        if current_scene is None:
+            components = getattr(self.game_starter, 'game_components', {})
+            if components and 'current_scene' in components:
+                current_scene = components['current_scene']
+            else:
+                print("Предупреждение: Нет активной сцены для автосохранений")
+                return
+                
+        # Запускаем автосохранения
+        self.auto_save_manager.start(current_scene, player_name, game_data)
+        print(f"Автосохранения активированы для игрока {player_name}")
+    
+    def _save_game_on_exit(self):
+        """
+        Сохраняет игру при выходе в главное меню.
+        
+        Returns:
+            str: Путь к файлу сохранения или None, если сохранение не удалось.
+        """
+        # Проверяем, запущены ли автосохранения
+        if not hasattr(self, 'auto_save_manager') or not self.auto_save_manager.is_active:
+            print("Автосохранения не активны, сохранение при выходе не выполнено")
+            return None
+            
+        # Останавливаем автосохранения и создаем финальное сохранение
+        final_save_path = self.auto_save_manager.stop()
+        
+        if final_save_path:
+            print(f"Игра успешно сохранена при выходе в главное меню: {final_save_path}")
+            
+            # Обновляем список сохранений в меню, если оно открыто
+            if hasattr(self, 'continue_menu'):
+                self.continue_menu.load_saved_games()
+                
+            return final_save_path
+        
+        return None
+        
     def toggle_pause(self):
         """
         Переключает состояние паузы.
@@ -243,6 +499,10 @@ class UIManager:
                 print("Постановка игры на паузу...")
                 self.current_state = MenuState.PAUSE
                 self.is_paused = True
+                
+                # Приостанавливаем автосохранения
+                if hasattr(self, 'auto_save_manager') and self.auto_save_manager.is_active:
+                    self.auto_save_manager.pause()
             else:
                 # Возвращаемся из паузы
                 self.resume_game()

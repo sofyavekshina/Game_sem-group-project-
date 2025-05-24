@@ -307,9 +307,8 @@ class ContinueMenu(UIContainer):
             save_info (dict): Информация о выбранной сохраненной игре.
         """
         if self.on_load_game:
-            # Запускаем анимацию перехода
-            self.transition.start(True)
             # Передаем оригинальные данные сохранения
+            # Не запускаем анимацию перехода здесь, она будет запущена в UIManager
             self.on_load_game(save_info["raw_data"])
     
     def update(self, mouse_pos: Vector2):

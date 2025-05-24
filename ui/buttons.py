@@ -121,11 +121,14 @@ class Button(UI):
                 mouse_x = float(pos[0])
                 mouse_y = float(pos[1])
             
-            # Простая проверка попадания точки в прямоугольник
+            # Улучшенная проверка попадания точки в прямоугольник с отладкой
             is_clicked = (mouse_x >= self.x and 
                           mouse_x <= self.x + self.width and
                           mouse_y >= self.y and 
                           mouse_y <= self.y + self.height)
+            
+            # Отладочная информация для проверки области клика
+            print(f"Кнопка '{self.text}': мышь({mouse_x:.1f}, {mouse_y:.1f}), область({self.x:.1f}, {self.y:.1f}, {self.width:.1f}, {self.height:.1f}), попадание: {is_clicked}")
             
 
             

@@ -101,8 +101,9 @@ std::vector<int> get_path(int start, int finish) {
     std::vector<int> distance = bfs(start);
     if (distance[finish] != n * m) {
         std::vector<int> ans;
+        ans.push_back(finish);
         if (distance[finish] != 0) {
-            ans.push_back(finish);
+            //ans.push_back(finish);
             for (int i = distance[finish]; i > 0; i--) {
                 for (auto u : graph[finish])
                     if (distance[u] == distance[finish] - 1) {

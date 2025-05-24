@@ -18,13 +18,15 @@ import g_field
 from process.process import GameTimer
 
 
-def create_game_scene(scene: Scene, window_size: Vector2) -> None:
+def create_game_scene(scene: Scene, window_size: Vector2, save_data=None) -> None:
     """Создать объекты для сцены игры
 
     :param scene: Сцена игры
     :type scene: Scene
     :param window_size: Размеры окна
     :type window_size: Vector2
+    :param save_data: Данные сохранения (опционально)
+    :type save_data: dict
     """
 
     x, y = 30, 30
@@ -34,15 +36,83 @@ def create_game_scene(scene: Scene, window_size: Vector2) -> None:
         CameraMover(max_scale=8, min_scale=2, max_bound=Vector2(16 * x, 16 * y))
     )
     scene.objects.add(MainBuilding(Vector2(x * 16 / 2, y * 16 / 2)))
-    scene.uiobjects.add(
-        CoinCounter(
-            position=Vector2(window_size.x - 350, 15),
-            time=30,
-            coins_per_time_fix=30,
-            coins_per_time_mult=5,
+    
+    # Создаем счетчик монет с учетом данных из сохранения
+    if save_data and 'coins_amount' in save_data:
+        # Если есть сохраненное состояние счетчика монет
+        coins_position = Vector2(
+            save_data.get('coins_position', {}).get('x', window_size.x - 350),
+            save_data.get('coins_position', {}).get('y', 15)
         )
-    )
-    scene.uiobjects.add(GameTimer())
+        coins_amount = save_data.get('coins_amount', 20)
+        coins_time = save_data.get('coins_time', 30)
+        if isinstance(coins_time, int) and coins_time > 0:
+            # Преобразуем время из фреймов в секунды
+            coins_time = coins_time / FPSmanager().get_fps() if FPSmanager().get_fps() > 0 else 30
+        
+        coins_per_time_fix = save_data.get('coins_per_time_fix', 30)
+        coins_per_time_mult = save_data.get('coins_per_time_mult', 5)
+        
+        # Создаем счетчик монет с сохраненными параметрами
+        coin_counter = CoinCounter(
+            init_coins=coins_amount,
+            position=coins_position,
+            time=coins_time,
+            coins_per_time_fix=coins_per_time_fix,
+            coins_per_time_mult=coins_per_time_mult
+        )
+        
+        scene.uiobjects.add(coin_counter)
+        print(f"Создан счетчик монет из сохранения: монеты={coins_amount}, позиция={coins_position}")
+    else:
+        # Создаем стандартный счетчик монет
+        scene.uiobjects.add(
+            CoinCounter(
+                position=Vector2(window_size.x - 350, 15),
+                time=30,
+                coins_per_time_fix=30,
+                coins_per_time_mult=5,
+            )
+        )
+    
+    # Создаем таймер с учетом данных из сохранения
+    if save_data and 'timer_time' in save_data:
+        # Если есть сохраненное состояние таймера
+        timer_position = Vector2(
+            save_data.get('timer_position', {}).get('x', 0),
+            save_data.get('timer_position', {}).get('y', 0)
+        )
+        
+        # Используем точное сохраненное значение таймера, если оно есть
+        if 'timer_exact_time' in save_data:
+            timer_time = int(save_data.get('timer_exact_time'))
+        else:
+            timer_time = int(save_data.get('timer_time', 600))
+            
+        # Печатаем значение для отладки
+        print(f"Загружаем таймер со значением: {timer_time} секунд")
+        
+        timer_format = save_data.get('timer_format', "Time left: {minutes}:{seconds}")
+        
+        # Создаем таймер с сохраненными параметрами
+        timer = GameTimer(
+            time=timer_time,
+            position=timer_position,
+            text_format=timer_format
+        )
+        
+        # Устанавливаем позицию текста, если она сохранена
+        if 'timer_text_position' in save_data:
+            timer.text.position = Vector2(
+                save_data['timer_text_position'].get('x', 10),
+                save_data['timer_text_position'].get('y', 15)
+            )
+        
+        scene.uiobjects.add(timer)
+        print(f"Создан таймер из сохранения: время={timer_time}, позиция={timer_position}")
+    else:
+        # Создаем стандартный таймер
+        scene.uiobjects.add(GameTimer())
 
     sell_button = SellBuilding(
         Vector2(window_size.x - 60, window_size.y - 60),
