@@ -1,4 +1,3 @@
-'''Главное меню'''
 import pyray as pr
 from ui.abstract_ui import UIContainer
 from ui.buttons import Button
@@ -54,7 +53,7 @@ class MainMenu(UIContainer):
     def __init__(self, screen_width: int, screen_height: int, on_start_game=None, on_continue_game=None, on_settings=None):
         """
         Инициализирует главное меню.
-
+        
         Args:
             screen_width (int): Ширина экрана.
             screen_height (int): Высота экрана.
@@ -63,21 +62,21 @@ class MainMenu(UIContainer):
             on_settings (callable, optional): Функция для открытия настроек. По умолчанию None.
         """
         super().__init__()
-
+        
         self.screen_width = screen_width
         self.screen_height = screen_height
-
+        
         # Создаем сцену для хранения UI объектов
         self.scene = Scene(name="main_menu_scene")
-
+        
         # Устанавливаем размер контейнера
         self.width = screen_width
         self.height = screen_height
-
+        
         # Позиция и размеры для заголовка и кнопок
         title_font_size = 60
         title_text = "STARMSHP"
-
+        
         # Используем FontManager, если доступен
         try:
             from managers.fonts import FontManager
@@ -91,17 +90,17 @@ class MainMenu(UIContainer):
         except (ImportError, AttributeError):
             # В случае ошибки используем стандартный метод
             title_width = pr.measure_text(title_text, title_font_size)
-
+            
         title_x = (screen_width - title_width) // 2
         title_y = screen_height // 5
-
+        
         button_width = 300
         button_height = 50
         button_x = (screen_width - button_width) // 2
         button_start_y = screen_height // 2
         button_spacing = 70
         button_font_size = 24
-
+        
         # Заголовок не является интерактивным элементом, поэтому сохраняем его отдельно
         # Теперь цвета для заголовка определяются временем суток
         title_base_color = self._get_title_base_color()
@@ -117,10 +116,10 @@ class MainMenu(UIContainer):
             "base_color": title_base_color,  # сохраняем базовый цвет
             "last_update": time.time()  # для обновления цветов
         }
-
+        
         # Создаем системы частиц для эффекта за заголовком
         self.title_particle_systems = []
-
+        
         # Улучшенная цветовая гамма для частиц в космическом стиле
         particle_colors = [
             (120, 140, 255, 220),  # ярко-синие частицы
@@ -129,19 +128,19 @@ class MainMenu(UIContainer):
             (100, 120, 220, 190),  # темно-синие частицы
             (150, 170, 255, 210),  # лавандовые частицы
         ]
-
+        
         # Распределяем системы частиц более равномерно вдоль заголовка
         title_width_plus_margin = title_width * 1.2  # Добавляем небольшой запас по краям
-
+        
         # Создаем более плотные системы частиц вдоль заголовка
         for i in range(7):  # Увеличиваем количество источников частиц
             # Равномерно распределяем от начала до конца заголовка
             progress = i / 6.0  # от 0 до 1
             x_pos = title_x - 20 + (title_width_plus_margin * progress)
-
+            
             # Небольшое случайное отклонение для более естественного эффекта
             y_offset = random.uniform(-5, 5)
-
+            
             # Создаем систему частиц с улучшенными параметрами
             particle_system = ParticleSystem(
                 Vector2(x_pos, title_y + title_font_size / 2 + y_offset),
@@ -154,7 +153,7 @@ class MainMenu(UIContainer):
                 spread_angle=30  # Угол разброса в градусах
             )
             self.title_particle_systems.append(particle_system)
-
+        
         # Создаем кнопки меню
         start_button = Button(
             button_x, button_start_y, 
@@ -162,34 +161,34 @@ class MainMenu(UIContainer):
             "Start", button_font_size, 
             on_start_game
         )
-
+        
         continue_button = Button(
             button_x, button_start_y + button_spacing, 
             button_width, button_height, 
             "Continue", button_font_size, 
             on_continue_game
         )
-
+        
         settings_button = Button(
             button_x, button_start_y + 2 * button_spacing, 
             button_width, button_height, 
             "Settings", button_font_size, 
             on_settings
         )
-
+        
         quit_button = Button(
             button_x, button_start_y + 3 * button_spacing, 
             button_width, button_height, 
             "Exit", button_font_size, 
             self.quit_game
         )
-
+        
         # Добавляем кнопки в контейнер и в сцену
         self._add_button_with_gameobject(start_button, "start_button", 10)
         self._add_button_with_gameobject(continue_button, "continue_button", 20)
         self._add_button_with_gameobject(settings_button, "settings_button", 30)
         self._add_button_with_gameobject(quit_button, "exit_button", 40)
-
+        
         # Фон с "звездами"
         self.stars = []
         for _ in range(100):
@@ -238,11 +237,11 @@ class MainMenu(UIContainer):
         
         # Инициализация анимации заголовка
         self._init_title_animation()
-
+    
     def _add_button_with_gameobject(self, button, name, z_index):
         """
         Добавляет кнопку как в стандартный список элементов, так и в GameObjectList сцены.
-
+        
         Args:
             button (Button): Кнопка для добавления.
             name (str): Имя для GameObjectа кнопки.
@@ -250,23 +249,23 @@ class MainMenu(UIContainer):
         """
         # Добавляем в стандартный список UI элементов
         self.add_element(button)
-
+        
         # Создаем GameObject из кнопки и добавляем в сцену
         try:
             # Создаем GameObject с коллайдером из кнопки
             button_obj = button.to_game_object(z_index=z_index, name=name, create_collider=True)
-
+            
             # Добавляем в список UI-объектов сцены
             self.scene.uiobjects.add(button_obj, do_copy=False)
-
+            
             # Добавляем тег для поиска
             button_obj.add_tag("button")
-
+            
             # Безопасное добавление связи с UI элементом
             button_obj.__dict__['ui_element'] = button
         except Exception as e:
             print(f"Ошибка при добавлении кнопки {name} в сцену: {e}")
-
+            
     def _init_title_animation(self):
         """
         Инициализирует анимацию заголовка.
@@ -275,13 +274,13 @@ class MainMenu(UIContainer):
         for i in range(len(self.title["text"])):
             # Разные частоты для разных букв для более интересного эффекта
             self.title["letter_offsets"][i] = random.uniform(0, 2 * math.pi)
-
+    
     def quit_game(self):
         """
         Выход из игры.
         """
         sys.exit(0)
-
+    
     def on_click(self, pos: Vector2) -> bool:
         """
         Обрабатывает клик для всех UI элементов в меню.
@@ -289,7 +288,7 @@ class MainMenu(UIContainer):
         
         Args:
             pos (Vector2): Позиция клика.
-
+            
         Returns:
             bool: True если клик был обработан, False в противном случае.
         """
@@ -521,12 +520,12 @@ class MainMenu(UIContainer):
             # Добавляем пульсирующий эффект общей яркости
             pulse = 0.1 * math.sin(self.title["animation_time"] * 1.5)
             brightness = 1.0 + pulse
-
+            
             # Ограничиваем значения RGB диапазоном 0-255
             r = min(255, max(0, int(r * brightness)))
             g = min(255, max(0, int(g * brightness)))
             b = min(255, max(0, int(b * brightness)))
-
+            
             # Сохраняем итоговый цвет для буквы
             self.title["letter_colors"][i] = (r, g, b, 255)
     

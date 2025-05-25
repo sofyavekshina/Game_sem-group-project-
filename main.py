@@ -1,6 +1,6 @@
 import pyray as pr
 from ui_manager import UIManager
-from logger.logger import logger
+from logger.logger import Logger
 import traceback
 
 # Глобальная переменная для доступа к UI manager из EventManager
@@ -10,6 +10,8 @@ def main():
     """
     Главная функция приложения.
     """
+    logger : Logger = Logger()
+    logger.override_output()
     try:
         # Инициализация окна
         screen_width = 800

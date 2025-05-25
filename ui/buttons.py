@@ -1,8 +1,7 @@
-'''Кнопка'''
-import math
 import pyray as pr
 from ui.abstract_ui import UI
 from baselogic.math import Vector2
+import math
 
 # Пробуем импортировать менеджеры для использования ресурсов из базовой игры
 try:
@@ -22,31 +21,25 @@ class Button(UI):
     """
     Класс кнопки с текстом, обводкой, возможностью добавления фона и анимацией при наведении.
     """
-
-    def __init__(self, x: int, y: int, width: int, height: int, text: str, font_size: int = 20,
-                callback=None, text_color=(255, 255, 255, 255), border_color=(255, 255, 255, 255),
-                background_color=None, hover_color=None):
+    
+    def __init__(self, x: int, y: int, width: int, height: int, text: str, font_size: int = 20, 
+                 callback=None, text_color=(255, 255, 255, 255), border_color=(255, 255, 255, 255),
+                 background_color=None, hover_color=None):
         """
         Инициализирует кнопку.
-
+        
         Args:
             x (int): X-координата верхнего левого угла кнопки.
             y (int): Y-координата верхнего левого угла кнопки.
             width (int): Ширина кнопки.
             height (int): Высота кнопки.
             text (str): Текст на кнопке.
-            font_size (int, optional): Размер шрифта. 
-                                                    По умолчанию 20.
-            callback (callable, optional): Функция обратного вызова при нажатии на кнопку. 
-                                                    По умолчанию None.
-            text_color (tuple, optional): Цвет текста (r,g,b,a). 
-                                                    По умолчанию белый (255, 255, 255, 255).
-            border_color (tuple, optional): Цвет обводки (r,g,b,a). 
-                                                    По умолчанию белый (255, 255, 255, 255).
-            background_color (tuple, optional): Цвет фона кнопки (r,g,b,a). 
-                                                    По умолчанию None (без фона).
-            hover_color (tuple, optional): Цвет фона при наведении (r,g,b,a). 
-                                                    По умолчанию None.
+            font_size (int, optional): Размер шрифта. По умолчанию 20.
+            callback (callable, optional): Функция обратного вызова при нажатии на кнопку. По умолчанию None.
+            text_color (tuple, optional): Цвет текста (r,g,b,a). По умолчанию белый (255, 255, 255, 255).
+            border_color (tuple, optional): Цвет обводки (r,g,b,a). По умолчанию белый (255, 255, 255, 255).
+            background_color (tuple, optional): Цвет фона кнопки (r,g,b,a). По умолчанию None (без фона).
+            hover_color (tuple, optional): Цвет фона при наведении (r,g,b,a). По умолчанию None.
         """
         self.x = x
         self.y = y
@@ -61,7 +54,7 @@ class Button(UI):
         self.hover_color = hover_color if hover_color else background_color
         self.hovered = False
         self.pressed = False
-
+        
         # Параметры для анимации
         self.hover_animation_time = 0
         self.hover_animation_speed = 5.0  # скорость анимации
@@ -69,7 +62,7 @@ class Button(UI):
         self.pulse_animation_speed = 2.0  # скорость пульсации
         self.scale_effect = 0.0  # эффект увеличения при наведении
         self.glow_effect = 0.0   # эффект свечения при наведении
-
+    
     def contains_point(self, pos: Vector2) -> bool:
         """
         Проверяет, содержит ли кнопка данную точку.
@@ -77,7 +70,7 @@ class Button(UI):
         
         Args:
             pos (Vector2): Позиция точки.
-
+            
         Returns:
             bool: True если точка находится внутри кнопки, False в противном случае.
         """
@@ -111,7 +104,7 @@ class Button(UI):
         
         Args:
             pos (Vector2): Позиция клика.
-
+            
         Returns:
             bool: True если клик был обработан, False в противном случае.
         """
@@ -251,7 +244,7 @@ class Button(UI):
         
         # Сбрасываем состояние нажатия
         self.pressed = False
-
+    
     def draw(self, *args, **kwargs):
         """
         Отрисовывает кнопку с анимацией и улучшенной обработкой ошибок.
