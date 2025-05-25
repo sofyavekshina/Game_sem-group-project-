@@ -113,7 +113,7 @@ class NewGameMenu(UIContainer):
         self.name_input = TextInput(
             input_x, input_y,
             input_width, input_height,
-            placeholder="Введите имя сохранения...",
+            placeholder="Enter a save name...",
             font_size=input_font_size,
             text_color=(220, 220, 255, 255),
             border_color=(100, 140, 255, 255),
@@ -127,7 +127,7 @@ class NewGameMenu(UIContainer):
             start_button_x,
             buttons_y,
             button_width, button_height,
-            "Создать", button_font_size,
+            "Create", button_font_size,
             self.on_create_save,
             background_color=(40, 100, 80, 220),  # Зеленоватый оттенок
             hover_color=(60, 160, 120, 240),  # Уменьшили альфа-канал до безопасного значения
@@ -139,7 +139,7 @@ class NewGameMenu(UIContainer):
             back_button_x,
             buttons_y,
             button_width, button_height,
-            "Назад", button_font_size,
+            "Back", button_font_size,
             self.back_callback,
             background_color=(80, 40, 40, 220),  # Красноватый оттенок
             hover_color=(160, 60, 60, 240),  # Уменьшили альфа-канал до безопасного значения
@@ -336,7 +336,7 @@ class NewGameMenu(UIContainer):
             )
         
         # Рисуем заголовок с эффектом свечения
-        title_text = "Новая игра"
+        title_text = "New Game"
         title_font_size = 40
         title_width = pr.measure_text(title_text, title_font_size)
         title_x = self.screen_width // 2 - title_width // 2
@@ -358,7 +358,7 @@ class NewGameMenu(UIContainer):
         )
         
         # Рисуем подсказку над полем ввода
-        hint_text = "Введите имя для вашего сохранения:"
+        hint_text = "Enter the name of your save:"
         hint_font_size = 24
         hint_width = pr.measure_text(hint_text, hint_font_size)
         hint_x = self.screen_width // 2 - hint_width // 2

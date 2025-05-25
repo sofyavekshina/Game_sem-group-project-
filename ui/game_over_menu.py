@@ -43,8 +43,8 @@ class GameOverMenu(UIContainer):
         
         # Настройки в зависимости от результата игры
         if is_victory:
-            self.title_text = "ПОБЕДА!"
-            self.subtitle_text = "Поздравляем! Вы защитили базу!"
+            self.title_text = "VICTORY!"
+            self.subtitle_text = "Congratulations! You have successfully sent an SOS-signal!"
             self.title_color = (50, 255, 50, 255)  # Зеленый
             self.bg_color = (0, 50, 0, 100)  # Темно-зеленый полупрозрачный
             self.particle_colors = [
@@ -54,8 +54,8 @@ class GameOverMenu(UIContainer):
                 (50, 255, 50, 190),   # Зеленый
             ]
         else:
-            self.title_text = "ПОРАЖЕНИЕ"
-            self.subtitle_text = "Ваша база была уничтожена..."
+            self.title_text = "DEFEAT"
+            self.subtitle_text = "You were eaten..."
             self.title_color = (255, 50, 50, 255)  # Красный
             self.bg_color = (50, 0, 0, 100)  # Темно-красный полупрозрачный
             self.particle_colors = [
@@ -126,7 +126,7 @@ class GameOverMenu(UIContainer):
         menu_button = Button(
             button_x, button_start_y, 
             button_width, button_height, 
-            "В главное меню", button_font_size, 
+            "Main Menu", button_font_size, 
             self.back_to_menu_callback
         )
         
@@ -134,7 +134,7 @@ class GameOverMenu(UIContainer):
         restart_button = Button(
             button_x, button_start_y + button_spacing, 
             button_width, button_height, 
-            "Играть снова", button_font_size, 
+            "Again", button_font_size, 
             self.restart_game_callback
         )
         

@@ -158,28 +158,28 @@ class MainMenu(UIContainer):
         start_button = Button(
             button_x, button_start_y, 
             button_width, button_height, 
-            "Начать игру", button_font_size, 
+            "Start", button_font_size, 
             on_start_game
         )
         
         continue_button = Button(
             button_x, button_start_y + button_spacing, 
             button_width, button_height, 
-            "Продолжить игру", button_font_size, 
+            "Continue", button_font_size, 
             on_continue_game
         )
         
         settings_button = Button(
             button_x, button_start_y + 2 * button_spacing, 
             button_width, button_height, 
-            "Настройки", button_font_size, 
+            "Settings", button_font_size, 
             on_settings
         )
         
         quit_button = Button(
             button_x, button_start_y + 3 * button_spacing, 
             button_width, button_height, 
-            "Выход", button_font_size, 
+            "Exit", button_font_size, 
             self.quit_game
         )
         

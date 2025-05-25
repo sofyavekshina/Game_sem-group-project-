@@ -458,7 +458,7 @@ class SettingsMenu(UIContainer):
         
         # Заголовок меню
         self.title = {
-            "text": "Настройки",
+            "text": "Settings",
             "x": 0,
             "y": 30,
             "font_size": 40,
@@ -482,7 +482,7 @@ class SettingsMenu(UIContainer):
             controls_width, controls_height,
             0.0, 1.0, settings["sound_volume"],
             self.on_sound_volume_change,
-            "Громкость звуков"
+            "Sounds Volume"
         )
         
         # Ползунок громкости музыки
@@ -491,7 +491,7 @@ class SettingsMenu(UIContainer):
             controls_width, controls_height,
             0.0, 1.0, settings["music_volume"],
             self.on_music_volume_change,
-            "Громкость музыки"
+            "Music Volume"
         )
         
         # Ползунок общей громкости
@@ -500,7 +500,7 @@ class SettingsMenu(UIContainer):
             controls_width, controls_height,
             0.0, 1.0, settings["master_volume"],
             self.on_master_volume_change,
-            "Общая громкость"
+            "Overall Volume"
         )
         
         # Переключатели для звуков и музыки
@@ -515,7 +515,7 @@ class SettingsMenu(UIContainer):
             toggle_width, toggle_height,
             settings.get("sounds_enabled", True),
             self.on_sound_toggle,
-            "Включить звуки"
+            "Turn on Sounds"
         )
         
         # Переключатель для музыки
@@ -524,7 +524,7 @@ class SettingsMenu(UIContainer):
             toggle_width, toggle_height,
             settings.get("music_enabled", True),
             self.on_music_toggle,
-            "Включить музыку"
+            "Turn on Music"
         )
         
         # Настраиваем параметры кнопок
@@ -542,7 +542,7 @@ class SettingsMenu(UIContainer):
             back_button_x,
             buttons_y,
             button_width, button_height,
-            "« НАЗАД", button_font_size,
+            "<< BACK", button_font_size,
             on_back,
             background_color=(40, 40, 80, 220),  # Делаем фон более заметным
             hover_color=(60, 60, 120, 250)
@@ -553,7 +553,7 @@ class SettingsMenu(UIContainer):
             reset_button_x,
             buttons_y,
             button_width, button_height,
-            "Сбросить настройки", button_font_size,
+            "Reset The Settings", button_font_size,
             self.reset_settings,
             background_color=(80, 40, 40, 220),  # Слегка другой цвет, чтобы выделить
             hover_color=(120, 60, 60, 250)
@@ -899,7 +899,7 @@ class SettingsMenu(UIContainer):
                 )
                 
                 pr.draw_text(
-                    self.title.get("text", "НАСТРОЙКИ"),
+                    self.title.get("text", "SETTINGS"),
                     self.title.get("x", 10),
                     self.title.get("y", 10),
                     self.title.get("font_size", 20),
@@ -907,7 +907,7 @@ class SettingsMenu(UIContainer):
                 )
             except (TypeError, ValueError, IndexError) as e:
                 # В случае ошибки рисуем стандартный заголовок
-                pr.draw_text("НАСТРОЙКИ", 10, 10, 20, pr.WHITE)
+                pr.draw_text("SETTINGS", 10, 10, 20, pr.WHITE)
             
             # Рисуем ползунки и переключатели с проверкой на None
             try:
@@ -923,18 +923,18 @@ class SettingsMenu(UIContainer):
                     self.music_toggle.draw()
             except Exception as e:
                 # В случае ошибки выводим сообщение для отладки
-                pr.draw_text(f"Ошибка отрисовки элементов управления: {str(e)[:30]}", 10, 40, 14, pr.RED)
+                pr.draw_text(f"Error in drawing controls: {str(e)[:30]}", 10, 40, 14, pr.RED)
             
             # Рисуем элементы контейнера (кнопки) - обратная совместимость
             try:
                 super().draw(*args, **kwargs)
             except Exception as e:
-                pr.draw_text(f"Ошибка отрисовки элементов контейнера: {str(e)[:30]}", 10, 60, 14, pr.RED)
+                pr.draw_text(f"Error in drawing container elements: {str(e)[:30]}", 10, 60, 14, pr.RED)
                 
             # При необходимости можно отрисовать сцену для отладки
             # self.scene.draw()
         except Exception as e:
             # Глобальная обработка ошибок для обеспечения стабильности UI
             pr.draw_rectangle(0, 0, 800, 80, pr.Color(0, 0, 0, 200))
-            pr.draw_text(f"Ошибка отрисовки меню настроек: {str(e)[:40]}", 10, 10, 16, pr.RED)
-            pr.draw_text("Попробуйте вернуться в главное меню", 10, 30, 14, pr.WHITE)
+            pr.draw_text(f"Error in drawing the settings menu: {str(e)[:40]}", 10, 10, 16, pr.RED)
+            pr.draw_text("Try to return to the main menu", 10, 30, 14, pr.WHITE)

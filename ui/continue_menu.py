@@ -51,7 +51,7 @@ class ContinueMenu(UIContainer):
         self.scroll_speed = 40  # Увеличенная скорость прокрутки для большего удобства
         
         # Заголовок меню с анимацией
-        title_text = "Продолжить игру"
+        title_text = "Continue Game"
         title_font_size = 40
         title_width = pr.measure_text(title_text, title_font_size)
         title_x = (screen_width - title_width) // 2
@@ -76,7 +76,7 @@ class ContinueMenu(UIContainer):
         back_button = Button(
             20, screen_height - button_height - 20,
             button_width, button_height,
-            "« НАЗАД", button_font_size + 4,  # Увеличиваем размер шрифта
+            "<< BACK", button_font_size + 4,  # Увеличиваем размер шрифта
             on_back,
             background_color=(40, 40, 80, 180),  # Добавляем фон для лучшей видимости
             hover_color=(60, 60, 120, 200)
@@ -166,8 +166,8 @@ class ContinueMenu(UIContainer):
             # Форматируем информацию для отображения
             display_info = {
                 "id": save_info.get("id", f"save_{i}"),
-                "name": save_info.get("name", "Сохранение без имени"),
-                "date": save_info.get("date", "Неизвестная дата"),
+                "name": save_info.get("name", "Save without a name"),
+                "date": save_info.get("date", "Unknown date"),
                 "play_time": game_time_str,
                 "raw_data": save_info  # Сохраняем оригинальные данные для загрузки
             }
@@ -513,7 +513,7 @@ class ContinueMenu(UIContainer):
         
         # Если нет сохраненных игр, отображаем сообщение
         if not self.saved_games:
-            no_saves_text = "Нет сохраненных игр"
+            no_saves_text = "There are no saves"
             no_saves_font_size = 30
             no_saves_x = (self.screen_width - pr.measure_text(no_saves_text, no_saves_font_size)) // 2
             no_saves_y = self.screen_height // 2
@@ -570,7 +570,7 @@ class ContinueMenu(UIContainer):
             
             # Добавляем подсказку, если есть еще элементы для прокрутки вниз
             if self.scroll_offset < self.max_scroll - 5:
-                hint_text = "↓ Прокрутите для просмотра всех сохранений ↓"
+                hint_text = "↓ Scroll down to see all the saves ↓"
                 hint_font_size = 18
                 hint_width = pr.measure_text(hint_text, hint_font_size)
                 hint_x = self.screen_width // 2 - hint_width // 2
