@@ -49,7 +49,7 @@ class CoinCounter(TextObject):
             "Coins: {coins}. {new_coins} coins will be added in {time} seconds"
         )
 
-        self.add_tag("coins")
+        self.add_tag("coin-counter", "coins")
 
     def update(self):
         """update"""

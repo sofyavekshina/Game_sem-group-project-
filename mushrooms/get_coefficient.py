@@ -1,7 +1,7 @@
 """Модуль обмена данными с C++ для расчёта коэффициентов"""
 import subprocess
-
-FPS = 30
+from baselogic.fps import FPSmanager
+import time
 
 def probability_per_frame(probability : float, seconds : float):
     '''Вероятность в одном кадре
@@ -13,7 +13,7 @@ def probability_per_frame(probability : float, seconds : float):
     Returns:
         float: вероятность за кадр
     '''
-    return 1 - (1 - probability) ** (1 / (FPS * seconds))
+    return 1 - (1 - probability) ** (1 / (FPSmanager().get_fps() * seconds))
 
 class File:
     '''Обменник между питоном и с++'''
@@ -63,6 +63,8 @@ def request (command : str, **kwargs) -> float | None:
         float | None: ответ на запрос
     '''
     global file
+    start = time.time()
+    timeout = 0.03
     if command == "start":
         file = File()
         subprocess.Popen(["./mushrooms/coefficient"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -72,6 +74,8 @@ def request (command : str, **kwargs) -> float | None:
         file.write(f"add {x}\n")  # x
         answer = file.read()
         while answer in {"", "\n"}:
+            if time.time() - start > timeout:
+                return 1
             answer = file.read()
         return float(answer)
     if command == "aggression":
@@ -80,6 +84,8 @@ def request (command : str, **kwargs) -> float | None:
         file.write(f"agg {a} {x}\n") # a  x
         answer = file.read()
         while answer in {"", "\n"}:
+            if time.time() - start > timeout:
+                return 1
             answer = file.read()
         return float(answer)
     if command == "stop":
