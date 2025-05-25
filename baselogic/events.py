@@ -46,10 +46,38 @@ class EventManager:
         return cls.__instance
 
     def __init__(self, *args):
+        if not hasattr(self, '_game_over_triggered'):
+            self._game_over_triggered = False
         if len(args) > 0:
             if not args[0].__name__ in self.__dict__:
                 self.__dict__[args[0].__name__] = Event()
             self.__dict__[args[0].__name__].add_function(args[0], *args[1:])
+    
+    def game_over(self, win: bool = False):
+        """
+        Обрабатывает окончание игры.
+        
+        Args:
+            win (bool): True для победы, False для поражения.
+        """
+        # Предотвращаем повторные вызовы game over
+        if hasattr(self, '_game_over_triggered') and self._game_over_triggered:
+            return
+        
+        self._game_over_triggered = True
+        print(f"EventManager: Игра окончена, результат: {'Победа' if win else 'Поражение'}")
+        
+        # Используем singleton pattern для доступа к UI manager
+        try:
+            from ui_manager import UIManager
+            ui_manager = UIManager.get_instance()
+            if ui_manager is not None:
+                ui_manager.game_over(win)
+                print("Переход к экрану окончания игры выполнен успешно")
+            else:
+                print("Предупреждение: UI Manager не найден для обработки окончания игры")
+        except Exception as e:
+            print(f"Ошибка при обработке окончания игры в EventManager: {e}")
 
 
 def use_events(cls):

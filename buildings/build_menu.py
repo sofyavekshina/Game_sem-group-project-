@@ -43,7 +43,13 @@ class BuildButtonImage(ImageObject):
     def start(self):
         """start"""
         super().start()
-        self.scale = self.build_button_size / max(self.size.x, self.size.y)
+        # Добавляем проверку для предотвращения деления на ноль
+        max_size = max(self.size.x, self.size.y)
+        if max_size > 0:
+            self.scale = self.build_button_size / max_size
+        else:
+            # Если текстура не загрузилась, используем масштаб по умолчанию
+            self.scale = 1.0
         self._position = Vector2(
             (
                 self.build_button_position.x
