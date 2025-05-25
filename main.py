@@ -3,6 +3,9 @@ from ui_manager import UIManager
 from logger.logger import logger
 import traceback
 
+# Глобальная переменная для доступа к UI manager из EventManager
+ui_manager_instance = None
+
 def main():
     """
     Главная функция приложения.
@@ -14,13 +17,23 @@ def main():
 
         pr.init_window(screen_width, screen_height, "Star MSHP")
         pr.set_target_fps(60)
-
+        
+        # Отключаем стандартное поведение ESC (закрытие окна)
+        pr.set_exit_key(0)  # 0 означает, что никакая клавиша не будет закрывать окно
         # Создаем менеджер UI
         try:
+            # Расширенная трассировка для отладки
+            print("Начинаем создание UIManager...")
             ui_manager = UIManager(screen_width, screen_height)
+            print("UIManager успешно создан")
+            
+            # Делаем UI manager доступным глобально для EventManager
+            global ui_manager_instance
+            ui_manager_instance = ui_manager
         except Exception as e:
             # Обработка ошибок при создании UI Manager
             print(f"Критическая ошибка при создании UIManager: {e}")
+            traceback.print_exc()  # Полная трассировка стека ошибки
             try:
                 pr.begin_drawing()
                 pr.clear_background(pr.BLACK)

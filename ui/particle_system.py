@@ -3,19 +3,173 @@
 """
 import random
 import math
-import pyray as pr
+import time
+from datetime import datetime
 from baselogic.math import Vector2
+
+def get_time_based_palette():
+    """
+    Возвращает палитру цветов, зависящую от текущего времени суток.
+    
+    Returns:
+        tuple: кортеж из трех списков цветов (primary_colors, secondary_colors, bg_colors)
+    """
+    # Определяем текущий час
+    current_hour = datetime.now().hour
+    
+    # Утро (5:00 - 11:59)
+    if 5 <= current_hour < 12:
+        primary_colors = [
+            (255, 180, 50, 220),  # ярко-оранжевые частицы
+            (255, 220, 100, 200),  # желтые частицы
+            (255, 255, 200, 180),  # светло-желтые частицы
+            (230, 150, 30, 190),   # темно-оранжевые частицы
+            (255, 200, 120, 210),  # персиковые частицы
+        ]
+        secondary_colors = [
+            (130, 200, 255, 180),  # голубые частицы
+            (180, 230, 255, 160),  # светло-голубые частицы
+        ]
+        bg_colors = [
+            (20, 15, 35),  # темно-синий верх
+            (50, 40, 80)   # синий низ
+        ]
+    
+    # День (12:00 - 17:59)
+    elif 12 <= current_hour < 18:
+        primary_colors = [
+            (100, 180, 255, 220),  # голубые частицы
+            (140, 210, 255, 200),  # светло-голубые частицы
+            (200, 240, 255, 180),  # очень светлые голубые частицы
+            (70, 150, 255, 190),   # синие частицы
+            (160, 220, 255, 210),  # лазурные частицы
+        ]
+        secondary_colors = [
+            (255, 255, 255, 180),  # белые частицы
+            (220, 240, 255, 160),  # бледно-голубые частицы
+        ]
+        bg_colors = [
+            (5, 5, 20),    # темно-синий верх
+            (20, 20, 50)   # синий низ
+        ]
+    
+    # Вечер (18:00 - 21:59)
+    elif 18 <= current_hour < 22:
+        primary_colors = [
+            (255, 100, 50, 220),   # оранжево-красные частицы
+            (255, 150, 80, 200),   # оранжевые частицы
+            (255, 200, 150, 180),  # светло-оранжевые частицы
+            (200, 70, 40, 190),    # темно-красные частицы
+            (255, 170, 100, 210),  # персиковые частицы
+        ]
+        secondary_colors = [
+            (100, 80, 200, 180),   # фиолетовые частицы
+            (150, 120, 220, 160),  # светло-фиолетовые частицы
+        ]
+        bg_colors = [
+            (15, 10, 30),  # темно-фиолетовый верх
+            (40, 20, 60)   # фиолетовый низ
+        ]
+    
+    # Ночь (22:00 - 4:59)
+    else:
+        primary_colors = [
+            (80, 100, 255, 220),   # синие частицы
+            (120, 140, 255, 200),  # светло-синие частицы
+            (170, 180, 255, 180),  # бледно-синие частицы
+            (50, 70, 200, 190),    # темно-синие частицы
+            (100, 120, 240, 210),  # индиго частицы
+        ]
+        secondary_colors = [
+            (150, 100, 255, 180),  # фиолетовые частицы
+            (200, 150, 255, 160),  # светло-фиолетовые частицы
+        ]
+        bg_colors = [
+            (5, 5, 15),   # черно-синий верх
+            (15, 15, 35)  # темно-синий низ
+        ]
+    
+    return primary_colors, secondary_colors, bg_colors
+
+def blend_color(color1, color2, factor):
+    """
+    Смешивает два цвета с заданным коэффициентом.
+    
+    Args:
+        color1: Первый цвет (r, g, b) или (r, g, b, a).
+        color2: Второй цвет (r, g, b) или (r, g, b, a).
+        factor: Коэффициент смешивания от 0.0 до 1.0 (0.0 - чистый color1, 1.0 - чистый color2).
+    
+    Returns:
+        tuple: Смешанный цвет (r, g, b) или (r, g, b, a) в зависимости от входных данных.
+    """
+    factor = max(0.0, min(1.0, factor))  # Ограничиваем фактор диапазоном [0, 1]
+    
+    # Определяем, содержат ли цвета альфа-канал
+    has_alpha = len(color1) == 4 and len(color2) == 4
+    
+    # Смешиваем RGB компоненты
+    r = int(color1[0] * (1 - factor) + color2[0] * factor)
+    g = int(color1[1] * (1 - factor) + color2[1] * factor)
+    b = int(color1[2] * (1 - factor) + color2[2] * factor)
+    
+    # Если есть альфа-канал, смешиваем и его
+    if has_alpha:
+        a = int(color1[3] * (1 - factor) + color2[3] * factor)
+        return (r, g, b, a)
+    else:
+        return (r, g, b)
+
+def hsv_to_rgb(h, s, v):
+    """
+    Конвертирует HSV в RGB.
+    
+    Args:
+        h (float): Оттенок (0-1).
+        s (float): Насыщенность (0-1).
+        v (float): Яркость (0-1).
+        
+    Returns:
+        tuple: (r, g, b) значения от 0 до 255.
+    """
+    if s == 0.0:
+        return int(v * 255), int(v * 255), int(v * 255)
+        
+    i = int(h * 6)
+    f = (h * 6) - i
+    p = v * (1 - s)
+    q = v * (1 - s * f)
+    t = v * (1 - s * (1 - f))
+    
+    i %= 6
+    
+    if i == 0:
+        r, g, b = v, t, p
+    elif i == 1:
+        r, g, b = q, v, p
+    elif i == 2:
+        r, g, b = p, v, t
+    elif i == 3:
+        r, g, b = p, q, v
+    elif i == 4:
+        r, g, b = t, p, v
+    else:
+        r, g, b = v, p, q
+    
+    return int(r * 255), int(g * 255), int(b * 255)
 
 class Particle:
     """
-    Класс, представляющий отдельную частицу.
+    Класс, представляющий отдельную частицу с различными формами.
     """
-    def __init__(self,
-                position: Vector2,
-                velocity: Vector2,
-                color,
-                size: float = 2.0,
-                life: float = 1.0):
+    # Типы форм частиц
+    SHAPE_CIRCLE = 0
+    SHAPE_SQUARE = 1
+    SHAPE_STAR = 2
+    
+    def __init__(self, position: Vector2, velocity: Vector2, color, size: float = 2.0, 
+                 life: float = 1.0, shape_type: int = None, rotation: float = 0.0, 
+                 rotation_speed: float = 0.0):
         """
         Инициализирует частицу.
 
@@ -25,6 +179,10 @@ class Particle:
             color: Цвет частицы.
             size (float): Размер частицы.
             life (float): Время жизни частицы в секундах.
+            shape_type (int): Тип формы частицы (круг, квадрат, звезда и т.д.).
+                Если None, будет выбран случайный тип.
+            rotation (float): Начальный угол поворота для фигур.
+            rotation_speed (float): Скорость вращения фигуры в радианах/сек.
         """
         self.position = position
         self.velocity = velocity
@@ -33,7 +191,21 @@ class Particle:
         self.max_life = life
         self.life = life
         self.is_alive = True
-
+        
+        # Если тип формы не указан, выбираем случайный
+        if shape_type is None:
+            self.shape_type = random.choice([
+                self.SHAPE_CIRCLE, 
+                self.SHAPE_SQUARE, 
+                self.SHAPE_STAR
+            ])
+        else:
+            self.shape_type = shape_type
+            
+        # Параметры вращения для не-круглых фигур
+        self.rotation = rotation
+        self.rotation_speed = rotation_speed
+        
     def update(self, delta_time: float):
         """
         Обновляет состояние частицы.
@@ -44,28 +216,107 @@ class Particle:
         self.position.x += self.velocity.x * delta_time
         self.position.y += self.velocity.y * delta_time
         self.life -= delta_time
-
+        
+        # Обновляем вращение не-круглых фигур
+        if self.shape_type != self.SHAPE_CIRCLE:
+            self.rotation += self.rotation_speed * delta_time
+        
         if self.life <= 0:
             self.is_alive = False
 
     def draw(self):
         """
-        Отрисовывает частицу.
+        Отрисовывает частицу в зависимости от её формы.
         """
-        # Прозрачность уменьшается с течением времени
-        alpha = max(0, min(255, int(255 * (self.life / self.max_life))))
-
+        # Прозрачность постепенно уменьшается со временем
+        # Плавное появление и исчезновение для более естественного эффекта
+        fade_in_factor = min(1.0, self.life / (self.max_life * 0.2))  # 20% времени на появление
+        fade_out_factor = min(1.0, self.life / (self.max_life * 0.5))  # 50% времени на исчезновение
+        alpha = max(0, min(255, int(255 * fade_in_factor * fade_out_factor)))
+        
         # Обеспечиваем, что все компоненты цвета находятся в диапазоне 0-255
         r = max(0, min(255, self.color[0]))
         g = max(0, min(255, self.color[1]))
         b = max(0, min(255, self.color[2]))
 
         color = (r, g, b, alpha)
-
-        # Размер может уменьшаться с течением времени
-        size = max(0.1, self.size * (self.life / self.max_life))
-
-        pr.draw_circle(int(self.position.x), int(self.position.y), size, pr.Color(*color))
+        
+        # Размер может плавно меняться со временем (небольшая пульсация)
+        life_factor = self.life / self.max_life
+        pulse = math.sin(life_factor * math.pi * 4) * 0.1 + 0.9
+        size = max(0.1, self.size * life_factor * pulse)
+        
+        # Отрисовываем частицу в зависимости от типа
+        if self.shape_type == self.SHAPE_CIRCLE:
+            # Круглая частица
+            pr.draw_circle(int(self.position.x), int(self.position.y), size, pr.Color(*color))
+            
+        elif self.shape_type == self.SHAPE_SQUARE:
+            # Квадратная частица с вращением
+            x, y = int(self.position.x), int(self.position.y)
+            half_size = size / 2
+            
+            # Используем push/pop matrix для вращения квадрата вокруг своего центра
+            pr.begin_mode_2d(pr.Camera2D(
+                pr.Vector2(x, y),  # центр вращения
+                pr.Vector2(x, y),  # смещение
+                self.rotation * 180 / math.pi,  # угол в градусах
+                1.0                # масштаб
+            ))
+            
+            # Рисуем квадрат с центром в (0,0) матрицы
+            pr.draw_rectangle(
+                int(-half_size), int(-half_size), 
+                int(size), int(size), 
+                pr.Color(*color)
+            )
+            
+            pr.end_mode_2d()
+            
+        elif self.shape_type == self.SHAPE_STAR:
+            # Звездообразная частица
+            x, y = int(self.position.x), int(self.position.y)
+            points = 5  # Пятиконечная звезда
+            outer_radius = size
+            inner_radius = size * 0.4
+            
+            # Рисуем звезду с вращением
+            pr.begin_mode_2d(pr.Camera2D(
+                pr.Vector2(x, y),  # центр вращения
+                pr.Vector2(x, y),  # смещение
+                self.rotation * 180 / math.pi,  # угол в градусах
+                1.0                # масштаб
+            ))
+            
+            # Рисуем звезду путем соединения точек
+            for i in range(points * 2):
+                # Чередуем внешний и внутренний радиус
+                radius = outer_radius if i % 2 == 0 else inner_radius
+                angle = (i * math.pi / points) + (math.pi / 2)  # Поворот для правильной ориентации
+                
+                px = math.cos(angle) * radius
+                py = math.sin(angle) * radius
+                
+                # Для первой точки просто запоминаем, для остальных соединяем с предыдущей
+                if i == 0:
+                    first_x, first_y = px, py
+                    prev_x, prev_y = px, py
+                else:
+                    pr.draw_line(
+                        int(prev_x), int(prev_y),
+                        int(px), int(py),
+                        pr.Color(*color)
+                    )
+                    prev_x, prev_y = px, py
+            
+            # Замыкаем фигуру
+            pr.draw_line(
+                int(prev_x), int(prev_y),
+                int(first_x), int(first_y),
+                pr.Color(*color)
+            )
+            
+            pr.end_mode_2d()
 
 class ParticleSystem:
     """

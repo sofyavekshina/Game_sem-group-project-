@@ -1,8 +1,10 @@
 '''Меню продолжения игры'''
 import random
 import pyray as pr
-from baselogic.math import Vector2
-from baselogic.scene import Scene
+import os
+import random
+import math
+from datetime import datetime
 from ui.abstract_ui import UIContainer
 from ui.buttons import Button
 from ui.save_game_item import SaveGameItem
@@ -46,10 +48,10 @@ class ContinueMenu(UIContainer):
         # Инициализируем переменные для прокрутки
         self.scroll_offset = 0
         self.max_scroll = 0
-        self.scroll_speed = 20  # Скорость прокрутки
-
+        self.scroll_speed = 40  # Увеличенная скорость прокрутки для большего удобства
+        
         # Заголовок меню с анимацией
-        title_text = "Продолжить игру"
+        title_text = "Continue Game"
         title_font_size = 40
         title_width = pr.measure_text(title_text, title_font_size)
         title_x = (screen_width - title_width) // 2
@@ -74,7 +76,7 @@ class ContinueMenu(UIContainer):
         back_button = Button(
             20, screen_height - button_height - 20,
             button_width, button_height,
-            "« НАЗАД", button_font_size + 4,  # Увеличиваем размер шрифта
+            "<< BACK", button_font_size + 4,  # Увеличиваем размер шрифта
             on_back,
             background_color=(40, 40, 80, 180),  # Добавляем фон для лучшей видимости
             hover_color=(60, 60, 120, 200)
@@ -151,8 +153,8 @@ class ContinueMenu(UIContainer):
         save_item_height = 100
         save_item_x = (self.screen_width - save_item_width) // 2
         save_item_start_y = 120
-        save_item_spacing = save_item_height + 20
-
+        save_item_spacing = save_item_height + 20  # Увеличено пространство между элементами
+        
         for i, save_info in enumerate(self.saved_games):
             # Форматируем время игры
             game_time_secs = save_info.get("game_time", 0)
@@ -164,8 +166,8 @@ class ContinueMenu(UIContainer):
             # Форматируем информацию для отображения
             display_info = {
                 "id": save_info.get("id", f"save_{i}"),
-                "name": save_info.get("name", "Сохранение без имени"),
-                "date": save_info.get("date", "Неизвестная дата"),
+                "name": save_info.get("name", "Save without a name"),
+                "date": save_info.get("date", "Unknown date"),
                 "play_time": game_time_str,
                 "raw_data": save_info  # Сохраняем оригинальные данные для загрузки
             }
@@ -237,11 +239,13 @@ class ContinueMenu(UIContainer):
                     in_bounds = obj.in_bound(pos)
 
                 if in_bounds:
-                    ui_element = obj.ui_element
-                    if hasattr(ui_element, 'on_click') and callable(ui_element.on_click):
-                        if ui_element.on_click(pos):
-                            return True
-
+                    # Безопасное получение ui_element, если он существует
+                    if hasattr(obj, 'ui_element'):
+                        ui_element = getattr(obj, 'ui_element', None)
+                        if ui_element is not None and hasattr(ui_element, 'on_click') and callable(ui_element.on_click):
+                            if ui_element.on_click(pos):
+                                return True
+        
         # Проверяем клики на элементах сохранений с учетом прокрутки
         if self.save_items:
             # Корректируем позицию клика с учетом прокрутки для GameObjects в сцене
@@ -252,8 +256,11 @@ class ContinueMenu(UIContainer):
                 obj = self.scene.uiobjects[i]
                 # Проверяем только активные объекты с тегом save_item
                 if obj.is_active and obj.check_tag("save_item") and hasattr(obj, 'ui_element'):
-                    ui_element = obj.ui_element
-
+                    # Безопасное получение ui_element
+                    ui_element = getattr(obj, 'ui_element', None)
+                    if ui_element is None:
+                        continue
+                    
                     # Проверяем видимость элемента
                     if (self._is_item_visible(ui_element) and hasattr(ui_element, 'on_click')
                                                             and callable(ui_element.on_click)):
@@ -307,9 +314,8 @@ class ContinueMenu(UIContainer):
             save_info (dict): Информация о выбранной сохраненной игре.
         """
         if self.on_load_game:
-            # Запускаем анимацию перехода
-            self.transition.start(True)
             # Передаем оригинальные данные сохранения
+            # Не запускаем анимацию перехода здесь, она будет запущена в UIManager
             self.on_load_game(save_info["raw_data"])
 
     def update(self, mouse_pos: Vector2):
@@ -319,6 +325,14 @@ class ContinueMenu(UIContainer):
         Args:
             mouse_pos (Vector2): Текущая позиция мыши.
         """
+        # Сначала рассчитываем максимальную прокрутку, если есть элементы сохранений
+        if self.save_items:
+            last_item = self.save_items[-1]
+            last_item_y = getattr(last_item, 'original_y', last_item.y)
+            max_y = last_item_y + last_item.height + 70  # Добавляем увеличенный отступ снизу
+            visible_height = self.screen_height - 120  # Уменьшаем отступ сверху для большей области
+            self.max_scroll = max(0, max_y - visible_height)
+            
         # Обновляем анимацию перехода
         delta_time = pr.get_frame_time()
         self.transition.update(delta_time)
@@ -331,19 +345,24 @@ class ContinueMenu(UIContainer):
         # Обрабатываем колесо мыши для прокрутки списка сохранений
         wheel_move = pr.get_mouse_wheel_move()
         if wheel_move != 0 and len(self.save_items) > 0:
-            # Прокручиваем список сохранений
-            self.scroll_offset -= wheel_move * self.scroll_speed
-
-            # Определяем максимальную прокрутку (зависит от количества сохранений)
+            # Увеличиваем эффект от колесика мыши для более быстрой прокрутки
+            effective_wheel_move = wheel_move * 1.5  # Усиливаем эффект прокрутки
+            
+            # Прокручиваем список сохранений с увеличенной скоростью
+            self.scroll_offset -= effective_wheel_move * self.scroll_speed
+            
+            # Добавим еще одно вычисление максимальной прокрутки для уверенности
             if self.save_items:
                 last_item = self.save_items[-1]
-                max_y = last_item.y + last_item.height + 20  # Добавляем отступ снизу
-                visible_height = self.screen_height - 150  # Отступ сверху от заголовка
+                last_item_y = getattr(last_item, 'original_y', last_item.y)
+                max_y = last_item_y + last_item.height + 70  # Еще больший отступ снизу
+                visible_height = self.screen_height - 120
                 self.max_scroll = max(0, max_y - visible_height)
-
-            # Ограничиваем прокрутку
-            self.scroll_offset = max(0, min(self.max_scroll, self.scroll_offset))
-
+                # Удаляем отладочное сообщение для чистоты вывода
+            
+            # Ограничиваем прокрутку, но позволяем небольшое переполнение для лучшего UX
+            self.scroll_offset = max(0, min(self.max_scroll + 10, self.scroll_offset))
+            
             # Применяем прокрутку к элементам сохранений
             self._apply_scroll()
 
@@ -353,9 +372,9 @@ class ContinueMenu(UIContainer):
             for idx in self.scene.uiobjects.z_index_sorted:
                 obj = self.scene.uiobjects.objects[idx]
                 if obj.is_active and obj.check_tag("button") and hasattr(obj, 'ui_element'):
-                    ui_element = obj.ui_element
-                    if (ui_element is not None and hasattr(ui_element, 'update')
-                                                and callable(ui_element.update)):
+                    # Безопасное получение ui_element
+                    ui_element = getattr(obj, 'ui_element', None)
+                    if ui_element is not None and hasattr(ui_element, 'update') and callable(ui_element.update):
                         ui_element.update(mouse_pos)
 
             # Затем элементы сохранений с учетом прокрутки
@@ -365,9 +384,9 @@ class ContinueMenu(UIContainer):
             for idx in self.scene.uiobjects.z_index_sorted:
                 obj = self.scene.uiobjects.objects[idx]
                 if obj.is_active and obj.check_tag("save_item") and hasattr(obj, 'ui_element'):
-                    ui_element = obj.ui_element
-                    if (self._is_item_visible(ui_element) and hasattr(ui_element, 'update')
-                                                            and callable(ui_element.update)):
+                    # Безопасное получение ui_element
+                    ui_element = getattr(obj, 'ui_element', None)
+                    if ui_element is not None and self._is_item_visible(ui_element) and hasattr(ui_element, 'update') and callable(ui_element.update):
                         # Обновляем только если элемент виден в окне прокрутки
                         ui_element.update(scrolled_mouse_pos)
 
@@ -400,6 +419,14 @@ class ContinueMenu(UIContainer):
         Returns:
             bool: True если элемент виден, False в противном случае.
         """
+        # Проверяем корректность входных данных
+        if item is None:
+            return False
+            
+        # Проверка наличия необходимых атрибутов
+        if not hasattr(item, 'y') or not hasattr(item, 'height'):
+            return False
+            
         # Верхняя и нижняя границы видимой области
         visible_top = self.scroll_offset
         visible_bottom = visible_top + self.screen_height - 150
@@ -407,11 +434,19 @@ class ContinueMenu(UIContainer):
         # Верхняя и нижняя границы элемента
         # Обеспечиваем, что original_y существует
         if not hasattr(item, 'original_y'):
-            item.original_y = item.y
-
-        item_top = item.original_y
-        item_bottom = item_top + item.height
-
+            # Безопасно устанавливаем original_y
+            try:
+                item.original_y = item.y
+            except AttributeError:
+                return False
+        
+        # Получаем границы элемента 
+        try:
+            item_top = item.original_y
+            item_bottom = item_top + item.height
+        except AttributeError:
+            return False
+        
         # Проверяем перекрытие
         return item_bottom > visible_top and item_top < visible_bottom
 
@@ -432,10 +467,10 @@ class ContinueMenu(UIContainer):
         for idx in self.scene.uiobjects.z_index_sorted:
             obj = self.scene.uiobjects.objects[idx]
             if obj.is_active and obj.check_tag("save_item") and hasattr(obj, 'ui_element'):
-                ui_element = obj.ui_element
+                # Безопасное получение ui_element
+                ui_element = getattr(obj, 'ui_element', None)
                 try:
-                    if (hasattr(ui_element, 'original_y') and obj.collider is not None
-                                                    and hasattr(obj.collider, 'position')):
+                    if ui_element is not None and hasattr(ui_element, 'original_y') and obj.collider is not None and hasattr(obj.collider, 'position'):
                         # Получаем оригинальную позицию
                         original_x = obj.collider.position.x
                         original_y = ui_element.original_y
@@ -486,7 +521,7 @@ class ContinueMenu(UIContainer):
 
         # Если нет сохраненных игр, отображаем сообщение
         if not self.saved_games:
-            no_saves_text = "Нет сохраненных игр"
+            no_saves_text = "There are no saves"
             no_saves_font_size = 30
             no_saves_x= (self.screen_width - pr.measure_text(no_saves_text, no_saves_font_size))//2
             no_saves_y = self.screen_height // 2
@@ -512,32 +547,49 @@ class ContinueMenu(UIContainer):
 
         # Рисуем полосу прокрутки, если есть что прокручивать
         if self.max_scroll > 0:
-            scrollbar_width = 8
-            scrollbar_height = self.screen_height - 200  # Оставляем место сверху и снизу
-            scrollbar_x = self.screen_width - scrollbar_width - 10
+            scrollbar_width = 12  # Увеличенная ширина для лучшей видимости
+            scrollbar_height = self.screen_height - 180  # Увеличенная область прокрутки
+            scrollbar_x = self.screen_width - scrollbar_width - 15
             scrollbar_y = 100
-
-            # Фон полосы прокрутки (серый)
+            
+            # Фон полосы прокрутки (темно-серый с большей прозрачностью)
             pr.draw_rectangle(
-                scrollbar_x, scrollbar_y,
-                scrollbar_width, scrollbar_height,
-                pr.Color(50, 50, 50, 100)
+                scrollbar_x, scrollbar_y, 
+                scrollbar_width, scrollbar_height, 
+                (50, 50, 50, 150)
             )
 
             # Расчет позиции и размера ползунка
             visible_area_ratio = (min(1.0, (self.screen_height - 150) /
                                             (self.max_scroll + self.screen_height - 150)))
             scroll_ratio = self.scroll_offset / self.max_scroll if self.max_scroll > 0 else 0
-
-            handle_height = max(30, scrollbar_height * visible_area_ratio)
+            
+            handle_height = max(40, scrollbar_height * visible_area_ratio)  # Увеличенная минимальная высота
             handle_y = scrollbar_y + (scrollbar_height - handle_height) * scroll_ratio
-
-            # Рисуем ползунок (белый с прозрачностью)
+            
+            # Рисуем ползунок (светлее и заметнее)
+            # Используем напрямую прямоугольную функцию вместо синуса для упрощения
+            glow_time = (self.title["animation_time"] * 2) % 2  # Цикл от 0 до 2
+            glow_factor = 0.7 + 0.3 * (1.0 if glow_time < 1.0 else 2.0 - glow_time)
             pr.draw_rectangle(
-                scrollbar_x, int(handle_y),
-                scrollbar_width, int(handle_height),
-                pr.Color(200, 200, 200, 150)
+                scrollbar_x, int(handle_y), 
+                scrollbar_width, int(handle_height), 
+                (int(180 * glow_factor), int(200 * glow_factor), int(220 * glow_factor), 180)
             )
-
+            
+            # Добавляем подсказку, если есть еще элементы для прокрутки вниз
+            if self.scroll_offset < self.max_scroll - 5:
+                hint_text = "↓ Scroll down to see all the saves ↓"
+                hint_font_size = 18
+                hint_width = pr.measure_text(hint_text, hint_font_size)
+                hint_x = self.screen_width // 2 - hint_width // 2
+                hint_y = self.screen_height - 40
+                
+                # Анимация пульсации для привлечения внимания - используем треугольную волну вместо синуса
+                pulse_time = (self.title["animation_time"] * 3) % 2  # Цикл от 0 до 2
+                pulse_value = 1.0 if pulse_time < 1.0 else 2.0 - pulse_time  # Треугольная волна от 0 до 1
+                hint_alpha = int(180 + 75 * pulse_value)
+                pr.draw_text(hint_text, hint_x, hint_y, hint_font_size, (200, 200, 220, hint_alpha))
+        
         # Рисуем анимацию перехода поверх всего
         self.transition.draw(self.screen_width, self.screen_height)

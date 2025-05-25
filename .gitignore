@@ -14,3 +14,5 @@ mushrooms/command.txt
 mushrooms/value.txt
 mushrooms/coefficient.exe
 build
+saves/*
+logs/*

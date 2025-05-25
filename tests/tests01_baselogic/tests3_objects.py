@@ -24,6 +24,7 @@ imageobject_textures = TextureManager()
 
 textobject_fonts = FontManager()
 
+
 mock_texture = MagicMock()
 mock_texture.width = 16
 mock_texture.height = 16
@@ -421,6 +422,7 @@ class Test4ProImageObject(unittest.TestCase):
 
     def setUp(self):
         """Код, выполняемый перед каждым тестом"""
+
         self.object: GameObject = ProImageObject(
             path=r"tests\apple.png",
             name="test1",
@@ -616,32 +618,39 @@ class Test5TextObject(unittest.TestCase):
         self.object.name = "test2"
         self.assertTrue(
             self.object.name == "test2",
+
             "Неправильный ответ на тесте 9, в методе __setattr__ (TextObject)",
         )
 
     def test10__setattr__(self):
+
         """Тестирование метода __setattr__"""
         self.object.z_index = 3
         self.assertTrue(
             self.object.z_index == 3,
+
             "Неправильный ответ на тесте 10, в методе __setattr__ (TextObject)",
         )
 
     def test11__setattr__(self):
+
         """Тестирование метода __setattr__"""
         self.object.object_list = GameObjectList(objects=[self.object], do_copy=False)
         self.object.object_list_index = 0
         self.object.z_index = 3
         self.assertTrue(
             self.object.z_index == 3,
+
             "Неправильный ответ на тесте 11, в методе __setattr__ (GameObject)",
         )
 
     def test12__setattr__(self):
+
         """Тестирование метода __setattr__"""
         self.object.z_index = 3
         self.assertTrue(
             self.object.z_index == 3,
+
             "Неправильный ответ на тесте 12, в методе __setattr__ (GameObject)",
         )
 
@@ -652,6 +661,7 @@ class Test5TextObject(unittest.TestCase):
         self.assertTrue(
             self.object.font_size == 3,
             "Неправильный ответ на тесте 13, в методе __setattr__ (GameObject)",
+
         )
 
 
