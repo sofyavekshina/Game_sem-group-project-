@@ -97,7 +97,7 @@ class PauseMenu(UIContainer):
             button_x,
             start_y,
             button_width, button_height,
-            "Продолжить", button_font_size,
+            "Continue", button_font_size,
             self.resume_callback,
             background_color=(40, 100, 80, 220),  # Зеленоватый оттенок
             hover_color=(60, 160, 120, 240),  # Немного ярче при наведении
@@ -110,7 +110,7 @@ class PauseMenu(UIContainer):
                 button_x,
                 start_y + button_height + button_padding,
                 button_width, button_height,
-                "Сохранить игру", button_font_size,
+                "Save", button_font_size,
                 self.save_game_callback,
                 background_color=(40, 60, 120, 220),  # Синеватый оттенок
                 hover_color=(60, 100, 200, 240),  # Немного ярче при наведении
@@ -123,7 +123,7 @@ class PauseMenu(UIContainer):
             button_x,
             start_y + (button_height + button_padding) * (num_buttons - 1),
             button_width, button_height,
-            "В главное меню", button_font_size,
+            "Main Menu", button_font_size,
             self.main_menu_callback,
             background_color=(80, 40, 40, 220),  # Красноватый оттенок
             hover_color=(160, 60, 60, 240),  # Немного ярче при наведении
@@ -191,7 +191,7 @@ class PauseMenu(UIContainer):
             )
         
         # Рисуем заголовок с эффектом свечения
-        title_text = "ПАУЗА"
+        title_text = "PAUSE"
         title_font_size = 60
         title_width = pr.measure_text(title_text, title_font_size)
         title_x = self.screen_width // 2 - title_width // 2
